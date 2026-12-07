@@ -20,28 +20,49 @@ async function prepara(s: Sessio): Promise<void> {
   );
 }
 
-const TAULES_PARTICIPACIO = ["perfils", "jo_tambe_ho_dic", "aportacions", "explicacions"] as const;
+const ROLS_SENSE_ESCRIPTURA = ["anon", "authenticated"] as const;
 
-describe("B1: la participació no està activa fins a la fita 2", () => {
-  it.each(TAULES_PARTICIPACIO)(
-    "authenticated no té cap permís d'escriptura a %s (ni l'usuari ni el gestor)",
-    async (taula) => {
-      const { rows } = await pool.query<{ privilegi: string }>(
-        `select privilege_type as privilegi from information_schema.table_privileges
-         where table_schema = 'public' and table_name = $1 and grantee = 'authenticated'
-           and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
-         union
-         select privilege_type from information_schema.column_privileges
-         where table_schema = 'public' and table_name = $1 and grantee = 'authenticated'
-           and privilege_type in ('INSERT', 'UPDATE')`,
-        [taula],
-      );
-      expect(
-        rows,
-        `authenticated pot escriure a ${taula}. Retira-li insert/update/delete amb una migració (revisió P1, B1); a la fita 2 els vots entraran com a «pendent».`,
-      ).toEqual([]);
-    },
-  );
+/** Excepcions permeses d'escriptura (B1-bis), amb el format «rol:objecte:privilegi». Ara és buida. */
+const EXCEPCIONS_ESCRIPTURA: readonly string[] = [];
+
+describe("B1-bis: ni anon ni authenticated poden escriure a cap taula ni seqüència de public", () => {
+  it("cap permís d'escriptura (taula, columna o TRUNCATE) a cap taula de public", async () => {
+    const { rows } = await pool.query<{ permis: string }>(
+      `select grantee || ':' || table_name || ':' || privilege_type as permis
+         from information_schema.table_privileges
+        where table_schema = 'public' and grantee = any($1)
+          and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
+       union
+       select grantee || ':' || table_name || '.' || column_name || ':' || privilege_type
+         from information_schema.column_privileges
+        where table_schema = 'public' and grantee = any($1)
+          and privilege_type in ('INSERT', 'UPDATE')
+       order by 1`,
+      [[...ROLS_SENSE_ESCRIPTURA]],
+    );
+    expect(
+      rows.map((r) => r.permis).filter((p) => !EXCEPCIONS_ESCRIPTURA.includes(p)),
+      "Hi ha permisos d'escriptura d'anon o authenticated a taules de public. Retira'ls amb una migració: «revoke insert, update, delete, truncate on all tables in schema public from anon, authenticated;» (segona revisió P1, B1-bis). Si una excepció és volguda, afegeix-la a EXCEPCIONS_ESCRIPTURA amb la decisió que l'autoritza.",
+    ).toEqual([]);
+  });
+
+  it("cap permís d'ús ni d'actualització a cap seqüència de public", async () => {
+    const { rows } = await pool.query<{ permis: string }>(
+      `select r.rolname || ':' || c.relname || ':' || p.privilegi as permis
+         from pg_class c
+         cross join pg_roles r
+         cross join (values ('USAGE'), ('UPDATE')) p(privilegi)
+        where c.relnamespace = 'public'::regnamespace and c.relkind = 'S'
+          and r.rolname = any($1)
+          and has_sequence_privilege(r.oid, c.oid, p.privilegi)
+        order by 1`,
+      [[...ROLS_SENSE_ESCRIPTURA]],
+    );
+    expect(
+      rows.map((r) => r.permis).filter((p) => !EXCEPCIONS_ESCRIPTURA.includes(p)),
+      "anon o authenticated poden fer servir seqüències de public. Retira-ho amb «revoke usage, update on all sequences in schema public from anon, authenticated;» (segona revisió P1, B1-bis).",
+    ).toEqual([]);
+  });
 
   it("authenticated no pot inserir a les taules de participació", async () => {
     await enTransaccio("authenticated", USUARI, async (s) => {
@@ -111,6 +132,37 @@ describe("A1: explicacions (anon i authenticated, mateix criteri de columnes)", 
           vistes.map((v) => v.significat),
           `Una explicació aprovada d'una dita no pública es veu com a ${rol}. Revisa que la política lectura_aprovades tingui «and exists (select 1 from public.dites d where d.id = explicacions.dita_id and d.publica)».`,
         ).toEqual(["Visible."]);
+      });
+    });
+  });
+
+  describe.each([
+    { nom: "l'autora", uid: USUARI },
+    { nom: "el gestor", uid: GESTORA },
+  ])("propies_o_gestor: $nom", ({ uid }) => {
+    it("no veu les explicacions pendents d'una dita no pública, però sí les d'una dita pública", async () => {
+      await enTransaccio("authenticated", uid, async (s) => {
+        await prepara(s);
+        const [publica] = await s.comAdmin<{ id: string }>(
+          `select id from public.dites where publica order by id limit 1`,
+        );
+        const [noPublica] = await s.comAdmin<{ id: string }>(
+          `select id from public.dites where not publica order by id limit 1`,
+        );
+        if (!publica || !noPublica) throw new Error("Calen dades importades.");
+        await s.comAdmin(
+          `insert into public.explicacions (dita_id, significat, origen, estat, autor_id)
+           values ($1, 'Pendent d''una dita pública.', 'usuari', 'pendent', $3),
+                  ($2, 'Pendent d''una dita no pública.', 'usuari', 'pendent', $3)`,
+          [publica.id, noPublica.id, USUARI],
+        );
+        const vistes = await s.consulta<{ significat: string }>(
+          `select significat from public.explicacions order by significat`,
+        );
+        expect(
+          vistes.map((v) => v.significat),
+          "Una explicació d'una dita no pública es veu a authenticated. Revisa que la política propies_o_gestor tingui «and exists (select 1 from public.dites d where d.id = explicacions.dita_id and d.publica)» (segona revisió P1, punt 2).",
+        ).toEqual(["Pendent d'una dita pública."]);
       });
     });
   });

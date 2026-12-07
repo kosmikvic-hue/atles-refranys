@@ -107,3 +107,58 @@ test("B2: cada petició rep un nonce diferent", async ({ request }) => {
   expect(a).toBeDefined();
   expect(a).not.toBe(b);
 });
+
+function comprovaCapcaleres(capcaleres: Record<string, string>, context: string): void {
+  for (const [nom, valor] of Object.entries(CAPCALERES_EXIGIDES)) {
+    expect(capcaleres[nom], `Falta o és diferent la capçalera ${nom} (${context}).`).toBe(valor);
+  }
+}
+
+const PREFETCHS: Readonly<Record<string, string>>[] = [
+  { "next-router-prefetch": "1" },
+  { purpose: "prefetch" },
+  { rsc: "1", "next-router-prefetch": "1" },
+];
+
+for (const capcaleresPrefetch of PREFETCHS) {
+  test(`(1) la portada demanada amb ${JSON.stringify(capcaleresPrefetch)} rep la CSP amb nonce i les capçaleres`, async ({
+    request,
+  }) => {
+    const resposta = await request.get("/", { headers: capcaleresPrefetch });
+    const capcaleres = resposta.headers();
+    comprovaCapcaleres(capcaleres, "prefetch");
+    const csp = capcaleres["content-security-policy"] ?? "";
+    expect(csp, "La resposta de prefetch no porta CSP (segona revisió P1, punt 1).").toMatch(
+      /script-src [^;]*'nonce-[A-Za-z0-9+/=]+'/,
+    );
+    expect(csp).toContain("'strict-dynamic'");
+    const cos = await resposta.text();
+    const scripts = cos.match(/<script\b[^>]*>/g) ?? [];
+    if (cos.includes("<html")) {
+      expect(scripts.length).toBeGreaterThan(0);
+      expect(
+        scripts.filter((s) => !/\snonce="/.test(s)),
+        "Hi ha scripts sense nonce en una resposta de prefetch.",
+      ).toEqual([]);
+    }
+  });
+}
+
+test("(1) els fitxers estàtics (/_next/static i public/) porten les capçaleres de seguretat", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const estatic = await page.evaluate(
+    () =>
+      [...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>("script[src], link[rel=stylesheet]")]
+        .map((e) => (e instanceof HTMLScriptElement ? e.src : e.href))
+        .find((u) => new URL(u).pathname.startsWith("/_next/static/")) ?? null,
+  );
+  expect(estatic, "No s'ha trobat cap fitxer de /_next/static a la portada.").not.toBeNull();
+  for (const ruta of [estatic ?? "", "/marca/favicon-32.png"]) {
+    const resposta = await request.get(ruta);
+    expect(resposta.status(), ruta).toBe(200);
+    comprovaCapcaleres(resposta.headers(), ruta);
+  }
+});

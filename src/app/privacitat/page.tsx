@@ -51,8 +51,10 @@ export default function Privacitat() {
           <h2 className={estils.titolSeccio}>Base de dades: Supabase</h2>
           <p>
             Les dites i els llocs es llegeixen de Supabase des del servidor del lloc. El navegador del
-            visitant no es connecta directament a Supabase. Ara mateix el lloc no té registre, ni inici de
-            sessió, ni formularis de participació, ni butlletí.
+            visitant no es connecta directament a Supabase. Ara mateix el lloc no té cap formulari de registre
+            ni d’inici de sessió, ni cap funció de participació activa (ni aportacions, ni «Jo també ho dic»,
+            ni butlletí). El servei d’autenticació de Supabase té el registre obert, però el lloc no hi
+            ofereix cap accés.
           </p>
         </section>
 

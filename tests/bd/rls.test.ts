@@ -312,7 +312,7 @@ describe("gestor (moderador o admin)", () => {
     });
   });
 
-  it("veu i canvia els límits de participació", async () => {
+  it("veu els límits de participació, però no els pot canviar (B1-bis: el gestor de la fita 2 escriurà pel servidor)", async () => {
     await enTransaccio("authenticated", GESTORA, async (s) => {
       await preparaUsuaris(s);
       const limits = await s.consulta<{ clau: string; valor: number }>(
@@ -323,11 +323,11 @@ describe("gestor (moderador o admin)", () => {
         { clau: "limit_jo_tambe_dia", valor: 10 },
         { clau: "limit_refranys_nous_dia", valor: 5 },
       ]);
-      await s.consulta(`update public.config_participacio set valor = 3 where clau = 'limit_jo_tambe_dia'`);
-      const [canviat] = await s.consulta<{ valor: number }>(
-        `select valor from public.config_participacio where clau = 'limit_jo_tambe_dia'`,
-      );
-      expect(canviat?.valor).toBe(3);
+      expect(
+        await s.esperaError(
+          `update public.config_participacio set valor = 3 where clau = 'limit_jo_tambe_dia'`,
+        ),
+      ).toMatch(PERMIS);
     });
   });
 

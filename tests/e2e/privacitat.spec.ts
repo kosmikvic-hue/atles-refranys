@@ -13,3 +13,13 @@ test("B4: el peu enllaça a /privacitat", async ({ page }) => {
     page.getByRole("contentinfo").getByRole("link", { name: "Privacitat i galetes" }),
   ).toHaveAttribute("href", "/privacitat");
 });
+
+test("la pàgina de privacitat precisa que el lloc no té formulari de registre, encara que l'autenticació de Supabase tingui el registre obert", async ({
+  page,
+}) => {
+  await page.goto("/privacitat");
+  const seccio = page.getByRole("main");
+  await expect(seccio).toContainText("no té cap formulari de registre ni d’inici de sessió");
+  await expect(seccio).toContainText("El servei d’autenticació de Supabase té el registre obert");
+  await expect(seccio).not.toContainText("el lloc no té registre");
+});
