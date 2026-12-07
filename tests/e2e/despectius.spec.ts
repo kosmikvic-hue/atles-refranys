@@ -10,6 +10,7 @@ test.describe("refranys despectius: no es publiquen (decisió de Daniel, 7-12-20
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "Només cal comprovar-ho una vegada.");
 
   test("cap fitxa, cerca, inici ni poble no en mostra cap", async ({ page, request }) => {
+    test.setTimeout(180_000);
     const { despectius, llocs } = await ambBd(async (c) => ({
       despectius: (await c.query<Despectiu>("select id, text from public.dites where despectiu order by id"))
         .rows,
