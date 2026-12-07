@@ -1,0 +1,831 @@
+lloc_id,nom,tipus,comarca,territori,pagina,font_resolucio,resolt,formes_trobades,nom_oficial_icgc,cap (registre no geogràfic),n_dites_on_es_diu,n_dites_sobre_lloc
+ll-almenar,Almenar,lloc (pàgina de Viquidites),,,Almenar,categories de la pàgina de Viquidites,True,Almenar,Almenar,0,1,0
+ll-avinyonet,Avinyonet,no resolt,,,,,False,Avinyonet,,0,1,0
+ll-avinyonetdelpuigventos,Avinyonet del Puigventós,no resolt,,,,,False,Avinyonet del Puigventós,,0,1,0
+ll-calasseit,Calasseit,no resolt,,,,,False,Calasseit,,0,3,0
+ll-canigo,Canigó,muntanya,,,Canigó,categories de la pàgina de Viquidites,True,Canigó,,0,0,6
+ll-collserola,Collserola,muntanya,,,Collserola,categories de la pàgina de Viquidites,True,Collserola,,0,0,4
+ll-ebre,Ebre,lloc (pàgina de Viquidites),,,Ebre,categories de la pàgina de Viquidites,True,Ebre,,0,0,1
+ll-felanitx,Felanitx,no resolt,,,,,False,Felanitx,,0,1,0
+ll-garona,Garona,lloc (pàgina de Viquidites),,,Garona,categories de la pàgina de Viquidites,True,Garona,,0,0,2
+ll-lalguer,L'Alguer,lloc (pàgina de Viquidites),,,L'Alguer,categories de la pàgina de Viquidites,True,Alg.; Alguer,s'Alguer,0,8,0
+ll-labisbaldelemporda,La Bisbal de l'Empordà,no resolt,,,,,False,La Bisbal de l'Empordà,,0,1,0
+ll-liorna,Liorna,municipi,,,Liorna,categories de la pàgina de Viquidites,False,Liorna,,0,0,4
+ll-manol,Manol,lloc (pàgina de Viquidites),,,Manol,categories de la pàgina de Viquidites,True,Manol,Manol,0,0,2
+ll-moladecolldejou,Mola de Colldejou,muntanya,,,Mola de Colldejou,categories de la pàgina de Viquidites,True,Mola de Colldejou,,0,0,4
+ll-montbaig,Montbaig,muntanya,,,Montbaig,categories de la pàgina de Viquidites,True,Montbaig,,0,0,5
+ll-montmell,Montmell,muntanya,,,Montmell,categories de la pàgina de Viquidites,True,Montmell,el Montmell,0,0,7
+ll-montnegre,Montnegre,muntanya,,,Montnegre (massís),categories de la pàgina de Viquidites,True,Montnegre (massís),Montnegre,0,0,1
+ll-montsant,Montsant,muntanya,,,Montsant,categories de la pàgina de Viquidites,True,Montsant,,0,0,7
+ll-montsec,Montsec,muntanya,,,Montsec,categories de la pàgina de Viquidites,True,Montsec,,0,0,4
+ll-montso,Montsó,no resolt,,,,,False,Montsó,,0,1,0
+ll-noguerapallaresa,Noguera Pallaresa,lloc (pàgina de Viquidites),,,Noguera Pallaresa,categories de la pàgina de Viquidites,True,Noguera Pallaresa,,0,0,2
+ll-napols,Nàpols,municipi,,,Nàpols,categories de la pàgina de Viquidites,False,Nàpols,,0,0,3
+ll-pedraforca,Pedraforca,muntanya,,,Pedraforca,categories de la pàgina de Viquidites,True,Pedraforca,,0,0,4
+ll-penyagolosa,Penyagolosa,muntanya,,,Penyagolosa,categories de la pàgina de Viquidites,True,Penyagolosa,,0,0,4
+ll-riberadecinca,Ribera de Cinca,no resolt,,,,,False,Ribera de Cinca,,0,2,0
+ll-ripolles,Ripollès,no resolt,,,,,False,Ripollès,,0,1,0
+ll-santperemartir,Sant Pere Màrtir,muntanya,,,Sant Pere Màrtir (muntanya),categories de la pàgina de Viquidites,True,Sant Pere Màrtir (muntanya),,0,0,3
+ll-santabarbara,Santa Bàrbara,muntanya,,,Santa Bàrbara (muntanya),categories de la pàgina de Viquidites,True,Santa Bàrbara; Santa Bàrbara (muntanya),Santa Bàrbara,0,0,7
+ll-santanyi,Santanyí,no resolt,,,,,False,Santanyí,,0,1,0
+ll-segre,Segre,lloc (pàgina de Viquidites),,,Segre,categories de la pàgina de Viquidites,True,Segre,,0,0,2
+ll-segria,Segrià,no resolt,,,,,False,Segrià,,0,1,0
+ll-serradelmontsia,Serra del Montsià,muntanya,,,Serra del Montsià,categories de la pàgina de Viquidites,True,Serra del Montsià,,0,0,4
+ll-valldaran,Vall d'Aran,no resolt,,,,,False,Vall d'Aran,,0,1,0
+ll-valldaneu,Vall d'Àneu,no resolt,,,,,False,Vall d'Àneu,,0,1,0
+ll-valldelavansa,Vall de la Vansa,no resolt,,,,,False,Vall de la Vansa,,0,1,0
+ll-catalaantic,català antic,registre no geogràfic,,,,valor del paràmetre registre,True,català antic,,53,0,0
+ll-catalaarcaic,català arcaic,registre no geogràfic,,,,valor del paràmetre registre,True,català arcaic,,25,0,0
+ll-catalaoccidental,català occidental,àrea dialectal,,,,Viquidites:Abreviacions (basada en el DCVB),True,oc.; occ.,,0,12,0
+ll-catalaoriental,català oriental,àrea dialectal,,,,Viquidites:Abreviacions (basada en el DCVB),True,or.,,0,18,0
+ll-catalaprenormatiu,català prenormatiu,registre no geogràfic,,,,valor del paràmetre registre,True,català prenormatiu,,2,0,0
+ll-santjuliadeloria,Sant Julià de Lòria,municipi,,Andorra,Sant Julià de Lòria,categories de la pàgina de Viquidites,True,Sant Julià de Lòria,,0,0,1
+ll-saragossa,Saragossa,municipi,,Aragó (fora de la Franja),Saragossa,categories de la pàgina de Viquidites,True,Saragossa,,0,0,5
+ll-abrera,Abrera,municipi,Baix Llobregat,Catalunya,Abrera,categories de la pàgina de Viquidites,True,Abrera,Abrera,0,0,6
+ll-agramunt,Agramunt,municipi,Urgell,Catalunya,Agramunt,categories de la pàgina de Viquidites,True,Agramunt,Agramunt,0,0,5
+ll-agullana,Agullana,municipi,Alt Empordà,Catalunya,Agullana,categories de la pàgina de Viquidites,True,Agullana,Agullana,0,0,9
+ll-aitona,Aitona,municipi,Segrià,Catalunya,Aitona,categories de la pàgina de Viquidites,True,Aitona,Aitona,0,0,3
+ll-albanya,Albanyà,municipi,Alt Empordà,Catalunya,Albanyà,categories de la pàgina de Viquidites,True,Albanyà,Albanyà,0,0,5
+ll-albinyana,Albinyana,municipi,Baix Penedès,Catalunya,Albinyana,categories de la pàgina de Viquidites,True,Albinyana,Albinyana,0,0,1
+ll-albons,Albons,municipi,Baix Empordà,Catalunya,Albons,categories de la pàgina de Viquidites,True,Albons,Albons,0,0,5
+ll-alcanar,Alcanar,municipi,Montsià,Catalunya,Alcanar,categories de la pàgina de Viquidites,True,Alcanar,Alcanar,0,0,5
+ll-alcarras,Alcarràs,municipi,Segrià,Catalunya,Alcarràs,categories de la pàgina de Viquidites,True,Alcarràs,Alcarràs,0,0,6
+ll-alcover,Alcover,municipi,Alt Camp,Catalunya,Alcover,categories de la pàgina de Viquidites,True,Alcover,Alcover,0,0,6
+ll-aldover,Aldover,municipi,Baix Ebre,Catalunya,Aldover,categories de la pàgina de Viquidites,True,Aldover,Aldover,0,0,11
+ll-alella,Alella,municipi,Maresme,Catalunya,Alella,categories de la pàgina de Viquidites,True,Alella,Alella,0,0,2
+ll-alfarras,Alfarràs,municipi,Segrià,Catalunya,Alfarràs,categories de la pàgina de Viquidites,True,Alfarràs,Alfarràs,0,0,3
+ll-alforja,Alforja,municipi,Baix Camp,Catalunya,Alforja,categories de la pàgina de Viquidites,True,Alforja,Alforja,0,0,5
+ll-algerri,Algerri,municipi,Noguera,Catalunya,Algerri,categories de la pàgina de Viquidites,True,Algerri,Algerri,0,0,4
+ll-alguaire,Alguaire,municipi,Segrià,Catalunya,Alguaire,categories de la pàgina de Viquidites,True,Alguaire,Alguaire,0,0,9
+ll-alins,Alins,municipi,Pallars Sobirà,Catalunya,Alins,categories de la pàgina de Viquidites,True,Alins,Alins,0,0,2
+ll-alio,Alió,municipi,Alt Camp,Catalunya,Alió,categories de la pàgina de Viquidites,True,Alió,Alió,0,0,5
+ll-almacelles,Almacelles,municipi,Segrià,Catalunya,Almacelles,categories de la pàgina de Viquidites,True,Almacelles,Almacelles,0,0,4
+ll-almoster,Almoster,municipi,Baix Camp,Catalunya,Almoster,categories de la pàgina de Viquidites,True,Almoster,Almoster,0,0,2
+ll-altcamp,Alt Camp,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Alt Camp,,0,1,0
+ll-altemporda,Alt Empordà,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Alt Empordà,,0,3,0
+ll-altaneu,Alt Àneu,municipi,Pallars Sobirà,Catalunya,Alt Àneu,categories de la pàgina de Viquidites,True,Alt Àneu,Alt Àneu,0,0,3
+ll-altafulla,Altafulla,municipi,Tarragonès,Catalunya,Altafulla,categories de la pàgina de Viquidites,True,Altafulla,Altafulla,0,0,9
+ll-alasicerc,Alàs i Cerc,municipi,Alt Urgell,Catalunya,Alàs i Cerc,categories de la pàgina de Viquidites,True,Alàs i Cerc,Alàs i Cerc,0,0,1
+ll-amer,Amer,municipi,Selva,Catalunya,Amer,categories de la pàgina de Viquidites,True,Amer,Amer,0,1,1
+ll-amposta,Amposta,municipi,Montsià,Catalunya,Amposta,categories de la pàgina de Viquidites,True,Amposta,Amposta,0,0,2
+ll-angles,Anglès,municipi,Selva,Catalunya,Anglès (la Selva),categories de la pàgina de Viquidites,True,Anglès (la Selva),Anglès,0,0,6
+ll-arbeca,Arbeca,municipi,Garrigues,Catalunya,Arbeca,categories de la pàgina de Viquidites,True,Arbeca,Arbeca,0,0,6
+ll-arboli,Arbolí,municipi,Baix Camp,Catalunya,Arbolí,categories de la pàgina de Viquidites,True,Arbolí,Arbolí,0,0,1
+ll-arbucies,Arbúcies,municipi,Selva,Catalunya,Arbúcies,categories de la pàgina de Viquidites,True,Arbúcies,Arbúcies,0,0,7
+ll-arenysdemar,Arenys de Mar,municipi,Maresme,Catalunya,Arenys de Mar,categories de la pàgina de Viquidites,True,Arenys de Mar,Arenys de Mar,0,0,14
+ll-arenysdemunt,Arenys de Munt,municipi,Maresme,Catalunya,Arenys de Munt,categories de la pàgina de Viquidites,True,Arenys de Munt,Arenys de Munt,0,0,5
+ll-argentona,Argentona,municipi,Maresme,Catalunya,Argentona,categories de la pàgina de Viquidites,True,Argentona,Argentona,0,0,7
+ll-arnes,Arnes,municipi,Terra Alta,Catalunya,Arnes,categories de la pàgina de Viquidites,True,Arnes,Arnes,0,0,2
+ll-arseguel,Arsèguel,municipi,Alt Urgell,Catalunya,Arsèguel,categories de la pàgina de Viquidites,True,Arsèguel,Arsèguel,0,0,3
+ll-artesadesegre,Artesa de Segre,municipi,Noguera,Catalunya,Artesa de Segre,categories de la pàgina de Viquidites,True,Artesa de Segre,Artesa de Segre,0,1,8
+ll-asco,Ascó,municipi,Ribera d'Ebre,Catalunya,Ascó,categories de la pàgina de Viquidites,True,Ascó,Ascó,0,0,12
+ll-avinyonetdepuigventos,Avinyonet de Puigventós,municipi,Alt Empordà,Catalunya,Avinyonet de Puigventós,categories de la pàgina de Viquidites,True,Avinyonet de Puigventós,Avinyonet de Puigventós,0,0,3
+ll-avinyonetdelpenedes,Avinyonet del Penedès,municipi,Alt Penedès,Catalunya,Avinyonet del Penedès,categories de la pàgina de Viquidites,True,Avinyonet del Penedès,Avinyonet del Penedès,0,0,3
+ll-badalona,Badalona,municipi,Barcelonès,Catalunya,Badalona,categories de la pàgina de Viquidites,True,Badalona,Badalona,0,0,6
+ll-baga,Bagà,municipi,Berguedà,Catalunya,Bagà,categories de la pàgina de Viquidites,True,Bagà,Bagà,0,1,10
+ll-baixpallars,Baix Pallars,municipi,Pallars Sobirà,Catalunya,Baix Pallars,categories de la pàgina de Viquidites,True,Baix Pallars,Baix Pallars,0,0,4
+ll-balaguer,Balaguer,municipi,Noguera,Catalunya,Balaguer,categories de la pàgina de Viquidites,True,Balaguer,Balaguer,0,1,5
+ll-balenya,Balenyà,municipi,Osona,Catalunya,Balenyà,categories de la pàgina de Viquidites,True,Balenyà,Balenyà,0,0,2
+ll-banyoles,Banyoles,municipi,Pla de l'Estany,Catalunya,Banyoles,categories de la pàgina de Viquidites,True,Banyoles,Banyoles,0,0,4
+ll-barberadelvalles,Barberà del Vallès,municipi,Vallès Occidental,Catalunya,Barberà del Vallès,categories de la pàgina de Viquidites,True,Barberà del Vallès,Barberà del Vallès,0,0,4
+ll-barcelona,Barcelona,ciutat o àrea (abreviatura DCVB),,Catalunya,,Viquidites:Abreviacions (basada en el DCVB),True,Bar.; Barcelona,Barcelona,0,16,44
+ll-bassella,Bassella,municipi,Alt Urgell,Catalunya,Bassella,categories de la pàgina de Viquidites,True,Bassella,Bassella,0,0,1
+ll-batea,Batea,municipi,Terra Alta,Catalunya,Batea,categories de la pàgina de Viquidites,True,Batea,Batea,0,0,5
+ll-begues,Begues,municipi,Baix Llobregat,Catalunya,Begues,categories de la pàgina de Viquidites,True,Begues,Begues,0,0,3
+ll-begur,Begur,municipi,Baix Empordà,Catalunya,Begur,categories de la pàgina de Viquidites,True,Begur,Begur,0,0,7
+ll-belianes,Belianes,municipi,Urgell,Catalunya,Belianes,categories de la pàgina de Viquidites,True,Belianes,Belianes,0,0,3
+ll-bellcairedemporda,Bellcaire d'Empordà,municipi,Baix Empordà,Catalunya,Bellcaire d'Empordà,categories de la pàgina de Viquidites,True,Bellcaire d'Empordà,Bellcaire d'Empordà,0,0,8
+ll-bellcairedurgell,Bellcaire d'Urgell,municipi,Noguera,Catalunya,Bellcaire d'Urgell,categories de la pàgina de Viquidites,True,Bellcaire d'Urgell,Bellcaire d'Urgell,0,0,2
+ll-bellmuntdurgell,Bellmunt d'Urgell,municipi,Noguera,Catalunya,Bellmunt d'Urgell,categories de la pàgina de Viquidites,True,Bellmunt d'Urgell,Bellmunt d'Urgell,0,0,7
+ll-bellmuntdelpriorat,Bellmunt del Priorat,municipi,Priorat,Catalunya,Bellmunt del Priorat,categories de la pàgina de Viquidites,True,Bellmunt del Priorat,Bellmunt del Priorat,0,0,2
+ll-bellpuig,Bellpuig,municipi,Urgell,Catalunya,Bellpuig,categories de la pàgina de Viquidites,True,Bellpuig,Bellpuig,0,0,4
+ll-bellvei,Bellvei,municipi,Baix Penedès,Catalunya,Bellvei,categories de la pàgina de Viquidites,True,Bellvei,Bellvei,0,0,1
+ll-bellverdecerdanya,Bellver de Cerdanya,municipi,Baixa Cerdanya,Catalunya,Bellver de Cerdanya,categories de la pàgina de Viquidites,True,Bellver de Cerdanya,Bellver de Cerdanya,0,0,2
+ll-benissanet,Benissanet,municipi,Ribera d'Ebre,Catalunya,Benissanet,categories de la pàgina de Viquidites,True,Benissanet,Benissanet,0,0,2
+ll-berga,Berga,municipi,Berguedà,Catalunya,Berga,categories de la pàgina de Viquidites,True,Berga,Berga,0,0,8
+ll-besalu,Besalú,municipi,Garrotxa,Catalunya,Besalú,categories de la pàgina de Viquidites,True,Besalú,Besalú,0,0,7
+ll-beuda,Beuda,municipi,Garrotxa,Catalunya,Beuda,categories de la pàgina de Viquidites,True,Beuda,Beuda,0,0,11
+ll-biguesiriells,Bigues i Riells,municipi,Vallès Oriental,Catalunya,Bigues i Riells,categories de la pàgina de Viquidites,True,Bigues i Riells,Bigues i Riells,0,0,6
+ll-biure,Biure,municipi,Alt Empordà,Catalunya,Biure,categories de la pàgina de Viquidites,True,Biure,Biure,0,0,1
+ll-blanes,Blanes,municipi,Selva,Catalunya,Blanes,categories de la pàgina de Viquidites,True,Blanes,Blanes,0,1,13
+ll-boadellailesescaules,Boadella i les Escaules,municipi,Alt Empordà,Catalunya,Boadella i les Escaules,categories de la pàgina de Viquidites,True,Boadella i les Escaules,Boadella i les Escaules,0,0,1
+ll-bordils,Bordils,municipi,Gironès,Catalunya,Bordils,categories de la pàgina de Viquidites,True,Bordils,Bordils,0,0,3
+ll-borrassa,Borrassà,municipi,Alt Empordà,Catalunya,Borrassà,categories de la pàgina de Viquidites,True,Borrassà,Borrassà,0,1,5
+ll-bot,Bot,municipi,Terra Alta,Catalunya,Bot (Terra Alta),categories de la pàgina de Viquidites,True,Bot (Terra Alta),Bot,0,0,7
+ll-botarell,Botarell,municipi,Baix Camp,Catalunya,Botarell,categories de la pàgina de Viquidites,True,Botarell,Botarell,0,0,7
+ll-breda,Breda,municipi,Selva,Catalunya,Breda,categories de la pàgina de Viquidites,True,Breda,Breda,0,0,2
+ll-brunyolaisantmartisapresa,Brunyola i Sant Martí Sapresa,municipi,Selva,Catalunya,Brunyola i Sant Martí Sapresa,categories de la pàgina de Viquidites,True,Brunyola i Sant Martí Sapresa,,0,0,1
+ll-bascara,Bàscara,municipi,Alt Empordà,Catalunya,Bàscara,categories de la pàgina de Viquidites,True,Bàscara,Bàscara,0,0,2
+ll-cabanelles,Cabanelles,municipi,Alt Empordà,Catalunya,Cabanelles,categories de la pàgina de Viquidites,True,Cabanelles,Cabanelles,0,0,2
+ll-cabrerademar,Cabrera de Mar,municipi,Maresme,Catalunya,Cabrera de Mar,categories de la pàgina de Viquidites,True,Cabrera de Mar,Cabrera de Mar,0,0,4
+ll-cabrils,Cabrils,municipi,Maresme,Catalunya,Cabrils,categories de la pàgina de Viquidites,True,Cabrils,Cabrils,0,0,1
+ll-cadaques,Cadaqués,municipi,Alt Empordà,Catalunya,Cadaqués,categories de la pàgina de Viquidites,True,Cadaqués,Cadaqués,0,0,7
+ll-calafell,Calafell,municipi,Baix Penedès,Catalunya,Calafell,categories de la pàgina de Viquidites,True,Calafell,Calafell,0,0,1
+ll-caldesdemalavella,Caldes de Malavella,municipi,Selva,Catalunya,Caldes de Malavella,categories de la pàgina de Viquidites,True,Caldes de Malavella,Caldes de Malavella,0,0,6
+ll-caldesdemontbui,Caldes de Montbui,municipi,Vallès Oriental,Catalunya,Caldes de Montbui,categories de la pàgina de Viquidites,True,Caldes de Montbui,Caldes de Montbui,0,0,4
+ll-calella,Calella,municipi,Maresme,Catalunya,Calella,categories de la pàgina de Viquidites,True,Calella,Calella,0,0,3
+ll-calldetenes,Calldetenes,municipi,Osona,Catalunya,Calldetenes,categories de la pàgina de Viquidites,True,Calldetenes,Calldetenes,0,0,3
+ll-callus,Callús,municipi,Bages,Catalunya,Callús,categories de la pàgina de Viquidites,True,Callús,Callús,0,0,2
+ll-calongeisantantoni,Calonge i Sant Antoni,municipi,Baix Empordà,Catalunya,Calonge i Sant Antoni,categories de la pàgina de Viquidites,True,Calonge i Sant Antoni,Calonge i Sant Antoni,0,0,5
+ll-camarles,Camarles,municipi,Baix Ebre,Catalunya,Camarles,categories de la pàgina de Viquidites,True,Camarles,Camarles,0,0,3
+ll-cambrils,Cambrils,municipi,Baix Camp,Catalunya,Cambrils,categories de la pàgina de Viquidites,True,Cambrils,Cambrils,0,0,5
+ll-campdetarragona,Camp de Tarragona,lloc (pàgina de Viquidites),,Catalunya,Camp de Tarragona,categories de la pàgina de Viquidites,True,Camp de Tarragona,,0,4,0
+ll-campdevanol,Campdevànol,municipi,Ripollès,Catalunya,Campdevànol,categories de la pàgina de Viquidites,True,Campdevànol,Campdevànol,0,1,7
+ll-campelles,Campelles,municipi,Ripollès,Catalunya,Campelles,categories de la pàgina de Viquidites,True,Campelles,Campelles,0,0,3
+ll-campins,Campins,municipi,Vallès Oriental,Catalunya,Campins,categories de la pàgina de Viquidites,True,Campins,Campins,0,0,2
+ll-campllong,Campllong,municipi,Gironès,Catalunya,Campllong,categories de la pàgina de Viquidites,True,Campllong,Campllong,0,0,3
+ll-campmany,Campmany,municipi,Alt Empordà,Catalunya,Campmany,categories de la pàgina de Viquidites,True,Campmany,,0,0,3
+ll-camprodon,Camprodon,municipi,Ripollès,Catalunya,Camprodon,categories de la pàgina de Viquidites,True,Camprodon,Camprodon,0,0,10
+ll-canetdemar,Canet de Mar,municipi,Maresme,Catalunya,Canet de Mar,categories de la pàgina de Viquidites,True,Canet de Mar,Canet de Mar,0,0,5
+ll-cantallops,Cantallops,municipi,Alt Empordà,Catalunya,Cantallops,categories de la pàgina de Viquidites,True,Cantallops,Cantallops,0,0,3
+ll-capellades,Capellades,municipi,Anoia,Catalunya,Capellades,categories de la pàgina de Viquidites,True,Capellades,Capellades,0,0,2
+ll-capcanes,Capçanes,municipi,Priorat,Catalunya,Capçanes,categories de la pàgina de Viquidites,True,Capçanes,Capçanes,0,0,4
+ll-cardedeu,Cardedeu,municipi,Vallès Oriental,Catalunya,Cardedeu,categories de la pàgina de Viquidites,True,Cardedeu,Cardedeu,0,0,1
+ll-cardona,Cardona,municipi,Bages,Catalunya,Cardona,categories de la pàgina de Viquidites,True,Cardona,Cardona,0,0,4
+ll-caseres,Caseres,municipi,Terra Alta,Catalunya,Caseres,categories de la pàgina de Viquidites,True,Caseres,Caseres,0,0,4
+ll-casserres,Casserres,municipi,Berguedà,Catalunya,Casserres,categories de la pàgina de Viquidites,True,Casserres,Casserres,0,0,7
+ll-cassadelaselva,Cassà de la Selva,municipi,Gironès,Catalunya,Cassà de la Selva,categories de la pàgina de Viquidites,True,Cassà de la Selva,Cassà de la Selva,0,0,5
+ll-castelldemur,Castell de Mur,municipi,Pallars Jussà,Catalunya,Castell de Mur,categories de la pàgina de Viquidites,True,Castell de Mur,Castell de Mur,0,0,3
+ll-castelliplatjadaro,Castell i Platja d'Aro,municipi,Baix Empordà,Catalunya,Castell i Platja d'Aro,categories de la pàgina de Viquidites,True,Castell i Platja d'Aro,,0,0,6
+ll-castellardelvalles,Castellar del Vallès,municipi,Vallès Occidental,Catalunya,Castellar del Vallès,categories de la pàgina de Viquidites,True,Castellar del Vallès,Castellar del Vallès,0,0,4
+ll-castellbisbal,Castellbisbal,municipi,Vallès Occidental,Catalunya,Castellbisbal,categories de la pàgina de Viquidites,True,Castellbisbal,Castellbisbal,0,0,5
+ll-castelldans,Castelldans,municipi,Garrigues,Catalunya,Castelldans,categories de la pàgina de Viquidites,True,Castelldans,Castelldans,0,0,1
+ll-castelldefels,Castelldefels,municipi,Baix Llobregat,Catalunya,Castelldefels,categories de la pàgina de Viquidites,True,Castelldefels,Castelldefels,0,0,5
+ll-castellfollitdelaroca,Castellfollit de la Roca,municipi,Garrotxa,Catalunya,Castellfollit de la Roca,categories de la pàgina de Viquidites,True,Castellfollit de la Roca,Castellfollit de la Roca,0,0,5
+ll-castellsera,Castellserà,municipi,Urgell,Catalunya,Castellserà,categories de la pàgina de Viquidites,True,Castellserà,Castellserà,0,0,6
+ll-castelltercol,Castellterçol,municipi,Moianès,Catalunya,Castellterçol,categories de la pàgina de Viquidites,True,Castellterçol,Castellterçol,0,0,2
+ll-castellodempuries,Castelló d'Empúries,municipi,Alt Empordà,Catalunya,Castelló d'Empúries,categories de la pàgina de Viquidites,True,Castelló d'Empúries,Castelló d'Empúries,0,0,4
+ll-catalunya,Catalunya,territori (abreviatura DCVB),,Catalunya,,Viquidites:Abreviacions (basada en el DCVB),True,Cat.,,0,63,0
+ll-cava,Cava,municipi,Alt Urgell,Catalunya,Cava (Alt Urgell),categories de la pàgina de Viquidites,True,Cava (Alt Urgell),Cava,0,0,2
+ll-celra,Celrà,municipi,Gironès,Catalunya,Celrà,categories de la pàgina de Viquidites,True,Celrà,Celrà,0,0,4
+ll-centelles,Centelles,municipi,Osona,Catalunya,Centelles,categories de la pàgina de Viquidites,True,Centelles,Centelles,0,0,2
+ll-cerdanyoladelvalles,Cerdanyola del Vallès,municipi,Vallès Occidental,Catalunya,Cerdanyola del Vallès,categories de la pàgina de Viquidites,True,Cerdanyola del Vallès,Cerdanyola del Vallès,0,0,12
+ll-cervello,Cervelló,municipi,Baix Llobregat,Catalunya,Cervelló,categories de la pàgina de Viquidites,True,Cervelló,Cervelló,0,0,2
+ll-cervera,Cervera,municipi,Segarra,Catalunya,Cervera,categories de la pàgina de Viquidites,True,Cervera,Cervera,0,0,8
+ll-cerviadelesgarrigues,Cervià de les Garrigues,municipi,Garrigues,Catalunya,Cervià de les Garrigues,categories de la pàgina de Viquidites,True,Cervià de les Garrigues,Cervià de les Garrigues,0,0,5
+ll-cistella,Cistella,municipi,Alt Empordà,Catalunya,Cistella (Alt Empordà),categories de la pàgina de Viquidites,True,Cistella (Alt Empordà),Cistella,0,0,1
+ll-colldenargo,Coll de Nargó,municipi,Alt Urgell,Catalunya,Coll de Nargó,categories de la pàgina de Viquidites,True,Coll de Nargó,Coll de Nargó,0,0,3
+ll-collbato,Collbató,municipi,Baix Llobregat,Catalunya,Collbató,categories de la pàgina de Viquidites,True,Collbató,Collbató,0,0,2
+ll-collsuspina,Collsuspina,municipi,Moianès,Catalunya,Collsuspina,categories de la pàgina de Viquidites,True,Collsuspina,Collsuspina,0,0,2
+ll-concadedalt,Conca de Dalt,municipi,Pallars Jussà,Catalunya,Conca de Dalt,categories de la pàgina de Viquidites,True,Conca de Dalt,Conca de Dalt,0,0,2
+ll-constanti,Constantí,municipi,Tarragonès,Catalunya,Constantí,categories de la pàgina de Viquidites,True,Constantí,Constantí,0,0,2
+ll-copons,Copons,municipi,Anoia,Catalunya,Copons,categories de la pàgina de Viquidites,True,Copons,Copons,0,0,2
+ll-corberadebre,Corbera d'Ebre,municipi,Terra Alta,Catalunya,Corbera d'Ebre,categories de la pàgina de Viquidites,True,Corbera d'Ebre,Corbera d'Ebre,0,0,5
+ll-corberadellobregat,Corbera de Llobregat,municipi,Baix Llobregat,Catalunya,Corbera de Llobregat,categories de la pàgina de Viquidites,True,Corbera de Llobregat,Corbera de Llobregat,0,0,2
+ll-corbins,Corbins,municipi,Segrià,Catalunya,Corbins,categories de la pàgina de Viquidites,True,Corbins,Corbins,0,0,4
+ll-cornelladellobregat,Cornellà de Llobregat,municipi,Baix Llobregat,Catalunya,Cornellà de Llobregat,categories de la pàgina de Viquidites,True,Cornellà de Llobregat,Cornellà de Llobregat,0,0,8
+ll-cornudellademontsant,Cornudella de Montsant,municipi,Priorat,Catalunya,Cornudella de Montsant,categories de la pàgina de Viquidites,True,Cornudella de Montsant,Cornudella de Montsant,0,0,1
+ll-corca,Corçà,municipi,Baix Empordà,Catalunya,Corçà,categories de la pàgina de Viquidites,True,Corçà,Corçà,0,0,6
+ll-costadellevant,Costa de Llevant,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Costa de Llevant; Costa de Llevant.,,0,6,0
+ll-creixell,Creixell,municipi,Tarragonès,Catalunya,Creixell,categories de la pàgina de Viquidites,True,Creixell,Creixell,0,0,7
+ll-crespia,Crespià,municipi,PES,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Crespià,Crespià,0,2,0
+ll-cruillesmonellsisantsadurnidelheura,"Cruïlles, Monells i Sant Sadurní de l'Heura",municipi,Baix Empordà,Catalunya,"Cruïlles, Monells i Sant Sadurní de l'Heura",categories de la pàgina de Viquidites,True,"Cruïlles, Monells i Sant Sadurní de l'Heura","Cruïlles, Monells i Sant Sadurní de l'Heura",0,0,2
+ll-cubelles,Cubelles,municipi,Garraf,Catalunya,Cubelles,categories de la pàgina de Viquidites,True,Cubelles,Cubelles,0,0,4
+ll-cubells,Cubells,municipi,Noguera,Catalunya,Cubells,categories de la pàgina de Viquidites,True,Cubells,Cubells,0,0,9
+ll-cunit,Cunit,municipi,Baix Penedès,Catalunya,Cunit,categories de la pàgina de Viquidites,True,Cunit,Cunit,0,0,1
+ll-darnius,Darnius,municipi,Alt Empordà,Catalunya,Darnius,categories de la pàgina de Viquidites,True,Darnius,Darnius,0,0,5
+ll-deltebre,Deltebre,municipi,Baix Ebre,Catalunya,Deltebre,categories de la pàgina de Viquidites,True,Deltebre,Deltebre,0,0,7
+ll-dosrius,Dosrius,municipi,Maresme,Catalunya,Dosrius,categories de la pàgina de Viquidites,True,Dosrius,Dosrius,0,0,3
+ll-duesaigues,Duesaigües,municipi,BCA,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Duesaigües,Duesaigües,0,2,0
+ll-elcogul,El Cogul,municipi,Garrigues,Catalunya,El Cogul,categories de la pàgina de Viquidites,True,El Cogul,el Cogul,0,0,2
+ll-elfardemporda,El Far d'Empordà,municipi,Alt Empordà,Catalunya,El Far d'Empordà,categories de la pàgina de Viquidites,True,El Far d'Empordà,el Far d'Empordà,0,0,1
+ll-ellloar,El Lloar,municipi,Priorat,Catalunya,El Lloar,categories de la pàgina de Viquidites,True,El Lloar,el Lloar,0,0,1
+ll-elmasnou,El Masnou,municipi,Maresme,Catalunya,El Masnou,categories de la pàgina de Viquidites,True,El Masnou,el Masnou,0,0,3
+ll-elmolar,El Molar,municipi,Priorat,Catalunya,El Molar,categories de la pàgina de Viquidites,True,El Molar,el Molar,0,0,2
+ll-elpapiol,El Papiol,municipi,Baix Llobregat,Catalunya,El Papiol,categories de la pàgina de Viquidites,True,El Papiol,el Papiol,0,0,6
+ll-elperello,El Perelló,municipi,Baix Ebre,Catalunya,El Perelló,categories de la pàgina de Viquidites,True,El Perelló,el Perelló,0,0,1
+ll-elpinelldebrai,El Pinell de Brai,municipi,Terra Alta,Catalunya,El Pinell de Brai,categories de la pàgina de Viquidites,True,El Pinell de Brai,el Pinell de Brai,0,0,4
+ll-elpladelpenedes,El Pla del Penedès,municipi,Alt Penedès,Catalunya,El Pla del Penedès,categories de la pàgina de Viquidites,True,El Pla del Penedès,el Pla del Penedès,0,0,1
+ll-elpontdebar,El Pont de Bar,municipi,Alt Urgell,Catalunya,El Pont de Bar,categories de la pàgina de Viquidites,True,El Pont de Bar,el Pont de Bar,0,0,5
+ll-elpontdesuert,El Pont de Suert,municipi,ARI,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,El Pont de Suert; Pont de Suert,el Pont de Suert,0,2,2
+ll-elpontdevilomarairocafort,El Pont de Vilomara i Rocafort,municipi,Bages,Catalunya,El Pont de Vilomara i Rocafort,categories de la pàgina de Viquidites,True,El Pont de Vilomara i Rocafort,el Pont de Vilomara i Rocafort,0,0,3
+ll-elportdelaselva,El Port de la Selva,municipi,Alt Empordà,Catalunya,El Port de la Selva,categories de la pàgina de Viquidites,True,El Port de la Selva,el Port de la Selva,0,0,2
+ll-elpratdellobregat,El Prat de Llobregat,municipi,Baix Llobregat,Catalunya,El Prat de Llobregat,categories de la pàgina de Viquidites,True,El Prat de Llobregat,el Prat de Llobregat,0,0,5
+ll-elsoleras,El Soleràs,municipi,Garrigues,Catalunya,El Soleràs,categories de la pàgina de Viquidites,True,El Soleràs,el Soleràs,0,0,8
+ll-elvendrell,El Vendrell,municipi,Baix Penedès,Catalunya,El Vendrell,categories de la pàgina de Viquidites,True,El Vendrell; Vendrell,el Vendrell,0,3,11
+ll-elvilosell,El Vilosell,municipi,Garrigues,Catalunya,El Vilosell,categories de la pàgina de Viquidites,True,El Vilosell,el Vilosell,0,0,4
+ll-elsguiamets,Els Guiamets,municipi,Priorat,Catalunya,Els Guiamets,categories de la pàgina de Viquidites,True,Els Guiamets,els Guiamets,0,0,5
+ll-elspallaresos,Els Pallaresos,municipi,Tarragonès,Catalunya,Els Pallaresos,categories de la pàgina de Viquidites,True,Els Pallaresos,els Pallaresos,0,0,2
+ll-elsplansdesio,Els Plans de Sió,municipi,Segarra,Catalunya,Els Plans de Sió,categories de la pàgina de Viquidites,True,Els Plans de Sió,els Plans de Sió,0,0,1
+ll-elstorms,Els Torms,municipi,Garrigues,Catalunya,Els Torms,categories de la pàgina de Viquidites,True,Els Torms,els Torms,0,0,1
+ll-emporda,Empordà,lloc (pàgina de Viquidites),,Catalunya,Empordà,categories de la pàgina de Viquidites,True,Empordà,,0,49,0
+ll-esparreguera,Esparreguera,municipi,Baix Llobregat,Catalunya,Esparreguera,categories de la pàgina de Viquidites,True,Esparreguera,Esparreguera,0,3,5
+ll-espluguesdellobregat,Esplugues de Llobregat,municipi,Baix Llobregat,Catalunya,Esplugues de Llobregat,categories de la pàgina de Viquidites,True,Esplugues de Llobregat,Esplugues de Llobregat,0,0,4
+ll-espot,Espot,municipi,Pallars Sobirà,Catalunya,Espot,categories de la pàgina de Viquidites,True,Espot,Espot,0,0,1
+ll-esterridaneu,Esterri d'Àneu,municipi,Pallars Sobirà,Catalunya,Esterri d'Àneu,categories de la pàgina de Viquidites,True,Esterri d'Àneu,Esterri d'Àneu,0,0,1
+ll-esterridecardos,Esterri de Cardós,municipi,Pallars Sobirà,Catalunya,Esterri de Cardós,categories de la pàgina de Viquidites,True,Esterri de Cardós,Esterri de Cardós,0,0,1
+ll-falset,Falset,municipi,Priorat,Catalunya,Falset,categories de la pàgina de Viquidites,True,Falset,Falset,0,0,8
+ll-figueres,Figueres,municipi,Alt Empordà,Catalunya,Figueres,categories de la pàgina de Viquidites,True,Figueres,Figueres,0,2,8
+ll-flix,Flix,municipi,Ribera d'Ebre,Catalunya,Flix,categories de la pàgina de Viquidites,True,Flix,Flix,0,1,6
+ll-fogarsdemontclus,Fogars de Montclús,municipi,Vallès Oriental,Catalunya,Fogars de Montclús,categories de la pàgina de Viquidites,True,Fogars de Montclús,Fogars de Montclús,0,0,5
+ll-foixa,Foixà,municipi,Alt Empordà,Catalunya,Foixà,categories de la pàgina de Viquidites,True,Foixà,Foixà,0,0,3
+ll-folgueroles,Folgueroles,municipi,Osona,Catalunya,Folgueroles,categories de la pàgina de Viquidites,True,Folgueroles,Folgueroles,0,0,3
+ll-fontrubi,Font-rubí,municipi,Alt Penedès,Catalunya,Font-rubí,categories de la pàgina de Viquidites,True,Font-rubí,Font-rubí,0,0,3
+ll-forallac,Forallac,municipi,Baix Empordà,Catalunya,Forallac,categories de la pàgina de Viquidites,True,Forallac,Forallac *,0,0,7
+ll-fortia,Fortià,municipi,Alt Empordà,Catalunya,Fortià,categories de la pàgina de Viquidites,True,Fortià,Fortià,0,0,2
+ll-freginals,Freginals,municipi,Montsià,Catalunya,Freginals,categories de la pàgina de Viquidites,True,Freginals,Freginals,0,0,3
+ll-fulleda,Fulleda,municipi,Garrigues,Catalunya,Fulleda,categories de la pàgina de Viquidites,True,Fulleda,Fulleda,0,0,5
+ll-gandesa,Gandesa,municipi,Terra Alta,Catalunya,Gandesa,categories de la pàgina de Viquidites,True,Gandesa,Gandesa,0,5,6
+ll-garcia,Garcia,municipi,Ribera d'Ebre,Catalunya,Garcia,categories de la pàgina de Viquidites,True,Garcia,Garcia,0,0,7
+ll-garriguella,Garriguella,municipi,Alt Empordà,Catalunya,Garriguella,categories de la pàgina de Viquidites,True,Garriguella,Garriguella,0,0,1
+ll-garrotxa,Garrotxa,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Garrotxa,,0,9,0
+ll-gavetdelaconca,Gavet de la Conca,municipi,Pallars Jussà,Catalunya,Gavet de la Conca,categories de la pàgina de Viquidites,True,Gavet de la Conca,Gavet de la Conca,0,0,6
+ll-gava,Gavà,municipi,Baix Llobregat,Catalunya,Gavà,categories de la pàgina de Viquidites,True,Gavà,Gavà,0,0,10
+ll-ginestar,Ginestar,municipi,Ribera d'Ebre,Catalunya,Ginestar,categories de la pàgina de Viquidites,True,Ginestar,Ginestar,0,0,10
+ll-girona,Girona,ciutat o àrea (abreviatura DCVB),,Catalunya,,Viquidites:Abreviacions (basada en el DCVB),True,Gir.; Girona,Girona,0,4,9
+ll-gironella,Gironella,municipi,Berguedà,Catalunya,Gironella,categories de la pàgina de Viquidites,True,Gironella,Gironella,0,0,11
+ll-golmes,Golmés,municipi,Pla d'Urgell,Catalunya,Golmés,categories de la pàgina de Viquidites,True,Golmés,Golmés,0,0,4
+ll-granera,Granera,municipi,Moianès,Catalunya,Granera,categories de la pàgina de Viquidites,True,Granera,Granera,0,0,3
+ll-granollers,Granollers,municipi,Vallès Oriental,Catalunya,Granollers,categories de la pàgina de Viquidites,True,Granollers,Granollers,0,1,12
+ll-gratallops,Gratallops,municipi,Priorat,Catalunya,Gratallops,categories de la pàgina de Viquidites,True,Gratallops,Gratallops,0,0,1
+ll-gualba,Gualba,municipi,Vallès Oriental,Catalunya,Gualba,categories de la pàgina de Viquidites,True,Gualba,Gualba,0,0,1
+ll-guimera,Guimerà,municipi,Urgell,Catalunya,Guimerà,categories de la pàgina de Viquidites,True,Guimerà,Guimerà,0,0,1
+ll-guissona,Guissona,municipi,Segarra,Catalunya,Guissona,categories de la pàgina de Viquidites,True,Guissona,Guissona,0,0,3
+ll-gurb,Gurb,municipi,Osona,Catalunya,Gurb,categories de la pàgina de Viquidites,True,Gurb,Gurb,0,0,4
+ll-gosol,Gósol,municipi,Berguedà,Catalunya,Gósol,categories de la pàgina de Viquidites,True,Gósol,Gósol,0,0,5
+ll-hortadesantjoan,Horta de Sant Joan,municipi,Terra Alta,Catalunya,Horta de Sant Joan,categories de la pàgina de Viquidites,True,Horta de Sant Joan,Horta de Sant Joan,0,0,2
+ll-igualada,Igualada,municipi,Anoia,Catalunya,Igualada,categories de la pàgina de Viquidites,True,Igualada,Igualada,0,0,9
+ll-isonaiconcadella,Isona i Conca Dellà,municipi,Pallars Jussà,Catalunya,Isona i Conca Dellà,categories de la pàgina de Viquidites,True,Isona i Conca Dellà,Isona i Conca Dellà,0,0,2
+ll-ivarsdenoguera,Ivars de Noguera,municipi,Noguera,Catalunya,Ivars de Noguera,categories de la pàgina de Viquidites,True,Ivars de Noguera,Ivars de Noguera,0,0,2
+ll-josaituixen,Josa i Tuixén,municipi,Alt Urgell,Catalunya,Josa i Tuixén,categories de la pàgina de Viquidites,True,Josa i Tuixén,Josa i Tuixén,0,0,2
+ll-juncosa,Juncosa,municipi,Garrigues,Catalunya,Juncosa,categories de la pàgina de Viquidites,True,Juncosa,Juncosa,0,0,5
+ll-juneda,Juneda,municipi,Garrigues,Catalunya,Juneda,categories de la pàgina de Viquidites,True,Juneda,Juneda,0,0,4
+ll-lalbages,L'Albagés,municipi,Garrigues,Catalunya,L'Albagés,categories de la pàgina de Viquidites,True,L'Albagés,l'Albagés,0,0,4
+ll-lalbi,L'Albi,municipi,Garrigues,Catalunya,L'Albi,categories de la pàgina de Viquidites,True,L'Albi,l'Albi,0,0,12
+ll-lametlladelvalles,L'Ametlla del Vallès,municipi,Vallès Oriental,Catalunya,L'Ametlla del Vallès,categories de la pàgina de Viquidites,True,L'Ametlla del Vallès,l'Ametlla del Vallès,0,0,2
+ll-larboc,L'Arboç,municipi,Baix Penedès,Catalunya,L'Arboç,categories de la pàgina de Viquidites,True,L'Arboç,l'Arboç,0,0,3
+ll-larenal,L'Arenal,nucli de població,BCA,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,S'Arenal,l'Arenal,0,1,0
+ll-lescala,L'Escala,municipi,Alt Empordà,Catalunya,L'Escala,categories de la pàgina de Viquidites,True,L'Escala,l'Escala,0,0,7
+ll-lesplugadefrancoli,L'Espluga de Francolí,municipi,Conca de Barberà,Catalunya,L'Espluga de Francolí,categories de la pàgina de Viquidites,True,L'Espluga de Francolí,l'Espluga de Francolí,0,0,2
+ll-lespunyola,L'Espunyola,municipi,Berguedà,Catalunya,L'Espunyola,categories de la pàgina de Viquidites,True,L'Espunyola,l'Espunyola,0,0,2
+ll-lesquirol,L'Esquirol,municipi,Osona,Catalunya,L'Esquirol,categories de la pàgina de Viquidites,True,L'Esquirol,l'Esquirol,0,0,2
+ll-lhospitaletdellobregat,L'Hospitalet de Llobregat,municipi,Barcelonès,Catalunya,L'Hospitalet de Llobregat,categories de la pàgina de Viquidites,True,L'Hospitalet de Llobregat,l'Hospitalet de Llobregat,0,0,10
+ll-labisbaldemporda,La Bisbal d'Empordà,municipi,Baix Empordà,Catalunya,La Bisbal d'Empordà,categories de la pàgina de Viquidites,True,La Bisbal d'Empordà,la Bisbal d'Empordà,0,0,12
+ll-lafatarella,La Fatarella,municipi,Terra Alta,Catalunya,La Fatarella,categories de la pàgina de Viquidites,True,La Fatarella,la Fatarella,0,0,9
+ll-lafiguera,La Figuera,municipi,Priorat,Catalunya,La Figuera,categories de la pàgina de Viquidites,True,La Figuera,la Figuera,0,0,6
+ll-lagalera,La Galera,municipi,Montsià,Catalunya,La Galera,categories de la pàgina de Viquidites,True,La Galera,la Galera,0,0,7
+ll-lagarriga,La Garriga,municipi,Vallès Oriental,Catalunya,La Garriga,categories de la pàgina de Viquidites,True,La Garriga,la Garriga,0,2,3
+ll-lagranada,La Granada,municipi,Alt Penedès,Catalunya,La Granada,categories de la pàgina de Viquidites,True,La Granada,la Granada,0,0,1
+ll-lagranadella,La Granadella,municipi,Garrigues,Catalunya,La Granadella,categories de la pàgina de Viquidites,True,La Granadella,la Granadella,0,0,1
+ll-lajonquera,La Jonquera,municipi,Alt Empordà,Catalunya,La Jonquera,categories de la pàgina de Viquidites,True,La Jonquera,la Jonquera,0,0,5
+ll-lallacuna,La Llacuna,municipi,Anoia,Catalunya,La Llacuna,categories de la pàgina de Viquidites,True,La Llacuna,la Llacuna,0,0,4
+ll-lapineda,La Pineda,nucli de població,VOR,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Pineda,la Pineda,0,4,0
+ll-lapoblademassaluca,La Pobla de Massaluca,municipi,Terra Alta,Catalunya,La Pobla de Massaluca,categories de la pàgina de Viquidites,True,La Pobla de Massaluca,la Pobla de Massaluca,0,0,2
+ll-lapoblademontornes,La Pobla de Montornès,municipi,Tarragonès,Catalunya,La Pobla de Montornès,categories de la pàgina de Viquidites,True,La Pobla de Montornès,la Pobla de Montornès,0,0,3
+ll-lapobladesegur,La Pobla de Segur,municipi,Pallars Jussà,Catalunya,La Pobla de Segur,categories de la pàgina de Viquidites,True,La Pobla de Segur,la Pobla de Segur,0,0,3
+ll-lariberadebre,La Ribera d'Ebre,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,La Ribera d'Ebre,,0,1,0
+ll-larieradegaia,La Riera de Gaià,municipi,Tarragonès,Catalunya,La Riera de Gaià,categories de la pàgina de Viquidites,True,La Riera de Gaià,la Riera de Gaià,0,0,5
+ll-larocadelvalles,La Roca del Vallès,municipi,Vallès Oriental,Catalunya,La Roca del Vallès,categories de la pàgina de Viquidites,True,La Roca del Vallès,la Roca del Vallès,0,0,5
+ll-larapita,La Ràpita,municipi,Montsià,Catalunya,La Ràpita,categories de la pàgina de Viquidites,True,La Ràpita,la Ràpita,0,0,10
+ll-laselva,La Selva,nucli de població,GIR,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,La Selva,la Selva,0,1,0
+ll-laselvademar,La Selva de Mar,municipi,Alt Empordà,Catalunya,La Selva de Mar,categories de la pàgina de Viquidites,True,La Selva de Mar,la Selva de Mar,0,0,1
+ll-laselvadelcamp,La Selva del Camp,municipi,Baix Camp,Catalunya,La Selva del Camp,categories de la pàgina de Viquidites,True,La Selva del Camp,la Selva del Camp,0,1,15
+ll-laseudurgell,La Seu d'Urgell,municipi,Alt Urgell,Catalunya,La Seu d'Urgell,categories de la pàgina de Viquidites,True,La Seu d'Urgell,la Seu d'Urgell,0,0,3
+ll-lasenia,La Sénia,municipi,Montsià,Catalunya,La Sénia,categories de la pàgina de Viquidites,True,La Sénia,la Sénia,0,0,5
+ll-latalladademporda,La Tallada d'Empordà,municipi,Baix Empordà,Catalunya,La Tallada d'Empordà,categories de la pàgina de Viquidites,True,La Tallada d'Empordà,la Tallada d'Empordà,0,0,3
+ll-latorredecabdella,La Torre de Cabdella,municipi,Pallars Jussà,Catalunya,La Torre de Cabdella,categories de la pàgina de Viquidites,True,La Torre de Cabdella,,0,0,1
+ll-latorredelespanyol,La Torre de l'Espanyol,municipi,Ribera d'Ebre,Catalunya,La Torre de l'Espanyol,categories de la pàgina de Viquidites,True,La Torre de l'Espanyol,la Torre de l'Espanyol,0,0,4
+ll-lavajol,La Vajol,municipi,Alt Empordà,Catalunya,La Vajol,categories de la pàgina de Viquidites,True,La Vajol,la Vajol,0,0,4
+ll-lavalldenbas,La Vall d'en Bas,municipi,Garrotxa,Catalunya,La Vall d'en Bas,categories de la pàgina de Viquidites,True,La Vall d'en Bas,la Vall d'en Bas,0,0,11
+ll-lavalldebianya,La Vall de Bianya,municipi,Garrotxa,Catalunya,La Vall de Bianya,categories de la pàgina de Viquidites,True,La Vall de Bianya,la Vall de Bianya,0,0,1
+ll-lavalldeboi,La Vall de Boí,municipi,Alta Ribagorça,Catalunya,La Vall de Boí,categories de la pàgina de Viquidites,True,La Vall de Boí,la Vall de Boí,0,0,2
+ll-lesborgesblanques,Les Borges Blanques,municipi,GAR,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Borges Blanques; Les Borges Blanques,les Borges Blanques,0,1,1
+ll-lesplanesdhostoles,Les Planes d'Hostoles,municipi,Garrotxa,Catalunya,Les Planes d'Hostoles,categories de la pàgina de Viquidites,True,Les Planes d'Hostoles,les Planes d'Hostoles,0,0,4
+ll-lespreses,Les Preses,municipi,Garrotxa,Catalunya,Les Preses,categories de la pàgina de Viquidites,True,Les Preses,les Preses,0,0,3
+ll-lesvallsdevalira,Les Valls de Valira,municipi,Alt Urgell,Catalunya,Les Valls de Valira,categories de la pàgina de Viquidites,True,Les Valls de Valira,les Valls de Valira,0,0,2
+ll-linyola,Linyola,municipi,Pla d'Urgell,Catalunya,Linyola,categories de la pàgina de Viquidites,True,Linyola,Linyola,0,0,5
+ll-lladorre,Lladorre,municipi,Pallars Sobirà,Catalunya,Lladorre,categories de la pàgina de Viquidites,True,Lladorre,Lladorre,0,0,1
+ll-llagostera,Llagostera,municipi,Gironès,Catalunya,Llagostera,categories de la pàgina de Viquidites,True,Llagostera,Llagostera,0,0,3
+ll-llambilles,Llambilles,municipi,Gironès,Catalunya,Llambilles,categories de la pàgina de Viquidites,True,Llambilles,Llambilles,0,0,2
+ll-llanars,Llanars,municipi,Ripollès,Catalunya,Llanars,categories de la pàgina de Viquidites,True,Llanars,Llanars,0,0,5
+ll-llanca,Llançà,municipi,Alt Empordà,Catalunya,Llançà,categories de la pàgina de Viquidites,True,Llançà,Llançà,0,0,3
+ll-llavorsi,Llavorsí,municipi,Pallars Sobirà,Catalunya,Llavorsí,categories de la pàgina de Viquidites,True,Llavorsí,Llavorsí,0,0,2
+ll-lledodemporda,Lledó d'Empordà,municipi,Alt Empordà,Catalunya,Lledó d'Empordà,categories de la pàgina de Viquidites,True,Lledó d'Empordà,,0,0,8
+ll-lleida,Lleida,municipi,Segrià,Catalunya,Lleida,categories de la pàgina de Viquidites,True,Lleida,Lleida,0,1,7
+ll-llers,Llers,municipi,Alt Empordà,Catalunya,Llers,categories de la pàgina de Viquidites,True,Llers,Llers,0,0,6
+ll-llesdecerdanya,Lles de Cerdanya,municipi,Baixa Cerdanya,Catalunya,Lles de Cerdanya,categories de la pàgina de Viquidites,True,Lles de Cerdanya,Lles de Cerdanya,0,0,2
+ll-llicadamunt,Lliçà d'Amunt,municipi,Vallès Oriental,Catalunya,Lliçà d'Amunt,categories de la pàgina de Viquidites,True,Lliçà d'Amunt,Lliçà d'Amunt,0,0,1
+ll-lloretdemar,Lloret de Mar,municipi,Selva,Catalunya,Lloret de Mar,categories de la pàgina de Viquidites,True,Lloret de Mar,Lloret de Mar,0,0,6
+ll-llucanes,Lluçanès,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Lluçanès,,0,1,0
+ll-madremanya,Madremanya,municipi,Gironès,Catalunya,Madremanya,categories de la pàgina de Viquidites,True,Madremanya,Madremanya,0,0,4
+ll-maiademontcal,Maià de Montcal,municipi,Garrotxa,Catalunya,Maià de Montcal,categories de la pàgina de Viquidites,True,Maià de Montcal,Maià de Montcal,0,0,2
+ll-malgratdemar,Malgrat de Mar,municipi,Maresme,Catalunya,Malgrat de Mar,categories de la pàgina de Viquidites,True,Malgrat de Mar,Malgrat de Mar,0,0,11
+ll-manlleu,Manlleu,municipi,Osona,Catalunya,Manlleu,categories de la pàgina de Viquidites,True,Manlleu,Manlleu,0,0,18
+ll-manresa,Manresa,municipi,Bages,Catalunya,Manresa,categories de la pàgina de Viquidites,True,Manresa,Manresa,0,46,12
+ll-martorell,Martorell,municipi,Baix Llobregat,Catalunya,Martorell,categories de la pàgina de Viquidites,True,Martorell,Martorell,0,2,4
+ll-martorelles,Martorelles,municipi,Vallès Oriental,Catalunya,Martorelles,categories de la pàgina de Viquidites,True,Martorelles,Martorelles,0,0,6
+ll-marca,Marçà,municipi,Priorat,Catalunya,Marçà,categories de la pàgina de Viquidites,True,Marçà,Marçà,0,0,7
+ll-masdebarberans,Mas de Barberans,municipi,Montsià,Catalunya,Mas de Barberans,categories de la pàgina de Viquidites,True,Mas de Barberans,Mas de Barberans,0,0,3
+ll-masarac,Masarac,municipi,Alt Empordà,Catalunya,Masarac,categories de la pàgina de Viquidites,True,Masarac,Masarac,0,0,1
+ll-masdenverge,Masdenverge,municipi,Montsià,Catalunya,Masdenverge,categories de la pàgina de Viquidites,True,Masdenverge,Masdenverge,0,0,7
+ll-massalcoreig,Massalcoreig,municipi,SGR,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Massalcoreig,Massalcoreig,0,1,0
+ll-mataro,Mataró,municipi,Maresme,Catalunya,Mataró,categories de la pàgina de Viquidites,True,Mataró,Mataró,0,0,11
+ll-macanetdecabrenys,Maçanet de Cabrenys,municipi,Alt Empordà,Catalunya,Maçanet de Cabrenys,categories de la pàgina de Viquidites,True,Maçanet de Cabrenys,Maçanet de Cabrenys,0,0,10
+ll-mediona,Mediona,municipi,Alt Penedès,Catalunya,Mediona,categories de la pàgina de Viquidites,True,Mediona,Mediona,0,0,2
+ll-mieres,Mieres,municipi,Garrotxa,Catalunya,Mieres,categories de la pàgina de Viquidites,True,Mieres,Mieres,0,0,4
+ll-miravet,Miravet,municipi,Ribera d'Ebre,Catalunya,Miravet,categories de la pàgina de Viquidites,True,Miravet,Miravet,0,2,8
+ll-moia,Moià,municipi,Moianès,Catalunya,Moià,categories de la pàgina de Viquidites,True,Moià,Moià,0,0,3
+ll-molinsderei,Molins de Rei,municipi,Baix Llobregat,Catalunya,Molins de Rei,categories de la pàgina de Viquidites,True,Molins de Rei,Molins de Rei,0,0,5
+ll-mollerussa,Mollerussa,municipi,Pla d'Urgell,Catalunya,Mollerussa,categories de la pàgina de Viquidites,True,Mollerussa,Mollerussa,0,0,3
+ll-molletdelvalles,Mollet del Vallès,municipi,Vallès Oriental,Catalunya,Mollet del Vallès,categories de la pàgina de Viquidites,True,Mollet del Vallès,Mollet del Vallès,0,0,5
+ll-mollo,Molló,municipi,Ripollès,Catalunya,Molló,categories de la pàgina de Viquidites,True,Molló,Molló,0,0,1
+ll-monistroldemontserrat,Monistrol de Montserrat,municipi,Bages,Catalunya,Monistrol de Montserrat,categories de la pàgina de Viquidites,True,Monistrol de Montserrat,Monistrol de Montserrat,0,0,7
+ll-montroigdelcamp,Mont-roig del Camp,municipi,Baix Camp,Catalunya,Mont-roig del Camp,categories de la pàgina de Viquidites,True,Mont-roig del Camp,Mont-roig del Camp,0,0,4
+ll-montagutioix,Montagut i Oix,municipi,Garrotxa,Catalunya,Montagut i Oix,categories de la pàgina de Viquidites,True,Montagut i Oix,Montagut i Oix,0,0,8
+ll-montbriodelcamp,Montbrió del Camp,municipi,Baix Camp,Catalunya,Montbrió del Camp,categories de la pàgina de Viquidites,True,Montbrió del Camp,Montbrió del Camp,0,0,5
+ll-montcadaireixac,Montcada i Reixac,municipi,Vallès Occidental,Catalunya,Montcada i Reixac,categories de la pàgina de Viquidites,True,Montcada i Reixac,Montcada i Reixac,0,0,3
+ll-montesquiu,Montesquiu,municipi,OSO,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Montesquiu,Montesquiu,0,1,0
+ll-montgat,Montgat,municipi,Maresme,Catalunya,Montgat,categories de la pàgina de Viquidites,True,Montgat,Montgat,0,0,1
+ll-montjuic,Montjuïc,muntanya,,Catalunya,Montjuïc,categories de la pàgina de Viquidites,True,Montjuïc,Montjuïc,0,0,10
+ll-montmajor,Montmajor,municipi,Berguedà,Catalunya,Montmajor,categories de la pàgina de Viquidites,True,Montmajor,Montmajor,0,0,1
+ll-montmelo,Montmeló,municipi,Vallès Oriental,Catalunya,Montmeló,categories de la pàgina de Viquidites,True,Montmeló,Montmeló,0,0,3
+ll-montornesdelvalles,Montornès del Vallès,municipi,Vallès Oriental,Catalunya,Montornès del Vallès,categories de la pàgina de Viquidites,True,Montornès del Vallès,Montornès del Vallès,0,0,6
+ll-montseny,Montseny,muntanya,,Catalunya,Montseny,categories de la pàgina de Viquidites,True,Montseny,Montseny,0,0,13
+ll-montserrat,Montserrat,muntanya,,Catalunya,Montserrat,categories de la pàgina de Viquidites,True,Montserrat; Montserrat (Ribera Alta),Montserrat,0,0,32
+ll-mura,Mura,municipi,Bages,Catalunya,Mura,categories de la pàgina de Viquidites,True,Mura,Mura,0,0,3
+ll-moradebre,Móra d'Ebre,municipi,Ribera d'Ebre,Catalunya,Móra d'Ebre,categories de la pàgina de Viquidites,True,Móra d'Ebre,Móra d'Ebre,0,0,9
+ll-navarcles,Navarcles,municipi,Bages,Catalunya,Navarcles,categories de la pàgina de Viquidites,True,Navarcles,Navarcles,0,0,3
+ll-navata,Navata,municipi,Alt Empordà,Catalunya,Navata,categories de la pàgina de Viquidites,True,Navata,Navata,0,0,8
+ll-olesademontserrat,Olesa de Montserrat,municipi,Baix Llobregat,Catalunya,Olesa de Montserrat,categories de la pàgina de Viquidites,True,Olesa de Montserrat,Olesa de Montserrat,0,0,5
+ll-oliana,Oliana,municipi,Alt Urgell,Catalunya,Oliana,categories de la pàgina de Viquidites,True,Oliana,Oliana,0,0,7
+ll-olot,Olot,municipi,Garrotxa,Catalunya,Olot,categories de la pàgina de Viquidites,True,Olot,Olot,0,28,25
+ll-olerdola,Olèrdola,municipi,Alt Penedès,Catalunya,Olèrdola,categories de la pàgina de Viquidites,True,Olèrdola,Olèrdola,0,0,1
+ll-ordis,Ordis,municipi,Alt Empordà,Catalunya,Ordis,categories de la pàgina de Viquidites,True,Ordis,Ordis,0,0,3
+ll-organya,Organyà,municipi,Alt Urgell,Catalunya,Organyà,categories de la pàgina de Viquidites,True,Organyà,Organyà,0,0,3
+ll-osdebalaguer,Os de Balaguer,municipi,Noguera,Catalunya,Os de Balaguer,categories de la pàgina de Viquidites,True,Os de Balaguer,Os de Balaguer,0,0,1
+ll-osor,Osor,municipi,Selva,Catalunya,Osor,categories de la pàgina de Viquidites,True,Osor,Osor,0,0,1
+ll-pacsdelpenedes,Pacs del Penedès,municipi,Alt Penedès,Catalunya,Pacs del Penedès,categories de la pàgina de Viquidites,True,Pacs del Penedès,Pacs del Penedès,0,0,4
+ll-palafrugell,Palafrugell,municipi,Baix Empordà,Catalunya,Palafrugell,categories de la pàgina de Viquidites,True,Llofriu; Palafrugell,Palafrugell,0,4,7
+ll-palamos,Palamós,municipi,Baix Empordà,Catalunya,Palamós,categories de la pàgina de Viquidites,True,Palamós,Palamós,0,0,7
+ll-palausator,Palau-sator,municipi,Baix Empordà,Catalunya,Palau-sator,categories de la pàgina de Viquidites,True,Palau-sator,Palau-sator,0,0,2
+ll-palausaverdera,Palau-saverdera,municipi,Alt Empordà,Catalunya,Palau-saverdera,categories de la pàgina de Viquidites,True,Palau-saverdera,Palau-saverdera,0,0,2
+ll-pallars,Pallars,lloc (pàgina de Viquidites),,Catalunya,Pallars,categories de la pàgina de Viquidites,True,Pallars,,0,1,0
+ll-palleja,Pallejà,municipi,Baix Llobregat,Catalunya,Pallejà,categories de la pàgina de Viquidites,True,Pallejà,Pallejà,0,0,3
+ll-pals,Pals,municipi,Baix Empordà,Catalunya,Pals,categories de la pàgina de Viquidites,True,Pals,Pals,0,0,6
+ll-pardines,Pardines,municipi,Ripollès,Catalunya,Pardines,categories de la pàgina de Viquidites,True,Pardines,Pardines,0,0,4
+ll-pedretimarza,Pedret i Marzà,municipi,Alt Empordà,Catalunya,Pedret i Marzà,categories de la pàgina de Viquidites,True,Pedret i Marzà,Pedret i Marzà,0,0,1
+ll-penedes,Penedès,lloc (pàgina de Viquidites),,Catalunya,Penedès,categories de la pàgina de Viquidites,True,Penedès,Penedes,0,7,0
+ll-perafita,Perafita,municipi,Lluçanès,Catalunya,Perafita,categories de la pàgina de Viquidites,True,Perafita,Perafita,0,0,2
+ll-peralada,Peralada,municipi,Alt Empordà,Catalunya,Peralada,categories de la pàgina de Viquidites,True,Peralada,Peralada,0,0,4
+ll-peramola,Peramola,municipi,Alt Urgell,Catalunya,Peramola,categories de la pàgina de Viquidites,True,Peramola,Peramola,0,0,4
+ll-pinedademar,Pineda de Mar,municipi,MAR,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Pineda de Mar,Pineda de Mar,0,4,0
+ll-pinos,Pinós,municipi,SOL,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Pinós,Pinós,0,1,0
+ll-pladurgell,Pla d'Urgell,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Pla d'Urgell,,0,1,0
+ll-pladebages,Pla de Bages,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Pla de Bages,,0,5,0
+ll-pladelestany,Pla de l'Estany,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Pla de l'Estany,,0,1,0
+ll-planadevic,Plana de Vic,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Plana de Vic,,0,1,0
+ll-poboleda,Poboleda,municipi,Priorat,Catalunya,Poboleda,categories de la pàgina de Viquidites,True,Poboleda,Poboleda,0,0,8
+ll-polinya,Polinyà,municipi,Vallès Occidental,Catalunya,Polinyà,categories de la pàgina de Viquidites,True,Polinyà,Polinyà,0,0,5
+ll-pontils,Pontils,municipi,Conca de Barberà,Catalunya,Pontils,categories de la pàgina de Viquidites,True,Pontils,Pontils,0,0,1
+ll-pontons,Pontons,municipi,Alt Penedès,Catalunya,Pontons,categories de la pàgina de Viquidites,True,Pontons,Pontons,0,0,1
+ll-pontos,Pontós,municipi,Alt Empordà,Catalunya,Pontós,categories de la pàgina de Viquidites,True,Pontós,Pontós,0,0,2
+ll-portbou,Portbou,municipi,Alt Empordà,Catalunya,Portbou,categories de la pàgina de Viquidites,True,Portbou,Portbou,0,0,1
+ll-pradelldelateixeta,Pradell de la Teixeta,municipi,Priorat,Catalunya,Pradell de la Teixeta,categories de la pàgina de Viquidites,True,Pradell de la Teixeta,Pradell de la Teixeta,0,0,4
+ll-pratdecomte,Prat de Comte,municipi,Terra Alta,Catalunya,Prat de Comte,categories de la pàgina de Viquidites,True,Prat de Comte,Prat de Comte,0,0,7
+ll-premiademar,Premià de Mar,municipi,Maresme,Catalunya,Premià de Mar,categories de la pàgina de Viquidites,True,Premià de Mar,Premià de Mar,0,0,1
+ll-puigreig,Puig-reig,municipi,Berguedà,Catalunya,Puig-reig,categories de la pàgina de Viquidites,True,Puig-reig,Puig-reig,0,0,3
+ll-puigcerda,Puigcerdà,municipi,Baixa Cerdanya,Catalunya,Puigcerdà,categories de la pàgina de Viquidites,True,Puigcerdà,Puigcerdà,0,0,7
+ll-rasquera,Rasquera,municipi,Ribera d'Ebre,Catalunya,Rasquera,categories de la pàgina de Viquidites,True,Rasquera,Rasquera,0,0,14
+ll-regencos,Regencós,municipi,Baix Empordà,Catalunya,Regencós,categories de la pàgina de Viquidites,True,Regencós,Regencós,0,0,5
+ll-rellinars,Rellinars,municipi,Vallès Occidental,Catalunya,Rellinars,categories de la pàgina de Viquidites,True,Rellinars,Rellinars,0,0,1
+ll-renau,Renau,municipi,Tarragonès,Catalunya,Renau,categories de la pàgina de Viquidites,True,Renau,Renau,0,0,3
+ll-reus,Reus,municipi,Baix Camp,Catalunya,Reus,categories de la pàgina de Viquidites,True,Reus,Reus,0,2,21
+ll-rialp,Rialp,municipi,Pallars Sobirà,Catalunya,Rialp,categories de la pàgina de Viquidites,True,Rialp,Rialp *,0,0,1
+ll-ribarojadebre,Riba-roja d'Ebre,municipi,Ribera d'Ebre,Catalunya,Riba-roja d'Ebre,categories de la pàgina de Viquidites,True,Riba-roja d'Ebre,Riba-roja d'Ebre,0,0,15
+ll-riberadebre,Ribera d'Ebre,comarca o regió,,Catalunya,,assignació manual (coneixement general; no verificat amb font oficial),True,Ribera d'Ebre,,0,2,0
+ll-riberadurgellet,Ribera d'Urgellet,municipi,Alt Urgell,Catalunya,Ribera d'Urgellet,categories de la pàgina de Viquidites,True,Ribera d'Urgellet,Ribera d'Urgellet,0,0,5
+ll-ribesdefreser,Ribes de Freser,municipi,Ripollès,Catalunya,Ribes de Freser,categories de la pàgina de Viquidites,True,Ribes de Freser,Ribes de Freser,0,0,6
+ll-ripoll,Ripoll,municipi,Ripollès,Catalunya,Ripoll,categories de la pàgina de Viquidites,True,Ripoll,Ripoll,0,3,6
+ll-ripollet,Ripollet,municipi,Vallès Occidental,Catalunya,Ripollet,categories de la pàgina de Viquidites,True,Ripollet,Ripollet,0,0,2
+ll-riudaura,Riudaura,municipi,Garrotxa,Catalunya,Riudaura,categories de la pàgina de Viquidites,True,Riudaura,Riudaura,0,0,4
+ll-riudoms,Riudoms,municipi,Baix Camp,Catalunya,Riudoms,categories de la pàgina de Viquidites,True,Riudoms,Riudoms,0,0,18
+ll-rocafortdequeralt,Rocafort de Queralt,municipi,Conca de Barberà,Catalunya,Rocafort de Queralt,categories de la pàgina de Viquidites,True,Rocafort de Queralt,Rocafort de Queralt,0,0,3
+ll-rodadebera,Roda de Berà,municipi,Tarragonès,Catalunya,Roda de Berà,categories de la pàgina de Viquidites,True,Roda de Berà,Roda de Berà,0,0,3
+ll-rodadeter,Roda de Ter,municipi,Osona,Catalunya,Roda de Ter,categories de la pàgina de Viquidites,True,Roda de Ter,Roda de Ter,0,0,3
+ll-rodonya,Rodonyà,municipi,Alt Camp,Catalunya,Rodonyà,categories de la pàgina de Viquidites,True,Rodonyà,Rodonyà,0,0,4
+ll-rojals,Rojals,nucli de població,CBA,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Rojals,Rojals,0,1,0
+ll-roses,Roses,municipi,Alt Empordà,Catalunya,Roses,categories de la pàgina de Viquidites,True,Roses,Roses,0,0,4
+ll-rubi,Rubí,municipi,Vallès Occidental,Catalunya,Rubí,categories de la pàgina de Viquidites,True,Rubí,Rubí,0,2,10
+ll-rupitipruit,Rupit i Pruit,municipi,Osona,Catalunya,Rupit i Pruit,categories de la pàgina de Viquidites,True,Rupit; Rupit i Pruit,Rupit i Pruit,0,1,6
+ll-rupia,Rupià,municipi,Alt Empordà,Catalunya,Rupià,categories de la pàgina de Viquidites,True,Rupià,Rupià,0,0,2
+ll-sabadell,Sabadell,municipi,Vallès Occidental,Catalunya,Sabadell,categories de la pàgina de Viquidites,True,Sabadell,Sabadell,0,3,8
+ll-saldes,Saldes,municipi,Berguedà,Catalunya,Saldes,categories de la pàgina de Viquidites,True,Saldes,Saldes,0,0,3
+ll-sallent,Sallent,municipi,Bages,Catalunya,Sallent,categories de la pàgina de Viquidites,True,Sallent,Sallent,0,0,4
+ll-salomo,Salomó,municipi,Tarragonès,Catalunya,Salomó (Tarragonès),categories de la pàgina de Viquidites,True,Salomó (Tarragonès),Salomó,0,0,3
+ll-salou,Salou,municipi,Tarragonès,Catalunya,Salou,categories de la pàgina de Viquidites,True,Salou,Salou,0,0,6
+ll-sanauja,Sanaüja,municipi,Segarra,Catalunya,Sanaüja,categories de la pàgina de Viquidites,True,Sanaüja,Sanaüja,0,0,4
+ll-santadriadebesos,Sant Adrià de Besòs,municipi,Barcelonès,Catalunya,Sant Adrià de Besòs,categories de la pàgina de Viquidites,True,Sant Adrià de Besòs,Sant Adrià de Besòs,0,0,1
+ll-santandreudellavaneres,Sant Andreu de Llavaneres,municipi,Maresme,Catalunya,Sant Andreu de Llavaneres,categories de la pàgina de Viquidites,True,Sant Andreu de Llavaneres,Sant Andreu de Llavaneres,0,0,9
+ll-santbartomeudelgrau,Sant Bartomeu del Grau,municipi,OSO,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Sant Bartomeu del Grau,Sant Bartomeu del Grau,0,1,0
+ll-santboidellobregat,Sant Boi de Llobregat,municipi,Baix Llobregat,Catalunya,Sant Boi de Llobregat,categories de la pàgina de Viquidites,True,Sant Boi de Llobregat,Sant Boi de Llobregat,0,0,6
+ll-santceloni,Sant Celoni,municipi,Vallès Oriental,Catalunya,Sant Celoni,categories de la pàgina de Viquidites,True,Sant Celoni,Sant Celoni,0,0,8
+ll-santclimentsescebes,Sant Climent Sescebes,municipi,Alt Empordà,Catalunya,Sant Climent Sescebes,categories de la pàgina de Viquidites,True,Sant Climent Sescebes,Sant Climent Sescebes,0,0,2
+ll-santclimentdellobregat,Sant Climent de Llobregat,municipi,Baix Llobregat,Catalunya,Sant Climent de Llobregat,categories de la pàgina de Viquidites,True,Sant Climent de Llobregat,Sant Climent de Llobregat,0,0,4
+ll-santcugatsesgarrigues,Sant Cugat Sesgarrigues,municipi,Alt Penedès,Catalunya,Sant Cugat Sesgarrigues,categories de la pàgina de Viquidites,True,Sant Cugat Sesgarrigues,Sant Cugat Sesgarrigues,0,0,1
+ll-santcugatdelvalles,Sant Cugat del Vallès,municipi,Vallès Occidental,Catalunya,Sant Cugat del Vallès,categories de la pàgina de Viquidites,True,Sant Cugat del Vallès,Sant Cugat del Vallès,0,0,5
+ll-santestevedelasarga,Sant Esteve de la Sarga,municipi,Pallars Jussà,Catalunya,Sant Esteve de la Sarga,categories de la pàgina de Viquidites,True,Sant Esteve de la Sarga,Sant Esteve de la Sarga,0,0,1
+ll-santfeliudecodines,Sant Feliu de Codines,municipi,Vallès Oriental,Catalunya,Sant Feliu de Codines,categories de la pàgina de Viquidites,True,Sant Feliu de Codines,Sant Feliu de Codines,0,0,3
+ll-santfeliudeguixols,Sant Feliu de Guíxols,municipi,Baix Empordà,Catalunya,Sant Feliu de Guíxols,categories de la pàgina de Viquidites,True,Sant Feliu de Guíxols,Sant Feliu de Guíxols,0,0,8
+ll-santfeliudellobregat,Sant Feliu de Llobregat,municipi,Baix Llobregat,Catalunya,Sant Feliu de Llobregat,categories de la pàgina de Viquidites,True,Sant Feliu de Llobregat,Sant Feliu de Llobregat,0,0,5
+ll-santfeliudepallerols,Sant Feliu de Pallerols,municipi,GAX,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Sant Feliu de Pallerols,Sant Feliu de Pallerols,0,1,0
+ll-santferriol,Sant Ferriol,municipi,Garrotxa,Catalunya,Sant Ferriol (municipi),categories de la pàgina de Viquidites,True,Sant Ferriol (municipi),Sant Ferriol,0,0,3
+ll-santfostdecampsentelles,Sant Fost de Campsentelles,municipi,Vallès Oriental,Catalunya,Sant Fost de Campsentelles,categories de la pàgina de Viquidites,True,Sant Fost de Campsentelles,Sant Fost de Campsentelles,0,0,9
+ll-santhilarisacalm,Sant Hilari Sacalm,municipi,Selva,Catalunya,Sant Hilari Sacalm,categories de la pàgina de Viquidites,True,Sant Hilari Sacalm,Sant Hilari Sacalm,0,0,5
+ll-santjaumedenveja,Sant Jaume d'Enveja,municipi,Montsià,Catalunya,Sant Jaume d'Enveja,categories de la pàgina de Viquidites,True,Sant Jaume d'Enveja,Sant Jaume d'Enveja,0,0,4
+ll-santjaumedellierca,Sant Jaume de Llierca,municipi,Garrotxa,Catalunya,Sant Jaume de Llierca,categories de la pàgina de Viquidites,True,Sant Jaume de Llierca,Sant Jaume de Llierca,0,0,1
+ll-santjoandespi,Sant Joan Despí,municipi,Baix Llobregat,Catalunya,Sant Joan Despí,categories de la pàgina de Viquidites,True,Sant Joan Despí,Sant Joan Despí,0,0,4
+ll-santjoandelesabadesses,Sant Joan de les Abadesses,municipi,Ripollès,Catalunya,Sant Joan de les Abadesses,categories de la pàgina de Viquidites,True,Sant Joan de les Abadesses,Sant Joan de les Abadesses,0,0,1
+ll-santjoanlesfonts,Sant Joan les Fonts,municipi,Garrotxa,Catalunya,Sant Joan les Fonts,categories de la pàgina de Viquidites,True,Sant Joan les Fonts,Sant Joan les Fonts,0,0,2
+ll-santjuliadecerdanyola,Sant Julià de Cerdanyola,municipi,Berguedà,Catalunya,Sant Julià de Cerdanyola,categories de la pàgina de Viquidites,True,Sant Julià de Cerdanyola,Sant Julià de Cerdanyola,0,0,3
+ll-santjuliaderamis,Sant Julià de Ramis,municipi,Gironès,Catalunya,Sant Julià de Ramis,categories de la pàgina de Viquidites,True,Sant Julià de Ramis,Sant Julià de Ramis,0,0,2
+ll-santjuliadevilatorta,Sant Julià de Vilatorta,municipi,Osona,Catalunya,Sant Julià de Vilatorta,categories de la pàgina de Viquidites,True,Sant Julià de Vilatorta,Sant Julià de Vilatorta,0,0,4
+ll-santjustdesvern,Sant Just Desvern,municipi,Baix Llobregat,Catalunya,Sant Just Desvern,categories de la pàgina de Viquidites,True,Sant Just Desvern,Sant Just Desvern,0,0,1
+ll-santllorencdelamuga,Sant Llorenç de la Muga,municipi,Alt Empordà,Catalunya,Sant Llorenç de la Muga,categories de la pàgina de Viquidites,True,Sant Llorenç de la Muga,Sant Llorenç de la Muga,0,0,4
+ll-santmartisarroca,Sant Martí Sarroca,municipi,Alt Penedès,Catalunya,Sant Martí Sarroca,categories de la pàgina de Viquidites,True,Sant Martí Sarroca,Sant Martí Sarroca,0,0,2
+ll-santperederibes,Sant Pere de Ribes,municipi,Garraf,Catalunya,Sant Pere de Ribes,categories de la pàgina de Viquidites,True,Sant Pere de Ribes,Sant Pere de Ribes,0,0,2
+ll-santperederiudebitlles,Sant Pere de Riudebitlles,municipi,Alt Penedès,Catalunya,Sant Pere de Riudebitlles,categories de la pàgina de Viquidites,True,Sant Pere de Riudebitlles,Sant Pere de Riudebitlles,0,0,3
+ll-santperedetorello,Sant Pere de Torelló,municipi,Osona,Catalunya,Sant Pere de Torelló,categories de la pàgina de Viquidites,True,Sant Pere de Torelló,Sant Pere de Torelló,0,0,5
+ll-santpoldemar,Sant Pol de Mar,municipi,Maresme,Catalunya,Sant Pol de Mar,categories de la pàgina de Viquidites,True,Sant Pol de Mar,Sant Pol de Mar,0,0,5
+ll-santquintidemediona,Sant Quintí de Mediona,municipi,Alt Penedès,Catalunya,Sant Quintí de Mediona,categories de la pàgina de Viquidites,True,Sant Quintí de Mediona,Sant Quintí de Mediona,0,0,4
+ll-santquirzesafaja,Sant Quirze Safaja,municipi,Moianès,Catalunya,Sant Quirze Safaja,categories de la pàgina de Viquidites,True,Sant Quirze Safaja,Sant Quirze Safaja,0,0,1
+ll-santquirzedelvalles,Sant Quirze del Vallès,municipi,Vallès Occidental,Catalunya,Sant Quirze del Vallès,categories de la pàgina de Viquidites,True,Sant Quirze del Vallès,Sant Quirze del Vallès,0,0,2
+ll-santsadurnidanoia,Sant Sadurní d'Anoia,municipi,Alt Penedès,Catalunya,Sant Sadurní d'Anoia,categories de la pàgina de Viquidites,True,Sant Sadurní d'Anoia,Sant Sadurní d'Anoia,0,0,3
+ll-santvicencdetorello,Sant Vicenç de Torelló,municipi,Osona,Catalunya,Sant Vicenç de Torelló,categories de la pàgina de Viquidites,True,Sant Vicenç de Torelló,Sant Vicenç de Torelló,0,0,2
+ll-santvicencdelshorts,Sant Vicenç dels Horts,municipi,Baix Llobregat,Catalunya,Sant Vicenç dels Horts,categories de la pàgina de Viquidites,True,Sant Vicenç dels Horts,Sant Vicenç dels Horts,0,0,2
+ll-santacolomadegramenet,Santa Coloma de Gramenet,municipi,Barcelonès,Catalunya,Santa Coloma de Gramenet,categories de la pàgina de Viquidites,True,Santa Coloma de Gramenet,Santa Coloma de Gramenet,0,0,1
+ll-santacristinadaro,Santa Cristina d'Aro,municipi,Baix Empordà,Catalunya,Santa Cristina d'Aro,categories de la pàgina de Viquidites,True,Santa Cristina d'Aro,Santa Cristina d'Aro,0,0,1
+ll-santafedelpenedes,Santa Fe del Penedès,municipi,Alt Penedès,Catalunya,Santa Fe del Penedès,categories de la pàgina de Viquidites,True,Santa Fe del Penedès,Santa Fe del Penedès,0,0,2
+ll-santaoliva,Santa Oliva,municipi,Baix Penedès,Catalunya,Santa Oliva,categories de la pàgina de Viquidites,True,Santa Oliva,Santa Oliva,0,0,1
+ll-santapau,Santa Pau,municipi,Garrotxa,Catalunya,Santa Pau,categories de la pàgina de Viquidites,True,Santa Pau,Santa Pau,0,0,9
+ll-santpedor,Santpedor,municipi,Bages,Catalunya,Santpedor,categories de la pàgina de Viquidites,True,Santpedor,Santpedor,0,0,3
+ll-sarral,Sarral,municipi,Conca de Barberà,Catalunya,Sarral,categories de la pàgina de Viquidites,True,Sarral,Sarral,0,0,8
+ll-segarra,Segarra,lloc (pàgina de Viquidites),,Catalunya,Segarra,categories de la pàgina de Viquidites,True,Segarra,,0,19,0
+ll-sentmenat,Sentmenat,municipi,Vallès Occidental,Catalunya,Sentmenat,categories de la pàgina de Viquidites,True,Sentmenat,Sentmenat,0,0,8
+ll-seros,Seròs,municipi,Segrià,Catalunya,Seròs,categories de la pàgina de Viquidites,True,Seròs,Seròs,0,0,6
+ll-setcases,Setcases,municipi,Ripollès,Catalunya,Setcases,categories de la pàgina de Viquidites,True,Setcases,Setcases,0,0,6
+ll-seva,Seva,municipi,Osona,Catalunya,Seva,categories de la pàgina de Viquidites,True,Seva,Seva,0,0,2
+ll-sils,Sils,municipi,Selva,Catalunya,Sils,categories de la pàgina de Viquidites,True,Sils,Sils,0,0,2
+ll-sitges,Sitges,municipi,Garraf,Catalunya,Sitges,categories de la pàgina de Viquidites,True,Sitges,Sitges,0,0,13
+ll-siurana,Siurana,municipi,Alt Empordà,Catalunya,Siurana,categories de la pàgina de Viquidites,True,Siurana,Siurana,0,0,2
+ll-solsona,Solsona,municipi,SOL,Catalunya,,"ICGC, Nomenclàtor oficial de toponímia major de Catalunya, llista 2020 (CC BY 4.0)",True,Solsona,Solsona,0,11,0
+ll-sort,Sort,municipi,Pallars Sobirà,Catalunya,Sort,categories de la pàgina de Viquidites,True,Sort,Sort,0,0,3
+ll-soses,Soses,municipi,Segrià,Catalunya,Soses,categories de la pàgina de Viquidites,True,Soses,Soses,0,0,2
+ll-subirats,Subirats,municipi,Alt Penedès,Catalunya,Subirats,categories de la pàgina de Viquidites,True,Subirats,Subirats,0,0,6
+ll-suria,Súria,municipi,Bages,Catalunya,Súria,categories de la pàgina de Viquidites,True,Súria,Súria,0,0,3
+ll-talamanca,Talamanca,municipi,Bages,Catalunya,Talamanca,categories de la pàgina de Viquidites,True,Talamanca,Talamanca,0,0,3
+ll-talavera,Talavera,municipi,Segarra,Catalunya,Talavera,categories de la pàgina de Viquidites,True,Talavera,Talavera,0,0,1
+ll-taradell,Taradell,municipi,Osona,Catalunya,Taradell,categories de la pàgina de Viquidites,True,Taradell,Taradell,0,0,5
+ll-tarragona,Tarragona,municipi,Tarragonès,Catalunya,Tarragona,categories de la pàgina de Viquidites,True,Tar.; Tarragona,Tarragona,0,6,24
+ll-tarres,Tarrés,municipi,Garrigues,Catalunya,Tarrés,categories de la pàgina de Viquidites,True,Tarrés,Tarrés,0,0,4
+ll-teia,Teià,municipi,Maresme,Catalunya,Teià,categories de la pàgina de Viquidites,True,Teià,Teià,0,0,1
+ll-terrades,Terrades,municipi,Alt Empordà,Catalunya,Terrades,categories de la pàgina de Viquidites,True,Terrades,Terrades,0,0,9
+ll-terrassa,Terrassa,municipi,Vallès Occidental,Catalunya,Terrassa,categories de la pàgina de Viquidites,True,Terrassa,Terrassa,0,1,12
+ll-tiana,Tiana,municipi,Maresme,Catalunya,Tiana,categories de la pàgina de Viquidites,True,Tiana,Tiana,0,0,6
+ll-tivenys,Tivenys,municipi,Baix Ebre,Catalunya,Tivenys,categories de la pàgina de Viquidites,True,Tivenys,Tivenys,0,0,7
+ll-tivissa,Tivissa,municipi,Ribera d'Ebre,Catalunya,Tivissa,categories de la pàgina de Viquidites,True,Tivissa,Tivissa,0,0,3
+ll-tona,Tona,municipi,Osona,Catalunya,Tona (Osona),categories de la pàgina de Viquidites,True,Tona (Osona),Tona,0,0,9
+ll-tordera,Tordera,municipi,Maresme,Catalunya,Tordera,categories de la pàgina de Viquidites,True,Tordera,Tordera,0,0,1
+ll-torello,Torelló,municipi,Osona,Catalunya,Torelló,categories de la pàgina de Viquidites,True,Torelló,Torelló,0,0,6
+ll-torredembarra,Torredembarra,municipi,Tarragonès,Catalunya,Torredembarra,categories de la pàgina de Viquidites,True,Torredembarra,Torredembarra,0,0,13
+ll-torrellesdefoix,Torrelles de Foix,municipi,Alt Penedès,Catalunya,Torrelles de Foix,categories de la pàgina de Viquidites,True,Torrelles de Foix,Torrelles de Foix,0,0,1
+ll-torroelladefluvia,Torroella de Fluvià,municipi,Alt Empordà,Catalunya,Torroella de Fluvià,categories de la pàgina de Viquidites,True,Torroella de Fluvià,Torroella de Fluvià,0,0,1
+ll-torroellademontgri,Torroella de Montgrí,municipi,Baix Empordà,Catalunya,Torroella de Montgrí,categories de la pàgina de Viquidites,True,Torroella de Montgrí,Torroella de Montgrí,0,0,11
+ll-torrojadelpriorat,Torroja del Priorat,municipi,Priorat,Catalunya,Torroja del Priorat,categories de la pàgina de Viquidites,True,Torroja del Priorat,Torroja del Priorat,0,0,5
+ll-tortella,Tortellà,municipi,Garrotxa,Catalunya,Tortellà,categories de la pàgina de Viquidites,True,Tortellà,Tortellà,0,0,6
+ll-tortosa,Tortosa,municipi,Baix Ebre,Catalunya,Tortosa,categories de la pàgina de Viquidites,True,Tortosa,Tortosa,0,7,25
+ll-tora,Torà,municipi,Segarra,Catalunya,Torà,categories de la pàgina de Viquidites,True,Torà,Torà,0,0,7
+ll-tossademar,Tossa de Mar,municipi,Selva,Catalunya,Tossa de Mar,categories de la pàgina de Viquidites,True,Tossa de Mar,Tossa de Mar,0,0,4
+ll-tremp,Tremp,municipi,Pallars Jussà,Catalunya,Tremp,categories de la pàgina de Viquidites,True,Tremp,Tremp,0,3,6
+ll-tarrega,Tàrrega,municipi,Urgell,Catalunya,Tàrrega,categories de la pàgina de Viquidites,True,Tàrrega,Tàrrega,0,0,7
+ll-ullastrell,Ullastrell,municipi,Vallès Occidental,Catalunya,Ullastrell,categories de la pàgina de Viquidites,True,Ullastrell,Ullastrell,0,0,1
+ll-ulldecona,Ulldecona,municipi,Montsià,Catalunya,Ulldecona,categories de la pàgina de Viquidites,True,Ulldecona,Ulldecona,0,0,3
+ll-ulldemolins,Ulldemolins,municipi,Priorat,Catalunya,Ulldemolins,categories de la pàgina de Viquidites,True,Ulldemolins,Ulldemolins,0,0,8
+ll-ulla,Ullà,municipi,Baix Empordà,Catalunya,Ullà,categories de la pàgina de Viquidites,True,Ullà,Ullà,0,0,4
+ll-urgell,Urgell,lloc (pàgina de Viquidites),,Catalunya,Urgell,categories de la pàgina de Viquidites,True,Urgell,,0,31,0
+ll-vacarisses,Vacarisses,municipi,Vallès Occidental,Catalunya,Vacarisses,categories de la pàgina de Viquidites,True,Vacarisses,Vacarisses,0,0,2
+ll-valldecardos,Vall de Cardós,municipi,Pallars Sobirà,Catalunya,Vall de Cardós,categories de la pàgina de Viquidites,True,Vall de Cardós,Vall de Cardós,0,0,2
+ll-vallirana,Vallirana,municipi,Baix Llobregat,Catalunya,Vallirana,categories de la pàgina de Viquidites,True,Vallirana,Vallirana,0,0,2
+ll-valls,Valls,municipi,Alt Camp,Catalunya,Valls,categories de la pàgina de Viquidites,True,Valls,Valls,0,4,15
+ll-valles,Vallès,lloc (pàgina de Viquidites),,Catalunya,Vallès,categories de la pàgina de Viquidites,True,Vallès,,0,7,0
+ll-ventallo,Ventalló,municipi,Alt Empordà,Catalunya,Ventalló,categories de la pàgina de Viquidites,True,Ventalló,Ventalló,0,0,3
+ll-verdu,Verdú,municipi,Urgell,Catalunya,Verdú,categories de la pàgina de Viquidites,True,Verdú,Verdú,0,0,7
+ll-verges,Verges,municipi,Baix Empordà,Catalunya,Verges,categories de la pàgina de Viquidites,True,Verges,Verges,0,0,1
+ll-vespelladegaia,Vespella de Gaià,municipi,Tarragonès,Catalunya,Vespella de Gaià,categories de la pàgina de Viquidites,True,Vespella de Gaià,Vespella de Gaià,0,0,3
+ll-vic,Vic,municipi,Osona,Catalunya,Vic,categories de la pàgina de Viquidites,True,Vic,Vic,0,4,13
+ll-vidra,Vidrà,municipi,Osona,Catalunya,Vidrà,categories de la pàgina de Viquidites,True,Vidrà,Vidrà,0,0,6
+ll-vilasacra,Vila-sacra,municipi,Alt Empordà,Catalunya,Vila-sacra,categories de la pàgina de Viquidites,True,Vila-sacra,Vila-sacra,0,0,2
+ll-vilaseca,Vila-seca,municipi,Tarragonès,Catalunya,Vila-seca,categories de la pàgina de Viquidites,True,Vila-seca,Vila-seca,0,0,5
+ll-vilabertran,Vilabertran,municipi,Alt Empordà,Catalunya,Vilabertran,categories de la pàgina de Viquidites,True,Vilabertran,Vilabertran,0,1,5
+ll-vilada,Vilada,municipi,Berguedà,Catalunya,Vilada,categories de la pàgina de Viquidites,True,Vilada,Vilada,0,0,1
+ll-viladamat,Viladamat,municipi,Alt Empordà,Catalunya,Viladamat,categories de la pàgina de Viquidites,True,Viladamat,Viladamat,0,0,3
+ll-viladecans,Viladecans,municipi,Baix Llobregat,Catalunya,Viladecans,categories de la pàgina de Viquidites,True,Viladecans,Viladecans,0,0,4
+ll-viladrau,Viladrau,municipi,Osona,Catalunya,Viladrau,categories de la pàgina de Viquidites,True,Viladrau,Viladrau,0,0,4
+ll-vilafant,Vilafant,municipi,Alt Empordà,Catalunya,Vilafant,categories de la pàgina de Viquidites,True,Vilafant,Vilafant,0,0,2
+ll-vilafrancadelpenedes,Vilafranca del Penedès,municipi,Alt Penedès,Catalunya,Vilafranca del Penedès,categories de la pàgina de Viquidites,True,Vilafranca del Penedès,Vilafranca del Penedès,0,0,8
+ll-vilalbadelsarcs,Vilalba dels Arcs,municipi,Terra Alta,Catalunya,Vilalba dels Arcs,categories de la pàgina de Viquidites,True,Vilalba dels Arcs,Vilalba dels Arcs,0,0,3
+ll-vilallongadeter,Vilallonga de Ter,municipi,Ripollès,Catalunya,Vilallonga de Ter,categories de la pàgina de Viquidites,True,Vilallonga de Ter,Vilallonga de Ter,0,0,4
+ll-vilamalla,Vilamalla,municipi,Alt Empordà,Catalunya,Vilamalla,categories de la pàgina de Viquidites,True,Vilamalla,Vilamalla,0,0,2
+ll-vilanant,Vilanant,municipi,Alt Empordà,Catalunya,Vilanant,categories de la pàgina de Viquidites,True,Vilanant,Vilanant,0,0,4
+ll-vilanovailageltru,Vilanova i la Geltrú,municipi,Garraf,Catalunya,Vilanova i la Geltrú,categories de la pàgina de Viquidites,True,Vilanova i la Geltrú,Vilanova i la Geltrú,0,0,8
+ll-vilassardemar,Vilassar de Mar,municipi,Maresme,Catalunya,Vilassar de Mar,categories de la pàgina de Viquidites,True,Vilassar de Mar,Vilassar de Mar,0,0,5
+ll-vilaur,Vilaür,municipi,Alt Empordà,Catalunya,Vilaür,categories de la pàgina de Viquidites,True,Vilaür,Vilaür,0,0,1
+ll-vilobidelpenedes,Vilobí del Penedès,municipi,Alt Penedès,Catalunya,Vilobí del Penedès,categories de la pàgina de Viquidites,True,Vilobí del Penedès,Vilobí del Penedès,0,0,1
+ll-vinaixa,Vinaixa,municipi,Garrigues,Catalunya,Vinaixa,categories de la pàgina de Viquidites,True,Vinaixa,Vinaixa,0,0,9
+ll-vinebre,Vinebre,municipi,Ribera d'Ebre,Catalunya,Vinebre,categories de la pàgina de Viquidites,True,Vinebre,Vinebre,0,0,15
+ll-vinyolsielsarcs,Vinyols i els Arcs,municipi,Baix Camp,Catalunya,Vinyols i els Arcs,categories de la pàgina de Viquidites,True,Vinyols i els Arcs,Vinyols i els Arcs,0,0,3
+ll-xerta,Xerta,municipi,Baix Ebre,Catalunya,Xerta,categories de la pàgina de Viquidites,True,Xerta,Xerta,0,2,7
+ll-ager,Àger,municipi,Noguera,Catalunya,Àger,categories de la pàgina de Viquidites,True,Àger,Àger,0,0,2
+ll-arbocols,Arboçols,municipi,Conflent,Catalunya del Nord,Arboçols,categories de la pàgina de Viquidites,True,Arboçols,,0,0,1
+ll-argelers,Argelers,municipi,Rosselló,Catalunya del Nord,Argelers,categories de la pàgina de Viquidites,True,Argelers,,0,0,2
+ll-ceret,Ceret,municipi,Vallespir,Catalunya del Nord,Ceret,categories de la pàgina de Viquidites,True,Ceret,,0,0,3
+ll-codalet,Codalet,municipi,Conflent,Catalunya del Nord,Codalet,categories de la pàgina de Viquidites,True,Codalet,,0,0,1
+ll-cornelladeconflent,Cornellà de Conflent,municipi,,Catalunya del Nord,Cornellà de Conflent,categories de la pàgina de Viquidites,True,Cornellà de Conflent,,0,0,3
+ll-cotlliure,Cotlliure,municipi,Rosselló,Catalunya del Nord,Cotlliure,categories de la pàgina de Viquidites,True,Cotlliure,,0,0,1
+ll-finestret,Finestret,municipi,Conflent,Catalunya del Nord,Finestret,categories de la pàgina de Viquidites,True,Finestret,,0,0,1
+ll-joc,Jóc,municipi,Conflent,Catalunya del Nord,Jóc,categories de la pàgina de Viquidites,True,Jóc,,0,0,1
+ll-perpinya,Perpinyà,municipi,Rosselló,Catalunya del Nord,Perpinyà,categories de la pàgina de Viquidites,True,Perpinyà,,0,0,1
+ll-portvendres,Portvendres,municipi,Rosselló,Catalunya del Nord,Portvendres,categories de la pàgina de Viquidites,True,Portvendres,,0,0,1
+ll-prada,Prada,municipi,Conflent,Catalunya del Nord,Prada,categories de la pàgina de Viquidites,True,Prada,,0,0,1
+ll-rigarda,Rigardà,municipi,Conflent,Catalunya del Nord,Rigardà,categories de la pàgina de Viquidites,True,Rigardà,,0,0,1
+ll-rossello,Rosselló,comarca (abreviatura DCVB),,Catalunya del Nord,,Viquidites:Abreviacions (basada en el DCVB),True,Ross.; Rosselló,,0,11,0
+ll-rossellones,rossellonès,àrea dialectal,,Catalunya del Nord,,Viquidites:Abreviacions (basada en el DCVB),True,rossellonès,,0,1,0
+ll-baells,Baells,municipi,,Franja de Ponent,Baells,categories de la pàgina de Viquidites,True,Baells,,0,0,2
+ll-faio,Faió,municipi,,Franja de Ponent,Faió,categories de la pàgina de Viquidites,True,Faió,,0,0,12
+ll-favaradematarranya,Favara de Matarranya,municipi,,Franja de Ponent,Favara de Matarranya,categories de la pàgina de Viquidites,True,Favara de Matarranya,,0,0,4
+ll-fraga,Fraga,municipi,,Franja de Ponent,Fraga,categories de la pàgina de Viquidites,True,Fraga,,0,0,6
+ll-franjadeponent,Franja de Ponent,comarca o regió,,Franja de Ponent,,assignació manual (coneixement general; no verificat amb font oficial),True,Franja de Ponent,,0,1,0
+ll-maella,Maella,municipi,,Franja de Ponent,Maella,categories de la pàgina de Viquidites,True,Maella,,0,0,6
+ll-mequinensa,Mequinensa,municipi,,Franja de Ponent,Mequinensa,categories de la pàgina de Viquidites,True,Mequinensa,,0,0,6
+ll-nonasp,Nonasp,municipi,,Franja de Ponent,Nonasp,categories de la pàgina de Viquidites,True,Nonasp,,0,0,6
+ll-torrentdecinca,Torrent de Cinca,municipi,,Franja de Ponent,Torrent de Cinca,categories de la pàgina de Viquidites,True,Torrent de Cinca,,0,0,1
+ll-valldellou,Valldellou,municipi,,Franja de Ponent,Valldellou,categories de la pàgina de Viquidites,True,Valldellou,,0,0,1
+ll-alaior,Alaior,municipi,Menorca,Illes Balears,Alaior,categories de la pàgina de Viquidites,True,Alaior,,0,0,7
+ll-alaro,Alaró,municipi,Mallorca,Illes Balears,Alaró,categories de la pàgina de Viquidites,True,Alaró,,0,0,5
+ll-alcudia,Alcúdia,municipi,Mallorca,Illes Balears,Alcúdia,categories de la pàgina de Viquidites,True,Alcúdia,,0,0,1
+ll-algaida,Algaida,municipi,Mallorca,Illes Balears,Algaida,categories de la pàgina de Viquidites,True,Algaida,,0,0,3
+ll-andratx,Andratx,municipi,Mallorca,Illes Balears,Andratx,categories de la pàgina de Viquidites,True,Andratx,,0,1,2
+ll-arta,Artà,municipi,Mallorca,Illes Balears,Artà,categories de la pàgina de Viquidites,True,Artà,,0,1,4
+ll-binissalem,Binissalem,municipi,Mallorca,Illes Balears,Binissalem,categories de la pàgina de Viquidites,True,Binissalem,,0,1,2
+ll-cabrera,Cabrera,municipi,,Illes Balears,Cabrera,categories de la pàgina de Viquidites,True,Cabrera,,0,0,1
+ll-campanet,Campanet,municipi,Mallorca,Illes Balears,Campanet,categories de la pàgina de Viquidites,True,Campanet,,0,0,2
+ll-campos,Campos,municipi,Mallorca,Illes Balears,Campos,categories de la pàgina de Viquidites,True,Campos,,0,0,4
+ll-ciutadella,Ciutadella,municipi,Menorca,Illes Balears,Ciutadella (Illes Balears),categories de la pàgina de Viquidites,True,Ciutadella; Ciutadella (Illes Balears),,0,2,13
+ll-dragonera,Dragonera,municipi,,Illes Balears,Dragonera,categories de la pàgina de Viquidites,True,Dragonera,,0,0,1
+ll-eivissa,Eivissa,lloc (pàgina de Viquidites),,Illes Balears,Eivissa,categories de la pàgina de Viquidites,True,Eiv.; Eivissa; Eivissa (ciutat),,0,8,3
+ll-esmercadal,Es Mercadal,municipi,Menorca,Illes Balears,Es Mercadal,categories de la pàgina de Viquidites,True,Es Mercadal,,0,0,18
+ll-esmigjorngran,Es Migjorn Gran,municipi,Menorca,Illes Balears,Es Migjorn Gran,categories de la pàgina de Viquidites,True,Es Migjorn Gran,,0,0,9
+ll-escorca,Escorca,municipi,Mallorca,Illes Balears,Escorca,categories de la pàgina de Viquidites,True,Escorca,,0,0,2
+ll-ferreries,Ferreries,municipi,Menorca,Illes Balears,Ferreries,categories de la pàgina de Viquidites,True,Ferreries,,0,0,10
+ll-illesbalears,Illes Balears,territori (abreviatura DCVB),,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,Bal.,,0,10,0
+ll-llucmajor,Llucmajor,municipi,Mallorca,Illes Balears,Llucmajor,categories de la pàgina de Viquidites,True,Llucmajor,,0,0,4
+ll-mallorca,Mallorca,illa (abreviatura DCVB),,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,Mall.,,0,170,0
+ll-manacor,Manacor,municipi,Mallorca,Illes Balears,Manacor,categories de la pàgina de Viquidites,True,Manacor,,0,2,5
+ll-mao,Maó,municipi,Menorca,Illes Balears,Maó,categories de la pàgina de Viquidites,True,Maó,,0,1,13
+ll-menorca,Menorca,illa (abreviatura DCVB),,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,Men.; Menorca,,0,104,0
+ll-palma,Palma,municipi,Mallorca,Illes Balears,Palma,categories de la pàgina de Viquidites,True,Palma,,0,1,9
+ll-petra,Petra,municipi,Mallorca,Illes Balears,Petra (Mallorca),categories de la pàgina de Viquidites,True,Petra (Mallorca),,0,0,2
+ll-pollenca,Pollença,municipi,Mallorca,Illes Balears,Pollença,categories de la pàgina de Viquidites,True,Poll.; Pollença,,0,1,6
+ll-soller,Sóller,municipi,Mallorca,Illes Balears,Sóller,categories de la pàgina de Viquidites,True,Sóller,,0,0,16
+ll-valldemossa,Valldemossa,municipi,Mallorca,Illes Balears,Valldemossa,categories de la pàgina de Viquidites,True,Valldemossa,,0,0,5
+ll-balearic,baleàric,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,bal; bal.,,0,22,0
+ll-mallorqui,mallorquí,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,mall.,,0,8,0
+ll-menorqui,menorquí,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,men.,,0,4,0
+ll-agres,Agres,municipi,Comtat,País Valencià,Agres,categories de la pàgina de Viquidites,True,Agres,,0,0,4
+ll-agullent,Agullent,municipi,Vall d'Albaida,País Valencià,Agullent,categories de la pàgina de Viquidites,True,Agullent,,0,0,5
+ll-aielodemalferit,Aielo de Malferit,municipi,Vall d'Albaida,País Valencià,Aielo de Malferit,categories de la pàgina de Viquidites,True,Aielo de Malferit,,0,0,3
+ll-aieloderugat,Aielo de Rugat,municipi,Vall d'Albaida,País Valencià,Aielo de Rugat,categories de la pàgina de Viquidites,True,Aielo de Rugat,,0,0,3
+ll-aiora,Aiora,municipi,Vall de Cofrents,País Valencià,Aiora,categories de la pàgina de Viquidites,True,Aiora,,0,0,1
+ll-alacant,Alacant,municipi,,País Valencià,Alacant,categories de la pàgina de Viquidites,True,Alacant,,0,0,18
+ll-alaquas,Alaquàs,municipi,Horta Oest,País Valencià,Alaquàs,categories de la pàgina de Viquidites,True,Alaquàs,,0,0,6
+ll-albaida,Albaida,municipi,Vall d'Albaida,País Valencià,Albaida,categories de la pàgina de Viquidites,True,Albaida,,0,0,13
+ll-albal,Albal,municipi,Horta Sud,País Valencià,Albal,categories de la pàgina de Viquidites,True,Albal,,0,0,6
+ll-albalatdelaribera,Albalat de la Ribera,municipi,Ribera Baixa,País Valencià,Albalat de la Ribera,categories de la pàgina de Viquidites,True,Albalat de la Ribera,,0,0,6
+ll-albatera,Albatera,municipi,Baix Segura,País Valencià,Albatera,categories de la pàgina de Viquidites,True,Albatera,,0,0,6
+ll-alberic,Alberic,municipi,Ribera Alta,País Valencià,Alberic,categories de la pàgina de Viquidites,True,Alberic,,0,0,14
+ll-alboraia,Alboraia,municipi,Horta Nord,País Valencià,Alboraia,categories de la pàgina de Viquidites,True,Alboraia,,0,0,11
+ll-albuixec,Albuixec,municipi,Horta Nord,País Valencià,Albuixec,categories de la pàgina de Viquidites,True,Albuixec,,0,0,2
+ll-alcalali,Alcalalí,municipi,Marina Alta,País Valencià,Alcalalí,categories de la pàgina de Viquidites,True,Alcalalí,,0,0,1
+ll-alcaladexivert,Alcalà de Xivert,municipi,Baix Maestrat,País Valencià,Alcalà de Xivert,categories de la pàgina de Viquidites,True,Alcalà de Xivert,,0,0,6
+ll-alcoi,Alcoi,municipi,Alcoià,País Valencià,Alcoi,categories de la pàgina de Viquidites,True,Alcoi,,0,22,19
+ll-alcanteradexuquer,Alcàntera de Xúquer,municipi,Ribera Alta,País Valencià,Alcàntera de Xúquer,categories de la pàgina de Viquidites,True,Alcàntera de Xúquer,,0,0,3
+ll-aldaia,Aldaia,municipi,Horta Oest,País Valencià,Aldaia,categories de la pàgina de Viquidites,True,Aldaia,,0,0,4
+ll-alfafar,Alfafar,municipi,Horta Sud,País Valencià,Alfafar,categories de la pàgina de Viquidites,True,Alfafar,,0,0,3
+ll-alfaradelabaronia,Alfara de la Baronia,municipi,Camp de Morvedre,País Valencià,Alfara de la Baronia,categories de la pàgina de Viquidites,True,Alfara de la Baronia,,0,0,4
+ll-alfarb,Alfarb,municipi,Ribera Alta,País Valencià,Alfarb,categories de la pàgina de Viquidites,True,Alfarb,,0,0,2
+ll-alfarrasi,Alfarrasí,municipi,Vall d'Albaida,País Valencià,Alfarrasí,categories de la pàgina de Viquidites,True,Alfarrasí,,0,0,4
+ll-alfondeguilla,Alfondeguilla,municipi,Plana Baixa,País Valencià,Alfondeguilla,categories de la pàgina de Viquidites,True,Alfondeguilla,,0,0,3
+ll-algemesi,Algemesí,municipi,Ribera Alta,País Valencià,Algemesí,categories de la pàgina de Viquidites,True,Algemesí,,0,0,10
+ll-alginet,Alginet,municipi,Ribera Alta,País Valencià,Alginet,categories de la pàgina de Viquidites,True,Alginet,,0,0,5
+ll-almassora,Almassora,municipi,Plana Alta,País Valencià,Almassora,categories de la pàgina de Viquidites,True,Almassora,,0,0,8
+ll-almenara,Almenara,municipi,Plana Baixa,País Valencià,Almenara,categories de la pàgina de Viquidites,True,Almenara,,0,0,1
+ll-almoines,Almoines,municipi,Safor,País Valencià,Almoines,categories de la pàgina de Viquidites,True,Almoines,,0,0,1
+ll-almudaina,Almudaina,municipi,Comtat,País Valencià,Almudaina,categories de la pàgina de Viquidites,True,Almudaina,,0,0,6
+ll-almussafes,Almussafes,municipi,Ribera Baixa,País Valencià,Almussafes,categories de la pàgina de Viquidites,True,Almussafes,,0,0,4
+ll-alpont,Alpont,municipi,Serrania,País Valencià,Alpont,categories de la pàgina de Viquidites,True,Alpont,,0,0,2
+ll-altea,Altea,municipi,Marina Baixa,País Valencià,Altea,categories de la pàgina de Viquidites,True,Altea,,0,5,10
+ll-alzira,Alzira,municipi,Ribera Alta,País Valencià,Alzira,categories de la pàgina de Viquidites,True,Alzira,,0,1,9
+ll-andilla,Andilla,municipi,,País Valencià,Andilla,categories de la pàgina de Viquidites,True,Andilla,,0,0,2
+ll-antella,Antella,municipi,Ribera Alta,País Valencià,Antella,categories de la pàgina de Viquidites,True,Antella,,0,0,1
+ll-artana,Artana,municipi,Plana Baixa,País Valencià,Artana,categories de la pàgina de Viquidites,True,Artana,,0,0,7
+ll-asp,Asp,municipi,Vinalopó Mitjà,País Valencià,Asp,categories de la pàgina de Viquidites,True,Asp,,0,0,1
+ll-atzenetadalbaida,Atzeneta d'Albaida,municipi,Vall d'Albaida,País Valencià,Atzeneta d'Albaida,categories de la pàgina de Viquidites,True,Atzeneta d'Albaida,,0,0,11
+ll-balones,Balones,municipi,Comtat,País Valencià,Balones,categories de la pàgina de Viquidites,True,Balones,,0,0,7
+ll-barxeta,Barxeta,municipi,Costera,País Valencià,Barxeta,categories de la pàgina de Viquidites,True,Barxeta,,0,0,2
+ll-bellus,Bellús,municipi,Vall d'Albaida,País Valencià,Bellús,categories de la pàgina de Viquidites,True,Bellús,,0,0,3
+ll-benafigos,Benafigos,municipi,Alcalatén,País Valencià,Benafigos,categories de la pàgina de Viquidites,True,Benafigos,,0,0,4
+ll-benaguasil,Benaguasil,municipi,Camp de Túria,País Valencià,Benaguasil,categories de la pàgina de Viquidites,True,Benaguasil,,0,0,7
+ll-benassal,Benassal,municipi,,País Valencià,Benassal,categories de la pàgina de Viquidites,True,Benassal,,0,3,5
+ll-beneixida,Beneixida,municipi,Ribera Alta,País Valencià,Beneixida,categories de la pàgina de Viquidites,True,Beneixida,,0,0,4
+ll-beniarda,Beniardà,municipi,Marina Baixa,País Valencià,Beniardà,categories de la pàgina de Viquidites,True,Beniardà,,0,0,4
+ll-beniarjo,Beniarjó,municipi,Safor,País Valencià,Beniarjó,categories de la pàgina de Viquidites,True,Beniarjó,,0,0,2
+ll-beniatjar,Beniatjar,municipi,Vall d'Albaida,País Valencià,Beniatjar,categories de la pàgina de Viquidites,True,Beniatjar,,0,0,7
+ll-benicarlo,Benicarló,municipi,Baix Maestrat,País Valencià,Benicarló,categories de la pàgina de Viquidites,True,Benicarló,,0,0,12
+ll-benicolet,Benicolet,municipi,Vall d'Albaida,País Valencià,Benicolet,categories de la pàgina de Viquidites,True,Benicolet,,0,0,8
+ll-benidorm,Benidorm,municipi,Marina Baixa,País Valencià,Benidorm,categories de la pàgina de Viquidites,True,Benidorm,,0,0,11
+ll-benifaio,Benifaió,municipi,Ribera Alta,País Valencià,Benifaió,categories de la pàgina de Viquidites,True,Benifaió,,0,0,6
+ll-benifato,Benifato,municipi,Marina Baixa,País Valencià,Benifato,categories de la pàgina de Viquidites,True,Benifato,,0,0,3
+ll-benigembla,Benigembla,municipi,Marina Alta,País Valencià,Benigembla,categories de la pàgina de Viquidites,True,Benigembla,,0,0,3
+ll-beniganim,Benigànim,municipi,Vall d'Albaida,País Valencià,Benigànim,categories de la pàgina de Viquidites,True,Benigànim,,0,0,13
+ll-benilloba,Benilloba,municipi,Comtat,País Valencià,Benilloba,categories de la pàgina de Viquidites,True,Benilloba,,0,0,9
+ll-benillup,Benillup,municipi,Comtat,País Valencià,Benillup,categories de la pàgina de Viquidites,True,Benillup,,0,0,7
+ll-benimantell,Benimantell,municipi,Marina Baixa,País Valencià,Benimantell,categories de la pàgina de Viquidites,True,Benimantell,,0,0,3
+ll-benimassot,Benimassot,municipi,Comtat,País Valencià,Benimassot,categories de la pàgina de Viquidites,True,Benimassot,,0,0,2
+ll-benimodo,Benimodo,municipi,Ribera Alta,País Valencià,Benimodo,categories de la pàgina de Viquidites,True,Benimodo,,0,0,6
+ll-beniparrell,Beniparrell,municipi,Horta Sud,País Valencià,Beniparrell,categories de la pàgina de Viquidites,True,Beniparrell,,0,0,1
+ll-benissa,Benissa,municipi,Marina Alta,País Valencià,Benissa,categories de la pàgina de Viquidites,True,Benissa,,0,0,11
+ll-benissano,Benissanó,municipi,Camp de Túria,País Valencià,Benissanó,categories de la pàgina de Viquidites,True,Benissanó,,0,0,6
+ll-benissoda,Benissoda,municipi,Vall d'Albaida,País Valencià,Benissoda,categories de la pàgina de Viquidites,True,Benissoda,,0,0,4
+ll-benissuera,Benissuera,municipi,Vall d'Albaida,País Valencià,Benissuera,categories de la pàgina de Viquidites,True,Benissuera,,0,0,2
+ll-betxi,Betxí,municipi,Plana Baixa,País Valencià,Betxí,categories de la pàgina de Viquidites,True,Betxí,,0,0,5
+ll-bocairent,Bocairent,municipi,Vall d'Albaida,País Valencià,Bocairent,categories de la pàgina de Viquidites,True,Bocairent,,0,0,5
+ll-bolulla,Bolulla,municipi,Marina Baixa,País Valencià,Bolulla,categories de la pàgina de Viquidites,True,Bolulla,,0,0,7
+ll-borriana,Borriana,municipi,Plana Baixa,País Valencià,Borriana,categories de la pàgina de Viquidites,True,Borriana,,0,1,10
+ll-borriol,Borriol,municipi,Plana Alta,País Valencià,Borriol,categories de la pàgina de Viquidites,True,Borriol,,0,0,14
+ll-bufali,Bufali,municipi,Vall d'Albaida,País Valencià,Bufali,categories de la pàgina de Viquidites,True,Bufali,,0,0,4
+ll-burjassot,Burjassot,municipi,Horta Nord,País Valencià,Burjassot,categories de la pàgina de Viquidites,True,Burjassot,,0,0,4
+ll-belgida,Bèlgida,municipi,Vall d'Albaida,País Valencià,Bèlgida,categories de la pàgina de Viquidites,True,Bèlgida,,0,0,2
+ll-cabanes,Cabanes,municipi,Plana Alta,País Valencià,Cabanes (Plana Alta),categories de la pàgina de Viquidites,True,Cabanes (Alt Empordà); Cabanes (Plana Alta),,0,0,9
+ll-callosadensarria,Callosa d'en Sarrià,municipi,Marina Baixa,País Valencià,Callosa d'en Sarrià,categories de la pàgina de Viquidites,True,Callosa d'en Sarrià,,0,0,17
+ll-calp,Calp,municipi,Marina Alta,País Valencià,Calp,categories de la pàgina de Viquidites,True,Calp,,0,0,1
+ll-canals,Canals,municipi,Costera,País Valencià,Canals (Costera),categories de la pàgina de Viquidites,True,Canals (Costera),,0,0,5
+ll-canetloroig,Canet lo Roig,municipi,Baix Maestrat,País Valencià,Canet lo Roig,categories de la pàgina de Viquidites,True,Canet lo Roig,,0,0,6
+ll-carcaixent,Carcaixent,municipi,Ribera Alta,País Valencià,Carcaixent,categories de la pàgina de Viquidites,True,Carcaixent,,0,0,8
+ll-carlet,Carlet,municipi,Ribera Alta,País Valencià,Carlet,categories de la pàgina de Viquidites,True,Carlet,,0,0,6
+ll-carricola,Carrícola,municipi,Vall d'Albaida,País Valencià,Carrícola,categories de la pàgina de Viquidites,True,Carrícola,,0,0,2
+ll-castalla,Castalla,municipi,Alcoià,País Valencià,Castalla,categories de la pàgina de Viquidites,True,Castalla,,0,0,9
+ll-castelldecabres,Castell de Cabres,municipi,Baix Maestrat,País Valencià,Castell de Cabres,categories de la pàgina de Viquidites,True,Castell de Cabres,,0,0,2
+ll-castelldecastells,Castell de Castells,municipi,Marina Alta,País Valencià,Castell de Castells,categories de la pàgina de Viquidites,True,Castell de Castells,,0,0,4
+ll-castello,Castelló,municipi,Ribera Alta,País Valencià,Castelló (la Ribera Alta),categories de la pàgina de Viquidites,True,Castelló (la Ribera Alta),,0,0,7
+ll-castelloderugat,Castelló de Rugat,municipi,Vall d'Albaida,País Valencià,Castelló de Rugat,categories de la pàgina de Viquidites,True,Castelló de Rugat,,0,0,9
+ll-castellodelaplana,Castelló de la Plana,ciutat o àrea (abreviatura DCVB),,País Valencià,,Viquidites:Abreviacions (basada en el DCVB),True,Cast.; Castelló de la Plana,,0,2,13
+ll-catadau,Catadau,municipi,Ribera Alta,País Valencià,Catadau,categories de la pàgina de Viquidites,True,Catadau,,0,0,5
+ll-catarroja,Catarroja,municipi,Horta Sud,País Valencià,Catarroja,categories de la pàgina de Viquidites,True,Catarroja,,0,0,5
+ll-cati,Catí,municipi,,País Valencià,Catí,categories de la pàgina de Viquidites,True,Catí,,0,0,1
+ll-cerveradelmaestrat,Cervera del Maestrat,municipi,Baix Maestrat,País Valencià,Cervera del Maestrat,categories de la pàgina de Viquidites,True,Cervera del Maestrat,,0,0,7
+ll-cocentaina,Cocentaina,municipi,Comtat,País Valencià,Cocentaina,categories de la pàgina de Viquidites,True,Cocentaina,,0,0,19
+ll-confrides,Confrides,municipi,Marina Baixa,País Valencià,Confrides,categories de la pàgina de Viquidites,True,Confrides,,0,0,5
+ll-corbera,Corbera,municipi,Ribera Baixa,País Valencià,Corbera,categories de la pàgina de Viquidites,True,Corbera,,0,0,5
+ll-costur,Costur,municipi,Alcalatén,País Valencià,Costur,categories de la pàgina de Viquidites,True,Costur,,0,0,3
+ll-cotes,Cotes,municipi,Ribera Alta,País Valencià,Cotes,categories de la pàgina de Viquidites,True,Cotes,,0,0,6
+ll-crevillent,Crevillent,municipi,Baix Vinalopó,País Valencià,Crevillent,categories de la pàgina de Viquidites,True,Crevillent,,0,0,4
+ll-culla,Culla,municipi,,País Valencià,Culla,categories de la pàgina de Viquidites,True,Culla,,0,0,3
+ll-cullera,Cullera,municipi,Ribera Baixa,País Valencià,Cullera (Ribera Baixa),categories de la pàgina de Viquidites,True,Cullera (Ribera Baixa),,0,0,6
+ll-calig,Càlig,municipi,Baix Maestrat,País Valencià,Càlig,categories de la pàgina de Viquidites,True,Càlig,,0,0,2
+ll-carcer,Càrcer,municipi,Ribera Alta,País Valencià,Càrcer,categories de la pàgina de Viquidites,True,Càrcer,,0,0,4
+ll-denia,Dénia,municipi,Marina Alta,País Valencià,Dénia,categories de la pàgina de Viquidites,True,Dénia,,0,1,11
+ll-elpalomar,El Palomar,municipi,Vall d'Albaida,País Valencià,El Palomar,categories de la pàgina de Viquidites,True,El Palomar,,0,0,7
+ll-elpinos,El Pinós,municipi,Vinalopó Mitjà,País Valencià,El Pinós,categories de la pàgina de Viquidites,True,El Pinós,,0,0,1
+ll-elpuigdesantamaria,El Puig de Santa Maria,municipi,Horta Nord,País Valencià,El Puig de Santa Maria,categories de la pàgina de Viquidites,True,El Puig de Santa Maria,,0,0,4
+ll-elrafoldesalem,El Ràfol de Salem,municipi,Vall d'Albaida,País Valencià,El Ràfol de Salem,categories de la pàgina de Viquidites,True,El Ràfol de Salem,,0,0,4
+ll-elverger,El Verger,municipi,Marina Alta,País Valencià,El Verger,categories de la pàgina de Viquidites,True,El Verger,,0,0,3
+ll-elvillar,El Villar,municipi,,País Valencià,El Villar,categories de la pàgina de Viquidites,True,El Villar,,0,0,3
+ll-eslida,Eslida,municipi,Plana Baixa,País Valencià,Eslida,categories de la pàgina de Viquidites,True,Eslida,,0,0,3
+ll-estubeny,Estubeny,municipi,Costera,País Valencià,Estubeny,categories de la pàgina de Viquidites,True,Estubeny,,0,0,4
+ll-famorca,Famorca,municipi,Comtat,País Valencià,Famorca,categories de la pàgina de Viquidites,True,Famorca,,0,0,3
+ll-favara,Favara,municipi,Ribera Baixa,País Valencià,Favara,categories de la pàgina de Viquidites,True,Favara,,0,0,6
+ll-finestrat,Finestrat,municipi,Marina Baixa,País Valencià,Finestrat,categories de la pàgina de Viquidites,True,Finestrat,,0,0,6
+ll-fontanarsdelsalforins,Fontanars dels Alforins,municipi,Vall d'Albaida,País Valencià,Fontanars dels Alforins,categories de la pàgina de Viquidites,True,Fontanars dels Alforins,,0,0,2
+ll-fortaleny,Fortaleny,municipi,Ribera Baixa,País Valencià,Fortaleny,categories de la pàgina de Viquidites,True,Fortaleny,,0,0,2
+ll-gaianes,Gaianes,municipi,Comtat,País Valencià,Gaianes,categories de la pàgina de Viquidites,True,Gaianes,,0,0,3
+ll-gandia,Gandia,municipi,Safor,País Valencià,Gandia,categories de la pàgina de Viquidites,True,Gandia,,0,2,11
+ll-gatadegorgos,Gata de Gorgos,municipi,Marina Alta,País Valencià,Gata de Gorgos,categories de la pàgina de Viquidites,True,Gata de Gorgos,,0,0,4
+ll-godella,Godella,municipi,Horta Nord,País Valencià,Godella,categories de la pàgina de Viquidites,True,Godella,,0,0,6
+ll-gorga,Gorga,municipi,Comtat,País Valencià,Gorga,categories de la pàgina de Viquidites,True,Gorga,,0,0,9
+ll-guadassuar,Guadassuar,municipi,Ribera Alta,País Valencià,Guadassuar,categories de la pàgina de Viquidites,True,Guadassuar,,0,0,8
+ll-guadassequies,Guadasséquies,municipi,Vall d'Albaida,País Valencià,Guadasséquies,categories de la pàgina de Viquidites,True,Guadasséquies,,0,0,1
+ll-guardamardelsegura,Guardamar del Segura,municipi,Baix Segura,País Valencià,Guardamar del Segura,categories de la pàgina de Viquidites,True,Guardamar del Segura,,0,0,8
+ll-ibi,Ibi,municipi,Alcoià,País Valencià,Ibi,categories de la pàgina de Viquidites,True,Ibi,,0,0,7
+ll-lalcora,L'Alcora,municipi,Alcalatén,País Valencià,L'Alcora,categories de la pàgina de Viquidites,True,L'Alcora,,0,0,5
+ll-lalcudia,L'Alcúdia,municipi,Ribera Alta,País Valencià,L'Alcúdia,categories de la pàgina de Viquidites,True,L'Alcúdia,,0,0,6
+ll-lalcudiadecrespins,L'Alcúdia de Crespins,municipi,Costera,País Valencià,L'Alcúdia de Crespins,categories de la pàgina de Viquidites,True,L'Alcúdia de Crespins,,0,0,4
+ll-lalfasdelpi,L'Alfàs del Pi,municipi,Marina Baixa,País Valencià,L'Alfàs del Pi,categories de la pàgina de Viquidites,True,L'Alfàs del Pi,,0,0,5
+ll-lalguenya,L'Alguenya,municipi,Vinalopó Mitjà,País Valencià,L'Alguenya,categories de la pàgina de Viquidites,True,L'Alguenya,,0,0,2
+ll-latzubia,L'Atzúbia,municipi,Marina Alta,País Valencià,L'Atzúbia,categories de la pàgina de Viquidites,True,L'Atzúbia,,0,0,1
+ll-leliana,L'Eliana,municipi,Camp de Túria,País Valencià,L'Eliana,categories de la pàgina de Viquidites,True,L'Eliana,,0,0,5
+ll-lolleria,L'Olleria,municipi,Vall d'Albaida,País Valencià,L'Olleria,categories de la pàgina de Viquidites,True,L'Olleria,,0,0,6
+ll-lenova,L'Énova,municipi,Ribera Alta,País Valencià,L'Énova,categories de la pàgina de Viquidites,True,L'Énova,,0,0,2
+ll-lagranjadelacostera,La Granja de la Costera,municipi,Costera,País Valencià,La Granja de la Costera,categories de la pàgina de Viquidites,True,La Granja de la Costera,,0,0,1
+ll-lajana,La Jana,municipi,Baix Maestrat,País Valencià,La Jana,categories de la pàgina de Viquidites,True,La Jana,,0,0,2
+ll-lanucia,La Nucia,municipi,Marina Baixa,País Valencià,La Nucia,categories de la pàgina de Viquidites,True,La Nucia,,0,0,4
+ll-lapobladebenifassa,La Pobla de Benifassà,municipi,Baix Maestrat,País Valencià,La Pobla de Benifassà,categories de la pàgina de Viquidites,True,La Pobla de Benifassà,,0,0,10
+ll-lapobladevallbona,La Pobla de Vallbona,municipi,Camp de Túria,País Valencià,La Pobla de Vallbona,categories de la pàgina de Viquidites,True,La Pobla de Vallbona,,0,0,4
+ll-lapobladelduc,La Pobla del Duc,municipi,Vall d'Albaida,País Valencià,La Pobla del Duc,categories de la pàgina de Viquidites,True,La Pobla del Duc,,0,0,7
+ll-laromana,La Romana,municipi,Vinalopó Mitjà,País Valencià,La Romana,categories de la pàgina de Viquidites,True,La Romana,,0,0,1
+ll-lasalzadella,La Salzadella,municipi,Baix Maestrat,País Valencià,La Salzadella,categories de la pàgina de Viquidites,True,La Salzadella,,0,0,2
+ll-laserratella,La Serratella,municipi,Plana Alta,País Valencià,La Serratella,categories de la pàgina de Viquidites,True,La Serratella,,0,0,1
+ll-lavallduixo,La Vall d'Uixó,municipi,Plana Baixa,País Valencià,La Vall d'Uixó,categories de la pàgina de Viquidites,True,La Vall d'Uixó,,0,0,13
+ll-lavalldegallinera,La Vall de Gallinera,municipi,Marina Alta,País Valencià,La Vall de Gallinera,categories de la pàgina de Viquidites,True,La Vall de Gallinera,,0,0,7
+ll-lavilajoiosa,La Vila Joiosa,municipi,Marina Baixa,País Valencià,La Vila Joiosa,categories de la pàgina de Viquidites,True,La Vila Joiosa,,0,0,4
+ll-lavilavella,La Vilavella,municipi,Plana Baixa,País Valencià,La Vilavella,categories de la pàgina de Viquidites,True,La Vilavella,,0,0,4
+ll-lesuseres,Les Useres,municipi,Alcalatén,País Valencià,Les Useres,categories de la pàgina de Viquidites,True,Les Useres,,0,0,4
+ll-llaneraderanes,Llanera de Ranes,municipi,Costera,País Valencià,Llanera de Ranes,categories de la pàgina de Viquidites,True,Llanera de Ranes,,0,0,3
+ll-llauri,Llaurí,municipi,Ribera Baixa,País Valencià,Llaurí,categories de la pàgina de Viquidites,True,Llaurí,,0,0,4
+ll-llutxent,Llutxent,municipi,Vall d'Albaida,País Valencià,Llutxent,categories de la pàgina de Viquidites,True,Llutxent,,0,0,4
+ll-lliria,Llíria,municipi,Camp de Túria,País Valencià,Llíria,categories de la pàgina de Viquidites,True,Llíria,,0,0,11
+ll-maestrat,Maestrat,comarca o regió,,País Valencià,,assignació manual (coneixement general; no verificat amb font oficial),True,Maestrat,,0,7,0
+ll-manises,Manises,municipi,Horta Oest,País Valencià,Manises,categories de la pàgina de Viquidites,True,Manises,,0,0,10
+ll-massalaves,Massalavés,municipi,Ribera Alta,País Valencià,Massalavés,categories de la pàgina de Viquidites,True,Massalavés,,0,0,4
+ll-massamagrell,Massamagrell,municipi,Horta Nord,País Valencià,Massamagrell,categories de la pàgina de Viquidites,True,Massamagrell,,0,0,1
+ll-massanassa,Massanassa,municipi,Horta Sud,País Valencià,Massanassa,categories de la pàgina de Viquidites,True,Massanassa,,0,0,2
+ll-millena,Millena,municipi,Comtat,País Valencià,Millena,categories de la pàgina de Viquidites,True,Millena,,0,0,8
+ll-mislata,Mislata,municipi,Horta Sud,País Valencià,Mislata,categories de la pàgina de Viquidites,True,Mislata,,0,0,8
+ll-moixent,Moixent,municipi,Costera,País Valencià,Moixent,categories de la pàgina de Viquidites,True,Moixent,,0,0,9
+ll-moncofa,Moncofa,municipi,Plana Baixa,País Valencià,Moncofa,categories de la pàgina de Viquidites,True,Moncofa,,0,0,3
+ll-montaverner,Montaverner,municipi,Vall d'Albaida,País Valencià,Montaverner,categories de la pàgina de Viquidites,True,Montaverner,,0,0,7
+ll-montcada,Montcada,municipi,Horta Nord,País Valencià,Montcada (Horta Nord),categories de la pàgina de Viquidites,True,Montcada (Horta Nord),,0,0,7
+ll-montgo,Montgó,muntanya,,País Valencià,Montgó,categories de la pàgina de Viquidites,True,Montgó,,0,0,10
+ll-montitxelvo,Montitxelvo,municipi,Vall d'Albaida,País Valencià,Montitxelvo,categories de la pàgina de Viquidites,True,Montitxelvo,,0,0,9
+ll-montroi,Montroi,municipi,Ribera Alta,País Valencià,Montroi,categories de la pàgina de Viquidites,True,Montroi,,0,0,4
+ll-morella,Morella,municipi,Ports,País Valencià,Morella,categories de la pàgina de Viquidites,True,Morella,,0,12,20
+ll-murodalcoi,Muro d'Alcoi,municipi,Comtat,País Valencià,Muro d'Alcoi,categories de la pàgina de Viquidites,True,Muro d'Alcoi,,0,0,10
+ll-museros,Museros,municipi,Horta Nord,País Valencià,Museros,categories de la pàgina de Viquidites,True,Museros,,0,0,3
+ll-nules,Nules,municipi,Plana Baixa,País Valencià,Nules,categories de la pàgina de Viquidites,True,Nules,,0,0,5
+ll-onda,Onda,municipi,Plana Baixa,País Valencià,Onda,categories de la pàgina de Viquidites,True,Onda,,0,0,10
+ll-ondara,Ondara,municipi,Marina Alta,País Valencià,Ondara,categories de la pàgina de Viquidites,True,Ondara,,0,0,6
+ll-onil,Onil,municipi,Alcoià,País Valencià,Onil,categories de la pàgina de Viquidites,True,Onil,,0,0,4
+ll-ontinyent,Ontinyent,municipi,Vall d'Albaida,País Valencià,Ontinyent,categories de la pàgina de Viquidites,True,Ontinyent,,0,0,13
+ll-orxeta,Orxeta,municipi,Marina Baixa,País Valencià,Orxeta,categories de la pàgina de Viquidites,True,Orxeta,,0,0,3
+ll-otos,Otos,municipi,Vall d'Albaida,País Valencià,Otos,categories de la pàgina de Viquidites,True,Otos,,0,0,7
+ll-paiporta,Paiporta,municipi,Horta Sud,País Valencià,Paiporta,categories de la pàgina de Viquidites,True,Paiporta,,0,0,3
+ll-parcent,Parcent,municipi,Marina Alta,País Valencià,Parcent,categories de la pàgina de Viquidites,True,Parcent,,0,0,4
+ll-paterna,Paterna,municipi,Horta Oest,País Valencià,Paterna,categories de la pàgina de Viquidites,True,Paterna,,0,0,4
+ll-paisvalencia,País Valencià,comarca o regió,,País Valencià,,assignació manual (coneixement general; no verificat amb font oficial),True,País Valencià,,0,1,0
+ll-pedreguer,Pedreguer,municipi,Marina Alta,País Valencià,Pedreguer,categories de la pàgina de Viquidites,True,Pedreguer,,0,0,5
+ll-pego,Pego,municipi,Marina Alta,País Valencià,Pego,categories de la pàgina de Viquidites,True,Pego,,0,0,6
+ll-peniscola,Peníscola,municipi,Baix Maestrat,País Valencià,Peníscola,categories de la pàgina de Viquidites,True,Peníscola,,0,0,9
+ll-picanya,Picanya,municipi,Horta Sud,País Valencià,Picanya,categories de la pàgina de Viquidites,True,Picanya,,0,0,3
+ll-picassent,Picassent,municipi,Horta Sud,País Valencià,Picassent,categories de la pàgina de Viquidites,True,Picassent,,0,0,6
+ll-piles,Piles,municipi,Safor,País Valencià,Piles,categories de la pàgina de Viquidites,True,Piles,,0,0,1
+ll-pinet,Pinet,municipi,Vall d'Albaida,País Valencià,Pinet,categories de la pàgina de Viquidites,True,Pinet,,0,0,7
+ll-planes,Planes,municipi,Comtat,País Valencià,Planes (el Comtat),categories de la pàgina de Viquidites,True,Planes (el Comtat),,0,0,4
+ll-polop,Polop,municipi,Marina Baixa,País Valencià,Polop,categories de la pàgina de Viquidites,True,Polop,,0,0,5
+ll-potries,Potries,municipi,Safor,País Valencià,Potries,categories de la pàgina de Viquidites,True,Potries,,0,0,5
+ll-quartdepoblet,Quart de Poblet,municipi,Horta Oest,País Valencià,Quart de Poblet,categories de la pàgina de Viquidites,True,Quart de Poblet,,0,0,11
+ll-quartell,Quartell,municipi,Camp de Morvedre,País Valencià,Quartell,categories de la pàgina de Viquidites,True,Quartell,,0,0,2
+ll-quatretonda,Quatretonda,municipi,Vall d'Albaida,País Valencià,Quatretonda,categories de la pàgina de Viquidites,True,Quatretonda,,0,0,6
+ll-quatretondeta,Quatretondeta,municipi,Comtat,País Valencià,Quatretondeta,categories de la pàgina de Viquidites,True,Quatretondeta,,0,0,7
+ll-real,Real,municipi,Ribera Alta,País Valencià,Real (Ribera Alta),categories de la pàgina de Viquidites,True,Real (Ribera Alta),,0,0,2
+ll-relleu,Relleu,municipi,Marina Baixa,País Valencià,Relleu,categories de la pàgina de Viquidites,True,Relleu,,0,0,1
+ll-ribarojadeturia,Riba-roja de Túria,municipi,Camp de Túria,País Valencià,Riba-roja de Túria,categories de la pàgina de Viquidites,True,Riba-roja de Túria,,0,0,7
+ll-ribesalbes,Ribesalbes,municipi,Plana Baixa,País Valencià,Ribesalbes,categories de la pàgina de Viquidites,True,Ribesalbes,,0,0,2
+ll-riola,Riola,municipi,Ribera Baixa,País Valencià,Riola,categories de la pàgina de Viquidites,True,Riola,,0,0,7
+ll-rossell,Rossell,municipi,Baix Maestrat,País Valencià,Rossell,categories de la pàgina de Viquidites,True,Rossell,,0,0,5
+ll-rugat,Rugat,municipi,Vall d'Albaida,País Valencià,Rugat,categories de la pàgina de Viquidites,True,Rugat,,0,0,5
+ll-sagunt,Sagunt,municipi,Camp de Morvedre,País Valencià,Sagunt,categories de la pàgina de Viquidites,True,Sagunt,,0,0,9
+ll-salem,Salem,municipi,Vall d'Albaida,País Valencià,Salem,categories de la pàgina de Viquidites,True,Salem,,0,0,3
+ll-santjordi,Sant Jordi,municipi,Baix Maestrat,País Valencià,Sant Jordi (Baix Maestrat),categories de la pàgina de Viquidites,True,Sant Jordi (Baix Maestrat),,0,0,2
+ll-santmateu,Sant Mateu,municipi,Baix Maestrat,País Valencià,Sant Mateu (Baix Maestrat),categories de la pàgina de Viquidites,True,Sant Mateu (Baix Maestrat),,0,0,3
+ll-sedavi,Sedaví,municipi,Horta Sud,País Valencià,Sedaví,categories de la pàgina de Viquidites,True,Sedaví,,0,0,1
+ll-sella,Sella,municipi,Marina Baixa,País Valencià,Sella (Marina Baixa),categories de la pàgina de Viquidites,True,Sella (Marina Baixa),,0,0,6
+ll-sellent,Sellent,municipi,Ribera Alta,País Valencià,Sellent,categories de la pàgina de Viquidites,True,Sellent,,0,0,1
+ll-sempere,Sempere,municipi,Vall d'Albaida,País Valencià,Sempere,categories de la pàgina de Viquidites,True,Sempere,,0,0,2
+ll-silla,Silla,municipi,Horta Sud,País Valencià,Silla,categories de la pàgina de Viquidites,True,Silla,,0,0,3
+ll-sogorb,Sogorb,municipi,,País Valencià,Sogorb,categories de la pàgina de Viquidites,True,Sogorb,,0,0,2
+ll-sueca,Sueca,municipi,Ribera Baixa,País Valencià,Sueca,categories de la pàgina de Viquidites,True,Sueca,,0,1,11
+ll-tales,Tales,municipi,Plana Baixa,País Valencià,Tales (Plana Baixa),categories de la pàgina de Viquidites,True,Tales (Plana Baixa),,0,0,8
+ll-terrateig,Terrateig,municipi,Vall d'Albaida,País Valencià,Terrateig,categories de la pàgina de Viquidites,True,Terrateig,,0,0,6
+ll-teulada,Teulada,municipi,Marina Alta,País Valencià,Teulada (Marina Alta),categories de la pàgina de Viquidites,True,Teulada (Marina Alta),,0,0,8
+ll-tibi,Tibi,municipi,Alcoià,País Valencià,Tibi,categories de la pàgina de Viquidites,True,Tibi,,0,0,9
+ll-torreblanca,Torreblanca,municipi,Plana Alta,País Valencià,Torreblanca,categories de la pàgina de Viquidites,True,Torreblanca,,0,0,9
+ll-torrent,Torrent,municipi,Horta Sud,País Valencià,Torrent (Horta Sud),categories de la pàgina de Viquidites,True,Torrent (Horta Sud),,0,0,13
+ll-torrestorres,Torres Torres,municipi,Camp de Morvedre,País Valencià,Torres Torres,categories de la pàgina de Viquidites,True,Torres Torres,,0,0,5
+ll-torrevella,Torrevella,municipi,Baix Segura,País Valencià,Torrevella,categories de la pàgina de Viquidites,True,Torrevella,,0,0,3
+ll-toris,Torís,municipi,Ribera Alta,País Valencià,Torís,categories de la pàgina de Viquidites,True,Torís,,0,0,7
+ll-traiguera,Traiguera,municipi,Baix Maestrat,País Valencià,Traiguera,categories de la pàgina de Viquidites,True,Traiguera,,0,0,5
+ll-tarbena,Tàrbena,municipi,Marina Baixa,País Valencià,Tàrbena,categories de la pàgina de Viquidites,True,Tàrbena,,0,0,4
+ll-vallada,Vallada,municipi,Costera,País Valencià,Vallada,categories de la pàgina de Viquidites,True,Vallada,,0,0,2
+ll-valencia,València,municipi,,País Valencià,València,categories de la pàgina de Viquidites,True,Val.; València; val.,,0,130,46
+ll-vilareal,Vila-real,municipi,Plana Baixa,País Valencià,Vila-real,categories de la pàgina de Viquidites,True,Vila-real,,0,0,10
+ll-vilamalur,Vilamalur,municipi,Alt Millars,País Valencià,Vilamalur,categories de la pàgina de Viquidites,True,Vilamalur,,0,0,1
+ll-vilamarxant,Vilamarxant,municipi,Camp de Túria,País Valencià,Vilamarxant,categories de la pàgina de Viquidites,True,Vilamarxant,,0,0,2
+ll-villena,Villena,municipi,Alt Vinalopó,País Valencià,Villena,categories de la pàgina de Viquidites,True,Villena,,0,0,3
+ll-vinaros,Vinaròs,municipi,Baix Maestrat,País Valencià,Vinaròs,categories de la pàgina de Viquidites,True,Vinaròs,,0,8,13
+ll-xalo,Xaló,municipi,Marina Alta,País Valencià,Xaló,categories de la pàgina de Viquidites,True,Xaló,,0,0,4
+ll-xert,Xert,municipi,Baix Maestrat,País Valencià,Xert,categories de la pàgina de Viquidites,True,Xert,,0,0,5
+ll-xilxes,Xilxes,municipi,Plana Baixa,País Valencià,Xilxes,categories de la pàgina de Viquidites,True,Xilxes,,0,0,2
+ll-xirivella,Xirivella,municipi,Horta Oest,País Valencià,Xirivella,categories de la pàgina de Viquidites,True,Xirivella,,0,0,10
+ll-xixona,Xixona,municipi,,País Valencià,Xixona,categories de la pàgina de Viquidites,True,Xixona,,0,0,9
+ll-xabia,Xàbia,municipi,Marina Alta,País Valencià,Xàbia,categories de la pàgina de Viquidites,True,Xàbia,,0,0,2
+ll-xativa,Xàtiva,municipi,Costera,País Valencià,Xàtiva,categories de la pàgina de Viquidites,True,Xàtiva,,0,0,6
+ll-lafreixneda,La Freixneda,municipi,,fora del domini lingüístic,La Freixneda,categories de la pàgina de Viquidites,True,La Freixneda,,0,0,6
+ll-madrid,Madrid,municipi,,fora del domini lingüístic,Madrid,categories de la pàgina de Viquidites,True,Madrid,,0,0,7
