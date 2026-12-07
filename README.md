@@ -1,0 +1,58 @@
+# Atles de refranys dels Països Catalans
+
+Aplicació web de l'Associació KOSMIK per consultar dites i refranys en català i veure **on es diuen** en un mapa. Les dites provenen de [Viquidites](https://ca.wikiquote.org/) (CC BY-SA 4.0).
+
+Estat: **fita 1** (esquelet, esquema amb RLS, importació i tres pantalles amb dades reals). No està publicada.
+
+## Tecnologia
+
+- Next.js (App Router) + React + TypeScript estricte, amb pnpm.
+- Supabase (Postgres amb RLS a totes les taules). En local i a la CI s'emula amb Postgres 17 + PostgREST.
+- MapLibre GL amb l'estil d'OpenFreeMap, recolorit amb els tokens de marca.
+- Proves: Vitest (unitaris, arquitectura i base de dades) i Playwright amb axe (e2e i accessibilitat).
+
+## Estructura
+
+| Carpeta               | Què hi ha                                                                   | Pot importar                             |
+| --------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
+| `src/domini`          | Lògica pura (text, coordenades, mapa, participació)                         | res del projecte                         |
+| `src/servidor`        | Consultes a Supabase (només servidor, `server-only`) i verificador antibots | `domini`                                 |
+| `src/components`      | Components de React                                                         | `domini` (els de client, mai `servidor`) |
+| `src/app`             | Rutes de Next.js                                                            | tot el que hi ha a dalt                  |
+| `src/importacio`      | Preparació i escriptura de les dades                                        | `domini`                                 |
+| `src/estil/marca`     | Tokens, marca i fonts (còpia exacta de la identitat definitiva)             | —                                        |
+| `supabase/migrations` | Esquema i seguretat (RLS)                                                   | —                                        |
+| `supabase/local`      | Emulació dels rols de Supabase **només** per a local i CI                   | —                                        |
+| `dades/`              | CSV de dades i [llicències](dades/LLICENCIA-DADES.md)                       | —                                        |
+
+ESLint bloqueja les importacions entre capes i els patrons prohibits (`useEffect`, temporitzadors, estils en línia, valors de marca fixos). Cada regla explica com corregir l'error.
+
+## Arrencada en local
+
+Cal Node 24, pnpm 10 i Postgres 17 (amb les eines `initdb` i `pg_ctl`).
+
+```bash
+pnpm install
+./scripts/local/arrenca.sh   # Postgres al port 54322, esquema, importació i API local al port 54321
+pnpm build && pnpm start     # http://localhost:3000
+```
+
+`arrenca.sh` genera `.env.local` amb claus locals aleatòries (no serveixen fora del teu ordinador). Les claus reals no es posen mai al codi: vegeu `.env.example`.
+
+## Proves
+
+```bash
+pnpm lint && pnpm typecheck
+pnpm test             # unitaris i arquitectura
+pnpm test:bd          # RLS com a anon, authenticated, gestor i service_role; importació idempotent
+pnpm test:e2e         # pantalles, accessibilitat (axe) i refranys despectius no publicats
+pnpm captures [carpeta]  # captures a 390 i 1.440 px
+```
+
+## Llicències
+
+- Codi: [AGPL-3.0](LICENSE).
+- Dites: Viquidites, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ca). L'atribució és visible al peu de totes les pàgines i a cada fitxa.
+- Poblacions: ICGC, ICV, INE i ISTAT (CC BY 4.0) i Wikidata (CC0). Detall a [dades/LLICENCIA-DADES.md](dades/LLICENCIA-DADES.md).
+- Mapa: © col·laboradors d'OpenStreetMap, OpenFreeMap i OpenMapTiles.
+- Fonts tipogràfiques: SIL Open Font License (`src/estil/marca/fonts`).
