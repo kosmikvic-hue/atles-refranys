@@ -164,28 +164,39 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
       alies: a.alies,
       llengua: a.llengua,
       font_id: idDe(fonts, p.font, "la font"),
+      font_descripcio: a.font_descripcio,
+      llicencia: a.llicencia,
     })),
   );
   await client.query(
-    `insert into public.poblacions_alies (poblacio_id, alies, llengua, oficial, font_id)
-     select poblacio_id, alies, llengua, false, font_id
-     from jsonb_to_recordset($1::jsonb) as x(poblacio_id bigint, alies text, llengua public.llengua_alies, font_id smallint)
-     on conflict (poblacio_id, alies, llengua) do nothing`,
+    `delete from public.poblacions_alies pa where not exists (
+       select 1 from jsonb_to_recordset($1::jsonb) as x(poblacio_id bigint, alies text, llengua public.llengua_alies)
+       where x.poblacio_id = pa.poblacio_id and x.alies = pa.alies and x.llengua = pa.llengua)`,
+    [json(alies)],
+  );
+  await client.query(
+    `insert into public.poblacions_alies (poblacio_id, alies, llengua, oficial, font_id, font_descripcio, llicencia)
+     select poblacio_id, alies, llengua, false, font_id, font_descripcio, llicencia
+     from jsonb_to_recordset($1::jsonb) as x(poblacio_id bigint, alies text, llengua public.llengua_alies, font_id smallint,
+       font_descripcio text, llicencia text)
+     on conflict (poblacio_id, alies, llengua) do update set font_descripcio = excluded.font_descripcio,
+       llicencia = excluded.llicencia`,
     [json(alies)],
   );
 
   await client.query(
-    `insert into public.dites (id, text, text_norm, tipus, principal_id, origen, estat, nota_font,
+    `insert into public.dites (id, text, text_norm, tipus, principal_id, variant_de_id, origen, estat, nota_font,
        problemes_qualitat, prioritat, puntuacio_prioritat, despectiu, despectiu_nivell, despectiu_tipus,
        despectiu_motiu, exclosa_motiu)
-     select id, text, text_norm, tipus, principal_id, 'viquidites', 'publicada', nota_font,
+     select id, text, text_norm, tipus, principal_id, variant_de_id, 'viquidites', 'publicada', nota_font,
        problemes_qualitat, prioritat, puntuacio_prioritat, despectiu, despectiu_nivell, despectiu_tipus,
        despectiu_motiu, case when despectiu then $2 end
      from jsonb_to_recordset($1::jsonb) as x(id text, text text, text_norm text, tipus public.tipus_dita,
-       principal_id text, nota_font text, problemes_qualitat text[], prioritat boolean, puntuacio_prioritat numeric,
+       principal_id text, variant_de_id text, nota_font text, problemes_qualitat text[], prioritat boolean, puntuacio_prioritat numeric,
        despectiu boolean, despectiu_nivell public.nivell_despectiu, despectiu_tipus text, despectiu_motiu text)
      on conflict (id) do update set text = excluded.text, text_norm = excluded.text_norm, tipus = excluded.tipus,
-       principal_id = excluded.principal_id, nota_font = excluded.nota_font,
+       principal_id = excluded.principal_id, variant_de_id = excluded.variant_de_id, nota_font = excluded.nota_font,
+       estat = case when dites.estat = 'retirada' then 'publicada' else dites.estat end,
        problemes_qualitat = excluded.problemes_qualitat, prioritat = excluded.prioritat,
        puntuacio_prioritat = excluded.puntuacio_prioritat, despectiu = excluded.despectiu,
        despectiu_nivell = excluded.despectiu_nivell, despectiu_tipus = excluded.despectiu_tipus,
@@ -193,10 +204,11 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
        exclosa_motiu = case when dites.exclosa_motiu is null or dites.exclosa_motiu = $2
                             then excluded.exclosa_motiu else dites.exclosa_motiu end,
        actualitzat_el = now()
-     where (dites.text, dites.tipus, dites.principal_id, dites.nota_font, dites.problemes_qualitat,
+     where dites.estat = 'retirada'
+       or (dites.text, dites.tipus, dites.principal_id, dites.variant_de_id, dites.nota_font, dites.problemes_qualitat,
             dites.prioritat, dites.puntuacio_prioritat, dites.despectiu, dites.despectiu_nivell,
             dites.despectiu_tipus, dites.despectiu_motiu)
-       is distinct from (excluded.text, excluded.tipus, excluded.principal_id, excluded.nota_font,
+       is distinct from (excluded.text, excluded.tipus, excluded.principal_id, excluded.variant_de_id, excluded.nota_font,
             excluded.problemes_qualitat, excluded.prioritat, excluded.puntuacio_prioritat, excluded.despectiu,
             excluded.despectiu_nivell, excluded.despectiu_tipus, excluded.despectiu_motiu)
        or (dites.exclosa_motiu is null or dites.exclosa_motiu = $2)
@@ -207,6 +219,24 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
     `update public.dites set estat = 'retirada', actualitzat_el = now()
      where origen = 'viquidites' and estat <> 'retirada' and id <> all ($1::text[])`,
     [dades.dites.map((d) => d.id)],
+  );
+
+  await client.query(
+    `delete from public.dites_relacions r where not exists (
+       select 1 from jsonb_to_recordset($1::jsonb) as x(dita_a_id text, dita_b_id text, tipus public.tipus_relacio_dites)
+       where x.dita_a_id = r.dita_a_id and x.dita_b_id = r.dita_b_id and x.tipus = r.tipus)`,
+    [json(dades.relacions)],
+  );
+  await client.query(
+    `insert into public.dites_relacions (dita_a_id, dita_b_id, tipus, original_id, decisio_origen, decisio_v3,
+       confianca, motiu, font, estat)
+     select dita_a_id, dita_b_id, tipus, original_id, decisio_origen, decisio_v3, confianca, motiu, font, estat
+     from jsonb_to_recordset($1::jsonb) as x(dita_a_id text, dita_b_id text, tipus public.tipus_relacio_dites,
+       original_id text, decisio_origen text, decisio_v3 text, confianca text, motiu text, font text, estat text)
+     on conflict (dita_a_id, dita_b_id, tipus) do update set original_id = excluded.original_id,
+       decisio_origen = excluded.decisio_origen, decisio_v3 = excluded.decisio_v3, confianca = excluded.confianca,
+       motiu = excluded.motiu, font = excluded.font, estat = excluded.estat`,
+    [json(dades.relacions)],
   );
 
   const viquidites = idDe(fonts, "viquidites", "la font");
@@ -304,7 +334,11 @@ export async function recomptes(client: Client): Promise<Recomptes> {
       (select count(*) from public.dites_llocs where estat = 'en_revisio') as parelles_en_revisio,
       (select count(distinct dl.dita_id) from public.dites_llocs dl join public.poblacions p on p.id = dl.poblacio_id
         where dl.capa = 'on_es_diu' and p.lat is not null) as dites_on_es_diu_amb_punt_al_mapa,
-      (select count(*) from public.dites where estat = 'retirada') as dites_retirades
+      (select count(*) from public.dites where estat = 'retirada') as dites_retirades,
+      (select count(*) from public.dites where despectiu and publica) as despectives_publiques,
+      (select count(*) from public.dites where variant_de_id is not null and estat <> 'retirada') as variants_de_revisio,
+      (select count(*) from public.dites_relacions) as relacions_entre_dites,
+      (select count(*) from public.dites d where d.estat = 'retirada' and d.publica) as retirades_publiques
   `);
   const fila = rows[0] ?? {};
   return Object.fromEntries(Object.entries(fila).map(([k, v]) => [k, Number(v)]));

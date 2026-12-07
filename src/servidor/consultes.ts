@@ -127,6 +127,7 @@ const Fitxa = z.object({
   text: z.string(),
   tipus: z.enum(["principal", "variant"]),
   principal_id: z.string().nullable(),
+  variant_de_id: z.string().nullable(),
   nota_font: z.string().nullable(),
   dites_categories: z.array(z.object({ categories: z.object({ slug: z.string(), nom: z.string() }) })),
   dites_atribucions: z.array(
@@ -169,7 +170,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
     await bd
       .from("dites")
       .select(
-        `id, text, tipus, principal_id, nota_font,
+        `id, text, tipus, principal_id, variant_de_id, nota_font,
          dites_categories(categories(slug, nom)),
          dites_atribucions(pagina, url, oldid),
          dites_llocs(capa, lloc_text_font, poblacions(slug, nom_ca, tipus, comarca, lat, lon)),
@@ -183,11 +184,28 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
   if (!d) return null;
 
   const arrel = d.principal_id ?? d.id;
-  const [familia, recompte] = await Promise.all([
+  const [familia, revisio, recompte] = await Promise.all([
     bd.from("dites").select("id, text").or(`id.eq.${arrel},principal_id.eq.${arrel}`).order("text"),
+    bd
+      .from("dites")
+      .select("id, text")
+      .or(
+        [
+          `variant_de_id.eq.${d.id}`,
+          ...(d.variant_de_id ? [`id.eq.${d.variant_de_id}`, `variant_de_id.eq.${d.variant_de_id}`] : []),
+        ].join(","),
+      )
+      .order("text"),
     bd.rpc("recompte_jo_tambe", { p_dita: d.id }),
   ]);
-  const germanes = comprova(z.array(DitaBreu), familia, "les variants");
+  const germanes = [
+    ...new Map(
+      [
+        ...comprova(z.array(DitaBreu), familia, "les variants"),
+        ...comprova(z.array(DitaBreu), revisio, "les variants de la revisió"),
+      ].map((g) => [g.id, g]),
+    ).values(),
+  ];
   const persones = comprova(z.array(z.object({ persones: z.number() })), recompte, "el «Jo també ho dic»");
 
   const llocsDe = (capa: Capa): LlocDeLaFitxa[] =>

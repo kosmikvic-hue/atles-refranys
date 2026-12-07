@@ -6,6 +6,35 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
+/*
+  Alçades derivades dels tokens de marca (no són valors nous):
+  - capçalera = logotip + marge superior i inferior + filet doble de sota;
+  - sostre del mapa = alçada visible (svh) menys la capçalera, descomptant el marc del mapa,
+    perquè tot el mapa càpiga a la pantalla (Estrateg, 7-12-2026);
+  - alçada del mapa = --map-height (65 %) o --map-height-desktop (70 %), com a mínim
+    --map-min-height (20 rem), però mai més que el sostre: si 20 rem i el sostre xoquen
+    (mòbil en horitzontal), mana el sostre (Estrateg, 7-12-2026).
+*/
+:root {
+  --atles-capcalera-alcada: calc(
+    max(var(--marca-capcalera-logo), var(--target-min)) + 2 * var(--space-3) + 3 * var(--marca-filet)
+  );
+  --atles-mapa-marc: calc(2 * var(--space-2) + 2 * var(--marca-filet));
+  --atles-mapa-sostre: calc(100svh - var(--atles-capcalera-alcada) - var(--atles-mapa-marc));
+  --atles-mapa-alcada: min(max(var(--map-height), var(--map-min-height)), var(--atles-mapa-sostre));
+}
+@media (min-width: 56rem) {
+  :root {
+    --atles-capcalera-alcada: calc(
+      max(var(--marca-capcalera-logo-gran), var(--target-min)) + 2 * var(--space-4) + 3 * var(--marca-filet)
+    );
+    --atles-mapa-alcada: min(
+      max(var(--map-height-desktop), var(--map-min-height)),
+      var(--atles-mapa-sostre)
+    );
+  }
+}
+
 body {
   margin: 0;
   background: var(--background);

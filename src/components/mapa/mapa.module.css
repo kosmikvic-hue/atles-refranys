@@ -1,6 +1,4 @@
-.seccio {
-  margin-top: var(--space-10);
-}
+
 .graella {
   display: grid;
   gap: var(--space-4);
@@ -13,8 +11,7 @@
   box-shadow: var(--shadow-sm);
 }
 .mapa {
-  height: var(--map-height);
-  min-height: var(--map-min-height);
+  height: var(--atles-mapa-alcada);
   background: var(--map-water);
 }
 .error {
@@ -107,11 +104,8 @@
     grid-template-columns: minmax(0, 1fr) var(--map-aside-width);
     align-items: start;
   }
-  .mapa {
-    height: var(--map-height-desktop);
-  }
   .costat {
-    max-height: calc(var(--map-height-desktop) + var(--space-4));
+    max-height: calc(var(--atles-mapa-alcada) + var(--space-4));
     overflow-y: auto;
   }
 }

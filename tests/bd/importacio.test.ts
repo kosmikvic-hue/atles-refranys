@@ -43,27 +43,29 @@ describe("importació de les dades netes", () => {
     const r = await recomptes(client).finally(() => {
       client.release();
     });
-    const dites = llegeixCsv(CARPETA, "dites.csv");
-    const llocs = llegeixCsv(CARPETA, "dites_llocs_revisat.csv");
-    const geografics = llocs.filter((f) => f["capa"] === "on_es_diu" || f["capa"] === "sobre_lloc");
+    const dites = llegeixCsv(CARPETA, "dites_v3.csv");
+    const llocs = llegeixCsv(CARPETA, "dites_llocs_v3.csv");
+    const geografics = llocs.filter(
+      (f) => f["estat_v3"] !== "retirat" && (f["capa_v3"] === "on_es_diu" || f["capa_v3"] === "sobre_lloc"),
+    );
     const ditesAmb = (capa: string) =>
-      new Set(llocs.filter((f) => f["capa"] === capa).map((f) => f["dita_id"])).size;
+      new Set(geografics.filter((f) => f["capa_v3"] === capa).map((f) => f["dita_id"])).size;
 
     expect(r["dites"]).toBe(dites.length);
     expect(r["dites_variants"]).toBe(dites.filter((f) => f["tipus"] === "variant").length);
-    expect(r["atribucions"]).toBe(llegeixCsv(CARPETA, "dites_atribucio.csv").length);
+    expect(r["atribucions"]).toBe(llegeixCsv(CARPETA, "dites_atribucio_v3.csv").length);
     expect(r["dites_prioritaries"]).toBe(
-      llegeixCsv(CARPETA, "prioritaris_primera_llista_revisat.csv").length,
+      llegeixCsv(CARPETA, "prioritaris_primera_llista_revisat_v3.csv").length,
     );
     expect(r["categories_originals"]).toBe(llegeixCsv(CARPETA, "categories_correspondencia.csv").length);
     expect(r["parelles_dita_lloc"]).toBe(geografics.length);
     expect(r["dites_amb_on_es_diu"]).toBe(ditesAmb("on_es_diu"));
     expect(r["dites_amb_sobre_lloc"]).toBe(ditesAmb("sobre_lloc"));
     expect(r["dites_retirades"]).toBe(0);
-    const prioritaris = llegeixCsv(CARPETA, "prioritaris_primera_llista_revisat.csv");
-    expect(r["dites_despectives"]).toBe(prioritaris.filter((f) => f["despectiu"] === "sí").length);
+    expect(r["dites_despectives"]).toBe(dites.filter((f) => f["despectiu"] === "sí").length);
+    expect(r["despectives_publiques"]).toBe(0);
     expect(r["dites_publiques"]).toBe(dites.length - (r["dites_despectives"] ?? 0));
-    const taula = llegeixCsv(CARPETA, "poblacions_taula_provisional.csv");
+    const taula = llegeixCsv(CARPETA, "poblacions_taula_v3.csv");
     const { rows } = await pool.query<{ n: string }>(
       `select count(*) as n from public.poblacions p join public.fonts f on f.id = p.font_id
        where f.codi <> 'viquidites' and p.estat_dada = 'provisional' and p.llicencia is not null and p.font_descripcio is not null`,

@@ -56,3 +56,8 @@ pnpm captures [carpeta]  # captures de tots aquests dispositius
 - Poblacions: ICGC, ICV, INE i ISTAT (CC BY 4.0) i Wikidata (CC0). Detall a [dades/LLICENCIA-DADES.md](dades/LLICENCIA-DADES.md).
 - Mapa: © col·laboradors d'OpenStreetMap, OpenFreeMap i OpenMapTiles.
 - Fonts tipogràfiques: SIL Open Font License (`src/estil/marca/fonts`).
+
+## Requisits de la fita 2 (pendents, documentats)
+
+- **Revalidació immediata de la fitxa.** Ara les pàgines `/dita/[id]` i `/lloc/[slug]` es regeneren com a molt cada hora (`revalidate = 3600`), cosa acceptada mentre no hi hagi panell. Quan existeixi el panell de gestió, **cada canvi de publicació** (publicar, despublicar, marcar com a despectiva, retirar una parella dita–lloc) ha de revalidar a l'instant la fitxa afectada i les pàgines que hi enllacen (inici, cerca, llocs), amb `revalidatePath` o `revalidateTag` dins l'acció del panell. Cal un test e2e que publiqui o despubliqui des del panell i comprovi que la fitxa canvia sense esperar.
+- **Botó «Informa d'aquest refrany» a la fitxa.** Ha de posar la dita a la cua de revisió del panell. La marca de despectives no és exhaustiva; aquest botó permet que qualsevol persona n'assenyali una que no ho estigui. Cal respectar l'edat mínima de 14 anys, el consentiment i la protecció antibots (Turnstile), i no guardar cap dada personal que no calgui.

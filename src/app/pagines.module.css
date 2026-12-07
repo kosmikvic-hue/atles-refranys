@@ -48,7 +48,7 @@
 }
 .graellaTemes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sidebar-width)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tema-card-min-width)), 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -120,4 +120,8 @@
   .refrany {
     font-size: var(--marca-refrany-mida-gran);
   }
+}
+
+.fitxa > [data-bloc="mapa"] {
+  margin-top: var(--space-4);
 }

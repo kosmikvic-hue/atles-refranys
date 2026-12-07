@@ -10,7 +10,7 @@ const dades = preparaDades(CARPETA);
 
 describe("preparació de les dades", () => {
   it("l'identificador de cada dita és el sha1 del text normalitzat (com als scripts del Curador)", () => {
-    const diferents = llegeixCsv(CARPETA, "dites.csv").filter(
+    const diferents = llegeixCsv(CARPETA, "dites_v3.csv").filter(
       (f) =>
         `vq-${createHash("sha1")
           .update(normalitzaEstricte(f["text"] ?? ""))

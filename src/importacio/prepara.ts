@@ -20,12 +20,32 @@ export interface PoblacioPreparada {
   lon: number | null;
   coord_font: CodiFont | null;
   municipi_pare: string | null;
-  alies: { alies: string; llengua: "es" | "fr" | "it" }[];
+  alies: AliesPreparat[];
   estat_dada: "provisional" | "verificada";
   font_descripcio: string;
   url_font: string | null;
   llicencia: string;
   notes: string | null;
+}
+
+export interface AliesPreparat {
+  alies: string;
+  llengua: "es" | "fr" | "it";
+  font_descripcio: string | null;
+  llicencia: string | null;
+}
+
+export interface RelacioPreparada {
+  dita_a_id: string;
+  dita_b_id: string;
+  tipus: "variant" | "mantenir_separades" | "dubtos" | "redundant";
+  original_id: string | null;
+  decisio_origen: string | null;
+  decisio_v3: string | null;
+  confianca: string | null;
+  motiu: string | null;
+  font: string | null;
+  estat: string;
 }
 
 export interface DitaPreparada {
@@ -34,6 +54,7 @@ export interface DitaPreparada {
   text_norm: string;
   tipus: "principal" | "variant";
   principal_id: string | null;
+  variant_de_id: string | null;
   nota_font: string | null;
   problemes_qualitat: string[];
   prioritat: boolean;
@@ -70,6 +91,7 @@ export interface DadesPreparades {
   }[];
   ditesCategories: { dita_id: string; categoria: string }[];
   ditesLlocs: DitaLlocPreparat[];
+  relacions: RelacioPreparada[];
   informe: {
     poblacions_files_font: number;
     poblacions_ids_repetits: number;
@@ -81,6 +103,7 @@ export interface DadesPreparades {
     coordenades_completades_amb_wikidata: number;
     parelles_dita_lloc_no_geografiques: number;
     parelles_dita_lloc_fusionades: number;
+    parelles_dita_lloc_retirades_v3: number;
   };
 }
 
@@ -113,6 +136,32 @@ function nombreOpcional(valor: string): number | null {
 
 function textOpcional(valor: string): string | null {
   return valor.trim() === "" ? null : valor.trim();
+}
+
+const DECISIONS_NO_PUBLICADES = new Set(["confirmar capa", "dubtós"]);
+
+function estatDeLaParellaV3(estatV3: string, revisio: string, decisioV3: string): EstatRevisio {
+  if (estatV3 !== "actiu" && estatV3 !== "dubtós") {
+    throw new Error(`Estat v3 de parella dita–lloc desconegut: «${estatV3}».`);
+  }
+  if (estatV3 === "dubtós") return "en_revisio";
+  if (DECISIONS_NO_PUBLICADES.has(revisio.trim()) || DECISIONS_NO_PUBLICADES.has(decisioV3.trim())) {
+    return "en_revisio";
+  }
+  return estatDeLaRevisio(revisio);
+}
+
+const TIPUS_RELACIO: Record<string, RelacioPreparada["tipus"]> = {
+  variant: "variant",
+  "mantenir separades": "mantenir_separades",
+  "possible duplicat o variant (dubtós)": "dubtos",
+  "redundant (fusionats)": "redundant",
+};
+
+function tipusRelacio(valor: string): RelacioPreparada["tipus"] {
+  const tipus = TIPUS_RELACIO[valor];
+  if (!tipus) throw new Error(`Tipus de relació entre dites desconegut: «${valor}».`);
+  return tipus;
 }
 
 function estatDada(valor: string): "provisional" | "verificada" {
@@ -150,7 +199,12 @@ function poblacionsDeLaTaula(files: Fila[]): { poblacions: PoblacioPreparada[]; 
     if (!tipus) throw new Error(`Nivell de població desconegut: «${nivell}». Afegeix-lo a TIPUS_DE_NIVELL.`);
     const font = fontDeLaTaula(camp(f, "font"));
     const alies = (["es", "fr", "it"] as const).flatMap((llengua) =>
-      llista(camp(f, `alies_${llengua}`)).map((a) => ({ alies: a, llengua })),
+      llista(camp(f, `alies_${llengua}`)).map((a) => ({
+        alies: a,
+        llengua,
+        font_descripcio: textOpcional(camp(f, "font_alies")),
+        llicencia: textOpcional(camp(f, "llicencia_alies")),
+      })),
     );
     const municipi = textOpcional(camp(f, "municipi"));
     poblacions.push({
@@ -237,7 +291,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
     }
   }
 
-  const taula = llegeixCsv(carpeta, "poblacions_taula_provisional.csv");
+  const taula = llegeixCsv(carpeta, "poblacions_taula_v3.csv");
   const { poblacions, repetits } = poblacionsDeLaTaula(taula);
   const perNom = indexaPerNom(poblacions);
 
@@ -253,7 +307,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
   let creats = 0;
   let noGeografics = 0;
   let ambWikidata = 0;
-  for (const l of llegeixCsv(carpeta, "llocs_viquidites.csv")) {
+  for (const l of llegeixCsv(carpeta, "llocs_viquidites_v3.csv")) {
     const tipusFont = camp(l, "tipus");
     if (tipusFont === "registre no geogràfic") {
       noGeografics++;
@@ -313,13 +367,19 @@ export function preparaDades(carpeta: string): DadesPreparades {
   }
 
   const prioritaris = new Map<string, Fila>();
-  for (const f of llegeixCsv(carpeta, "prioritaris_primera_llista_revisat.csv"))
+  for (const f of llegeixCsv(carpeta, "prioritaris_primera_llista_revisat_v3.csv"))
     prioritaris.set(camp(f, "id"), f);
 
-  const dites: DitaPreparada[] = llegeixCsv(carpeta, "dites.csv").map((f) => {
+  const dites: DitaPreparada[] = llegeixCsv(carpeta, "dites_v3.csv").map((f) => {
     const id = camp(f, "id");
     const prioritari = prioritaris.get(id);
-    const despectiu = prioritari !== undefined && camp(prioritari, "despectiu") === "sí";
+    const despectiu = camp(f, "despectiu") === "sí";
+    const noPublicar = camp(f, "publicacio").trim() !== "";
+    if (despectiu !== noPublicar) {
+      throw new Error(
+        `La dita ${id} té «despectiu» = «${camp(f, "despectiu")}» però «publicacio» = «${camp(f, "publicacio")}». Les dues marques han de coincidir: revisa-ho amb el Curador.`,
+      );
+    }
     const tipus = camp(f, "tipus");
     if (tipus !== "principal" && tipus !== "variant")
       throw new Error(`Tipus de dita desconegut: «${tipus}».`);
@@ -334,13 +394,14 @@ export function preparaDades(carpeta: string): DadesPreparades {
       prioritat: prioritari !== undefined,
       puntuacio_prioritat: prioritari ? nombreOpcional(camp(prioritari, "puntuacio")) : null,
       despectiu,
-      despectiu_nivell: despectiu ? nivellDespectiu(camp(prioritari, "despectiu_nivell")) : null,
-      despectiu_tipus: despectiu ? textOpcional(camp(prioritari, "despectiu_tipus")) : null,
-      despectiu_motiu: despectiu ? textOpcional(camp(prioritari, "despectiu_motiu")) : null,
+      variant_de_id: textOpcional(camp(f, "variant_de")),
+      despectiu_nivell: despectiu ? nivellDespectiu(camp(f, "despectiu_nivell")) : null,
+      despectiu_tipus: despectiu ? textOpcional(camp(f, "despectiu_tipus")) : null,
+      despectiu_motiu: despectiu ? textOpcional(camp(f, "despectiu_motiu")) : null,
     };
   });
 
-  const atribucions = llegeixCsv(carpeta, "dites_atribucio.csv").map((f) => ({
+  const atribucions = llegeixCsv(carpeta, "dites_atribucio_v3.csv").map((f) => ({
     dita_id: camp(f, "dita_id"),
     pagina: camp(f, "pagina"),
     url: camp(f, "url"),
@@ -350,7 +411,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
 
   const ditesCategories = [
     ...new Map(
-      llegeixCsv(carpeta, "dites_categories.csv").map((f) => {
+      llegeixCsv(carpeta, "dites_categories_v3.csv").map((f) => {
         const fila = { dita_id: camp(f, "dita_id"), categoria: slugifica(camp(f, "categoria")) };
         return [`${fila.dita_id}|${fila.categoria}`, fila] as const;
       }),
@@ -360,8 +421,13 @@ export function preparaDades(carpeta: string): DadesPreparades {
   const parelles = new Map<string, DitaLlocPreparat>();
   let noGeografiques = 0;
   let fusionades = 0;
-  for (const f of llegeixCsv(carpeta, "dites_llocs_revisat.csv")) {
-    const capa = camp(f, "capa");
+  let retiradesV3 = 0;
+  for (const f of llegeixCsv(carpeta, "dites_llocs_v3.csv")) {
+    const capa = camp(f, "capa_v3");
+    if (camp(f, "estat_v3") === "retirat") {
+      retiradesV3++;
+      continue;
+    }
     if (!esCapa(capa)) {
       noGeografiques++;
       continue;
@@ -375,7 +441,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
       capa,
       confianca: confianca(camp(f, "confianca_revisada") || camp(f, "confianca")),
       motiu: camp(f, "motiu"),
-      estat: estatDeLaRevisio(camp(f, "revisio_decisio")),
+      estat: estatDeLaParellaV3(camp(f, "estat_v3"), camp(f, "revisio_decisio"), camp(f, "decisio_v3")),
     };
     const clau = `${fila.dita_id}|${fila.poblacio}|${fila.capa}`;
     const existent = parelles.get(clau);
@@ -388,6 +454,19 @@ export function preparaDades(carpeta: string): DadesPreparades {
     }
     parelles.set(clau, fila);
   }
+
+  const relacions: RelacioPreparada[] = llegeixCsv(carpeta, "dites_relacions_v3.csv").map((f) => ({
+    dita_a_id: camp(f, "id_a"),
+    dita_b_id: camp(f, "id_b"),
+    tipus: tipusRelacio(camp(f, "relacio")),
+    original_id: textOpcional(camp(f, "id_original")),
+    decisio_origen: textOpcional(camp(f, "decisio_origen")),
+    decisio_v3: textOpcional(camp(f, "decisio_v3")),
+    confianca: textOpcional(camp(f, "confianca")),
+    motiu: textOpcional(camp(f, "motiu")),
+    font: textOpcional(camp(f, "font")),
+    estat: camp(f, "estat"),
+  }));
 
   const ambDites = new Set([...parelles.values()].map((p) => p.poblacio.split("|")[1] ?? ""));
   assignaSlugs(poblacions, ambDites);
@@ -406,6 +485,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
     atribucions,
     ditesCategories,
     ditesLlocs: [...parelles.values()],
+    relacions,
     informe: {
       poblacions_files_font: taula.length,
       poblacions_ids_repetits: repetits,
@@ -417,6 +497,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
       coordenades_completades_amb_wikidata: ambWikidata,
       parelles_dita_lloc_no_geografiques: noGeografiques,
       parelles_dita_lloc_fusionades: fusionades,
+      parelles_dita_lloc_retirades_v3: retiradesV3,
     },
   };
 }

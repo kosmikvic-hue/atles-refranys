@@ -11,7 +11,7 @@ import {
   normalitzaEstricte,
   slugifica,
 } from "@/domini/text";
-import { utmNordALatLon } from "@/domini/utm";
+import { utmNordALatLon, type Coordenades } from "@/domini/utm";
 
 describe("text", () => {
   it("la cerca no depèn dels accents ni de la ela geminada", () => {
@@ -50,6 +50,63 @@ describe("coordenades UTM", () => {
     expect(Math.abs(lat - Number(wd?.["lat"]))).toBeLessThan(0.02);
     expect(Math.abs(lon - Number(wd?.["lon"]))).toBeLessThan(0.02);
   });
+});
+
+/**
+ * Vèrtexs de la Xarxa Geodèsica de l'ICGC, consultats al servei oficial
+ * https://maps.icgc.cat/vector02/rest/services/icc_vertexs_v_r/MapServer/2
+ * en ETRS89 / UTM 31N (outSR=25831) i en WGS84 geogràfiques (outSR=4326).
+ * L'ICGC considera compatibles WGS84, ETRS89 i RGF93 (transformació identitat).
+ */
+const VERTEXS_ICGC = [
+  {
+    id: "248152015",
+    lloc: "Tortosa",
+    x: 284740.988,
+    y: 4523933.238,
+    lon: 0.44684404452304394,
+    lat: 40.83819875606141,
+  },
+  {
+    id: "280109015",
+    lloc: "Manresa",
+    x: 401199.226,
+    y: 4620820.487,
+    lon: 1.8119700612097236,
+    lat: 41.73305740776572,
+  },
+  {
+    id: "304097015",
+    lloc: "Girona",
+    x: 483901.231,
+    y: 4649293.725,
+    lon: 2.8056255570755986,
+    lat: 41.99548972547804,
+  },
+] as const;
+
+const TOLERANCIA_M = 0.001;
+
+function distanciaM(a: Coordenades, b: Coordenades): number {
+  const radiTerra = 6378137;
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  return radiTerra * Math.hypot(dLat, dLon);
+}
+
+describe("dàtum UTM de l'ICGC", () => {
+  it.each(VERTEXS_ICGC)(
+    "el vèrtex $id ($lloc) passa d'ETRS89 / UTM 31N (EPSG:25831) a WGS84 amb menys de 0,001 m d'error",
+    (v) => {
+      const obtingut = utmNordALatLon(v.x, v.y, 31);
+      const diferencia = distanciaM(obtingut, { lat: v.lat, lon: v.lon });
+      expect(
+        diferencia,
+        `Diferència de ${diferencia.toExponential(2)} m respecte del servei de vèrtexs de l'ICGC (màxim ${String(TOLERANCIA_M)} m). Comprova que la conversió fa servir l'el·lipsoide GRS80.`,
+      ).toBeLessThan(TOLERANCIA_M);
+    },
+  );
 });
 
 describe("llocs", () => {

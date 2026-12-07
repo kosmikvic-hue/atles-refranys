@@ -42,25 +42,40 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
   const primeraCategoria = fitxa.categories[0];
   return (
     <Pagina>
-      <Molla
-        passos={[
-          { href: "/", text: "Inici" },
-          ...(primeraCategoria
-            ? [{ href: `/cerca?tema=${primeraCategoria.slug}`, text: primeraCategoria.nom }]
-            : []),
-          { text: "Fitxa" },
-        ]}
-      />
-      <article>
-        <Xips elements={fitxa.categories.map((c) => ({ href: `/cerca?tema=${c.slug}`, text: c.nom }))} />
-        <h1 className={estils.refrany}>{fitxa.text}</h1>
-        <p className={estils.recompte}>
+      <article className={estils.fitxa}>
+        <h1 className={estils.refrany} data-bloc="titol">
+          {fitxa.text}
+        </h1>
+        <p className={estils.recompte} data-bloc="recompte">
           Ho han dit {formatNombre(llocsViquidites)} {llocsViquidites === 1 ? "lloc" : "llocs"} segons
           Viquidites i {formatNombre(fitxa.personesComunitat)}{" "}
           {fitxa.personesComunitat === 1 ? "persona" : "persones"} de la comunitat.
         </p>
 
-        <section className={estils.explicacio} aria-labelledby="titol-explicacio">
+        <SeccioMapa
+          titolVisible={false}
+          capa={capa}
+          pestanyes={{
+            hrefs: { on_es_diu: `/dita/${fitxa.id}`, sobre_lloc: `/dita/${fitxa.id}?capa=sobre_lloc` },
+            recomptes: { on_es_diu: fitxa.llocs.on_es_diu.length, sobre_lloc: fitxa.llocs.sobre_lloc.length },
+          }}
+          llocs={fitxa.llocs[capa]}
+          buit={
+            capa === "on_es_diu" ? "Encara no sabem on es diu." : "Aquesta dita no parla de cap lloc concret."
+          }
+        />
+
+    <Molla
+      passos={[
+        { href: "/", text: "Inici" },
+        ...(primeraCategoria
+          ? [{ href: `/cerca?tema=${primeraCategoria.slug}`, text: primeraCategoria.nom }]
+          : []),
+        { text: "Fitxa" },
+      ]}
+    />
+      <Xips elements={fitxa.categories.map((c) => ({ href: `/cerca?tema=${c.slug}`, text: c.nom }))} />
+        <section className={estils.explicacio} aria-labelledby="titol-explicacio" data-bloc="explicacio">
           <TitolRotul id="titol-explicacio">Què vol dir?</TitolRotul>
           {fitxa.explicacio ? (
             <>
@@ -76,7 +91,7 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
         </section>
 
         {fitxa.principal || fitxa.variants.length > 0 ? (
-          <section aria-labelledby="titol-variants">
+          <section aria-labelledby="titol-variants" data-bloc="variants">
             <TitolRotul id="titol-variants">Altres maneres de dir-ho</TitolRotul>
             <ul className={estils.variants}>
               {[...(fitxa.principal ? [fitxa.principal] : []), ...fitxa.variants].map((v) => (
@@ -88,18 +103,6 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
             </ul>
           </section>
         ) : null}
-
-        <SeccioMapa
-          capa={capa}
-          pestanyes={{
-            hrefs: { on_es_diu: `/dita/${fitxa.id}`, sobre_lloc: `/dita/${fitxa.id}?capa=sobre_lloc` },
-            recomptes: { on_es_diu: fitxa.llocs.on_es_diu.length, sobre_lloc: fitxa.llocs.sobre_lloc.length },
-          }}
-          llocs={fitxa.llocs[capa]}
-          buit={
-            capa === "on_es_diu" ? "Encara no sabem on es diu." : "Aquesta dita no parla de cap lloc concret."
-          }
-        />
 
         <p className={estils.font}>
           Font:{" "}

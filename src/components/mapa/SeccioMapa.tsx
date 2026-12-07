@@ -38,8 +38,10 @@ export function SeccioMapa({
   pestanyes,
   llocs,
   buit,
+  titolVisible = true,
 }: {
   capa: Capa;
+  titolVisible?: boolean;
   pestanyes?: { hrefs: Record<Capa, string>; recomptes: Record<Capa, number> };
   llocs: readonly LlocDeLaSeccio[];
   buit: string;
@@ -51,8 +53,8 @@ export function SeccioMapa({
   );
   const senseCoordenades = llocs.length - punts.length;
   return (
-    <section className={estils.seccio} aria-labelledby="titol-mapa">
-      <TitolRotul id="titol-mapa">Al mapa</TitolRotul>
+    <section className={estils.seccio} aria-labelledby={titolVisible ? "titol-mapa" : undefined} aria-label={titolVisible ? undefined : "Al mapa"} data-bloc="mapa">
+      {titolVisible ? <TitolRotul id="titol-mapa">Al mapa</TitolRotul> : null}
       {pestanyes ? (
         <Pestanyes
           etiqueta="Capes del mapa"

@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+import { llegeixCsv } from "@/importacio/csv";
 import { afterAll, describe, expect, it } from "vitest";
 import { enTransaccio, pool } from "./suport";
 import type { Sessio } from "./suport";
@@ -6,6 +8,8 @@ const AUTORA = "00000000-0000-4000-8000-00000000000a";
 const ALTRA = "00000000-0000-4000-8000-00000000000b";
 const GESTORA = "00000000-0000-4000-8000-00000000000c";
 const MENOR = "00000000-0000-4000-8000-00000000000d";
+
+const CARPETA = resolve("dades/font");
 
 afterAll(async () => {
   await pool.end();
@@ -142,7 +146,9 @@ describe("refranys despectius (decisió de Daniel, 7-12-2026: no es publiquen)",
               count(*) filter (where despectiu_nivell is null) as sense_nivell
        from public.dites where despectiu`,
     );
-    expect(rows[0]).toEqual({ n: "90", sense_motiu: "0", sense_nivell: "0" });
+    const marcades = llegeixCsv(CARPETA, "dites_v3.csv").filter((f) => f["despectiu"] === "sí").length;
+    expect(marcades).toBeGreaterThan(0);
+    expect(rows[0]).toEqual({ n: String(marcades), sense_motiu: "0", sense_nivell: "0" });
   });
 
   it("anon no en veu cap: ni a la taula, ni a la cerca, ni als llocs, ni a les categories", async () => {
@@ -177,7 +183,8 @@ describe("refranys despectius (decisió de Daniel, 7-12-2026: no es publiquen)",
       const [fila] = await s.consulta<{ n: string }>(
         `select count(*) as n from public.dites where despectiu`,
       );
-      expect(fila?.n).toBe("90");
+      const marcades = llegeixCsv(CARPETA, "dites_v3.csv").filter((f) => f["despectiu"] === "sí").length;
+      expect(fila?.n).toBe(String(marcades));
     });
   });
 });
