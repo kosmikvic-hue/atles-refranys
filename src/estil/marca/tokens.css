@@ -1,0 +1,99 @@
+/* «Dites i refranys dels Països Catalans» — tokens de l'Atles · IDENTITAT DEFINITIVA «Rosa dels vents» (tria de Daniel, 7-12-2026).
+   FONT DE VERITAT dels colors, tipografies, radis i ombres de tota l'aplicació. Mateixos noms i estructura que el tokens.css
+   de l'UX (versió completa de les 19.15; l'UX el va convertir a les 20.05 en un fitxer d'importació d'aquesta identitat);
+   aquí només s'han sobreescrit els valors de marca. Els valors que no són de marca (espais, mides, mides del mapa) són els de l'UX.
+   Per canviar la marca editeu NOMÉS aquest fitxer i marca.css i executeu scripts/executa-tot.sh.
+   Ordre de càrrega: fonts.css, tokens.css, marca.css. Comprovació amb l'UX: scripts/sincronitza-tokens-ux.py.
+   Contrast WCAG 2.2 AA: scripts/verifica-contrast.py (text ≥ 4,5:1; elements no textuals ≥ 3:1). */
+:root {
+  /* Colors base (shadcn/ui) */
+  --background: #FFF4D6;
+  --foreground: #1A2350;
+  --card: #FFFDF5;
+  --card-foreground: #1A2350;
+  --popover: #FFFDF5;
+  --popover-foreground: #1A2350;
+  --primary: #1D46B8;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E3EAFF;
+  --secondary-foreground: #1A2350;
+  --muted: #FCEBC2;
+  --muted-foreground: #3E4A7A;
+  --accent: #FFE08A;
+  --accent-foreground: #1A2350;
+  --destructive: #B3261E;
+  --destructive-foreground: #FFFFFF;
+  --border: #80703F;
+  --input: #55618F;
+  --ring: #1D46B8;
+  --ring-halo: #FFFFFF;
+
+  /* Estats (mai només color: sempre text o icona) */
+  --success: #0B6B3A;
+  --success-muted: #DCF3E5;
+  --warning: #8A4B00;
+  --warning-muted: #FFE9B8;
+  --info-muted: #E3EAFF;
+  --pending: #5A2FC2;
+  --pending-muted: #ECE5FF;
+
+  /* Mapa */
+  --map-bg: #FFFBEF;
+  --map-water: #8FD0DD;
+  --map-pin: #C8341A;
+  --map-pin-community-fill: #FFFFFF;
+  --map-pin-ring: #FFFFFF;
+  --map-label: #1A2350;
+  --map-overlay: #FFFDF5;
+  --backdrop: rgba(26, 35, 80, 0.55);
+
+  /* Tipografia */
+  --font-sans: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-display: "Alegreya", Georgia, "Times New Roman", serif; /* text del refrany */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-sm: 1rem;        /* 16 px: mida mínima de qualsevol text */
+  --text-base: 1.125rem;  /* 18 px: cos de la web pública */
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+  --text-refrany: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
+  --leading-tight: 1.25;
+  --leading-normal: 1.55;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --admin-text-base: 1rem; /* panell: 16 px */
+
+  /* Espais (escala de 4 px) */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+  --space-12: 3rem; --space-16: 4rem;
+
+  /* Radis */
+  --radius: 0.375rem;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+  --radius-full: 999px;
+
+  /* Mides funcionals */
+  --target-min: 44px;      /* objectiu tàctil recomanat (WCAG 2.5.5 AAA / 2.5.8 AA = 24 px) */
+  --control-height: 48px;
+  --container: 72rem;
+  --container-narrow: 44rem;
+  --sidebar-width: 16rem;
+  --focus-width: 3px;
+  --shadow-sm: 0 1px 2px rgba(26,35,80,.12);
+  --shadow-md: 0 6px 18px rgba(26,35,80,.16);
+
+  /* Mides del mapa — NORMA (Daniel, 7-12-2026): els mapes sempre han de ser grans.
+     S'aplica a tots els mapes de l'Atles («On es diu», «Dites sobre aquest lloc»,
+     pàgina de població, el futur mapa general i qualsevol altre), al mòbil i
+     a l'ordinador. Abans: aspect-ratio 4/3 i min-height 260 px (~292 px d'alt
+     a 390 px d'amplada, uns 35 vh). Ara: 65 vh al mòbil i 70 vh a l'ordinador. */
+  --map-height: 65vh;
+  --map-height-desktop: 70vh;
+  --map-min-height: 20rem;
+  --map-aside-width: 22rem;
+}

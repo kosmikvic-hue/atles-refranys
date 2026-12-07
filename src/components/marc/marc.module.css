@@ -1,0 +1,97 @@
+.salta {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--card);
+  color: var(--primary);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-md);
+  transform: translateY(-200%);
+}
+.salta:focus {
+  transform: none;
+}
+.capcalera {
+  background: var(--marca-fosc-fons);
+  color: var(--marca-fosc-text);
+  border-bottom: var(--marca-filet-doble) var(--marca-accent);
+}
+.capcaleraInterior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-5);
+}
+.marca {
+  display: block;
+  color: inherit;
+}
+.marca img {
+  display: block;
+  height: var(--marca-capcalera-logo);
+  width: auto;
+}
+.menu {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+}
+.menu a[aria-current="page"] {
+  color: var(--marca-fosc-primari);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2);
+}
+.peu {
+  margin-top: var(--space-16);
+  background: var(--marca-fosc-fons);
+  color: var(--marca-fosc-text);
+  font-size: var(--text-sm);
+}
+.peuInterior {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5);
+}
+.peu a {
+  color: var(--marca-fosc-primari);
+}
+.pagina {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) 0;
+}
+@media (min-width: 56rem) {
+  .capcaleraInterior {
+    padding: var(--space-4) var(--space-8);
+  }
+  .marca img {
+    height: var(--marca-capcalera-logo-gran);
+  }
+  .pagina {
+    padding: var(--space-6) var(--space-8) 0;
+  }
+  .peuInterior {
+    padding: var(--space-8);
+  }
+}

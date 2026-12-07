@@ -1,0 +1,31 @@
+.llista {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.targeta {
+  display: block;
+  padding: var(--space-4);
+  background: var(--card);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.targeta a {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+  color: var(--foreground);
+}
+.detall {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.buit {
+  font-style: italic;
+  color: var(--muted-foreground);
+}

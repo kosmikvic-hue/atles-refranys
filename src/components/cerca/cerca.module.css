@@ -1,0 +1,41 @@
+.formulari {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-8);
+}
+.etiqueta {
+  font-weight: var(--weight-bold);
+}
+.fila {
+  display: flex;
+  gap: var(--space-2);
+}
+.camp {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--marca-filet-gruix) solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+}
+.boto {
+  min-height: var(--control-height);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ajuda {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}

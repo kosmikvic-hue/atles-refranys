@@ -1,0 +1,130 @@
+/* «Dites i refranys dels Països Catalans» — tokens de MARCA · identitat definitiva «Rosa dels vents».
+   Amplia tokens.css (cal carregar-lo abans). Tot el que és marca i no té lloc a tokens.css és aquí: paleta addicional,
+   tipografies, nom i mides del logotip, estil del mapa, mides de les plantilles i de les imatges per compartir.
+   Cap altre fitxer de la marca no pot tenir colors, noms de fonts, radis, ombres ni mides de marca fixos.
+   Els valors sense unitat o amb cometes són llegits pels scripts (scripts/*.py) i per plantilles/mapa-svg.js. */
+:root {
+  /* — Paleta de marca (rols) — */
+  --marca-primari: var(--primary);               /* lapislàtzuli */
+  --marca-secundari: #C8341A;                    /* cinabri */
+  --marca-accent: #E8A317;                       /* or (filets i rosa; mai per a text) */
+  --marca-fons: var(--background);               /* pergamí */
+  --marca-superficie: var(--card);
+  --marca-text: var(--foreground);               /* blau nit */
+  --marca-text-suau: var(--muted-foreground);
+  --marca-fosc-fons: #14286B;                    /* blau fosc */
+  --marca-fosc-text: var(--background);
+  --marca-fosc-primari: #FFC93C;                 /* or clar sobre fosc */
+  --marca-fosc-secundari: #FF6B4A;               /* cinabri clar sobre fosc */
+
+  /* — Mapa — */
+  --marca-map-terra: #F4DFA6;
+  --marca-map-linia: var(--foreground);
+  --marca-map-linia-context: #D2B56E;
+  --marca-map-dites-lloc: #0F7A50;               /* capa «Dites sobre aquest lloc» */
+  --marca-map-pin-community: var(--primary);     /* punts de la comunitat («jo també ho dic»); Viquidites usa --map-pin */
+  --marca-map-halo: var(--map-pin-ring);
+  --marca-map-calor-1: #FFE08A;                  /* rampa d'intensitat de «On es diu» */
+  --marca-map-calor-2: #FFA54F;
+  --marca-map-calor-3: #E2522A;
+  --marca-map-calor-4: #8F1A07;
+  --marca-map-punt-radi: 10px;
+  --marca-map-punt-vora: 2.5px;
+  --marca-map-comunitat-vora: 3.2px;
+  --marca-map-zona-opacitat: .14;
+  --marca-map-zona-vora: 2px;
+  --marca-map-zona-guions: 5 4;
+  --marca-map-etiqueta-mida: 21px;
+  --marca-map-halo-etiqueta: 4px;
+  --marca-map-context-vora: .8px;
+  --marca-map-referencia-vora: 1.5px;
+  --marca-icona-mida: 28px;                      /* icones de la interfície i símbols de la llegenda */
+  --marca-map-etiqueta-minim: 16;                /* px de pantalla: les etiquetes del mapa no baixen d'aquesta mida */
+  --marca-map-territori-vora: 1.2px;
+  --marca-map-punt-referencia-radi: 3.4px;
+  --marca-map-bbox: -1.95 37.75 4.65 43.05;      /* lon mín, lat mín, lon màx, lat màx */
+  --marca-map-vista-w: 720;
+  --marca-map-vista-h: 770;
+
+  /* — Tipografia — */
+  --marca-font-rotul: "Cinzel", Georgia, serif;  /* rètols curts, majúscules (Cinzel només té capitals) */
+  --marca-rotul-espaiat: .12em;
+  --marca-font-face-1: "Cinzel|Cinzel-VF.woff2|400 900|normal";
+  --marca-font-face-2: "Alegreya|Alegreya-VF.woff2|400 900|normal";
+  --marca-font-face-3: "Alegreya|Alegreya-Italic-VF.woff2|400 900|italic";
+
+  /* — Logotip (el generen scripts/construeix-logotips.py a partir d'això) — */
+  --marca-logo-text-titol: "DITES I REFRANYS";
+  --marca-logo-text-sub: "dels Països Catalans";
+  --marca-logo-font-titol: "fonts/Cinzel-VF.woff2";
+  --marca-logo-font-sub: "fonts/Alegreya-Italic-VF.woff2";
+  --marca-logo-titol-mida: 46;
+  --marca-logo-titol-pes: 700;
+  --marca-logo-titol-espaiat: .05;
+  --marca-logo-sub-mida: 29;
+  --marca-logo-sub-pes: 500;
+  --marca-logo-clar-text: var(--marca-primari);
+  --marca-logo-clar-sub: var(--marca-secundari);
+  --marca-logo-clar-rosa: var(--marca-primari);
+  --marca-logo-clar-rosa-fons: var(--marca-fons);
+  --marca-logo-clar-accent: var(--marca-secundari);
+  --marca-logo-fosc-text: var(--marca-fosc-text);
+  --marca-logo-fosc-sub: var(--marca-fosc-primari);
+  --marca-logo-fosc-rosa: var(--marca-fosc-primari);
+  --marca-logo-fosc-rosa-fons: var(--marca-fosc-fons);
+  --marca-logo-fosc-accent: var(--marca-fosc-secundari);
+  --marca-icona-fons: var(--marca-fosc-fons);    /* fons del favicon, l'avatar i les icones de l'app */
+  --marca-icona-rosa: var(--marca-fosc-primari);
+  --marca-icona-rosa-fons: var(--marca-fosc-fons);
+  --marca-icona-accent: var(--marca-fosc-secundari);
+  --marca-icona-radi: .22;                       /* fracció del costat (icones amb cantonades arrodonides) */
+  --marca-icona-maskable-rosa: .34;              /* radi de la rosa, fracció del costat (zona segura) */
+  --marca-icona-theme-color: var(--marca-fosc-fons);
+  --marca-icona-background-color: var(--marca-fons);
+
+  /* — Elements gràfics comuns — */
+  --marca-filet: 1px;
+  --marca-filet-gruix: 2px;
+  --marca-filet-doble: 3px double;
+  --marca-marc-gruix: 6px;
+
+  /* — Fitxa (maqueta) — */
+  --marca-refrany-mida-gran: 3.625rem;
+  --marca-refrany-mida-mobil: 2.375rem;
+  --marca-fitxa-ample: 85rem;
+
+  /* — Imatges per compartir — */
+  --marca-compartir-vertical-w: 1080px;
+  --marca-compartir-vertical-h: 1350px;
+  --marca-compartir-vertical-marge: 70px 70px 60px;
+  --marca-compartir-vertical-kicker: 30px;
+  --marca-compartir-vertical-refrany: 76px;
+  --marca-compartir-vertical-pregunta: 36px;
+  --marca-compartir-vertical-peu: 17px;
+  --marca-compartir-vertical-mapa: 700px;
+  --marca-compartir-vertical-logo: 78px;
+  --marca-compartir-x-w: 1200px;
+  --marca-compartir-x-h: 675px;
+  --marca-compartir-x-marge: 50px 54px 44px;
+  --marca-compartir-x-kicker: 22px;
+  --marca-compartir-x-refrany: 52px;
+  --marca-compartir-x-pregunta: 26px;
+  --marca-compartir-x-peu: 16px;
+  --marca-compartir-x-mapa: 440px;
+  --marca-compartir-x-logo: 54px;
+  --marca-compartir-marc-marge: 20px;
+  --marca-compartir-marc-desplacament: -14px;
+  --marca-compartir-rosa-opacitat: .22;
+}
+
+/* — Maquetes (capçalera, vista del mapa, mostres) — */
+:root {
+  --marca-capcalera-logo: 2.5rem;
+  --marca-capcalera-logo-gran: 3.5rem;
+  --marca-map-inset-bbox: 7.9 40.25 9 41;        /* requadre de l'Alguer */
+  --marca-map-inset-mida: .24 .18;               /* amplada i alçada, fracció de la vista */
+  --marca-map-inset-marge: .025;
+  --marca-compartir-vertical-rosa: 520px;
+  --marca-compartir-x-rosa: 380px;
+  --marca-mostra-mida: var(--text-3xl);
+}

@@ -1,0 +1,79 @@
+.molla ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+.molla li + li::before {
+  content: "›";
+  margin-right: var(--space-2);
+}
+.molla a {
+  color: inherit;
+}
+.xips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.xip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  color: var(--primary);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-full);
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.pestanyes {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1);
+  list-style: none;
+  background: var(--secondary);
+  border-radius: var(--radius-lg);
+}
+.pestanyes li {
+  flex: 1;
+}
+.pestanya {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-decoration: none;
+}
+.pestanya[aria-current="page"] {
+  background: var(--background);
+  font-weight: var(--weight-bold);
+  outline: var(--marca-filet-gruix) solid var(--foreground);
+}
+.titolRotul {
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-base);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: var(--space-3);
+}

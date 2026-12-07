@@ -1,0 +1,117 @@
+.seccio {
+  margin-top: var(--space-10);
+}
+.graella {
+  display: grid;
+  gap: var(--space-4);
+}
+.marcMapa {
+  position: relative;
+  border: var(--marca-filet) solid var(--muted-foreground);
+  padding: var(--space-2);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+.mapa {
+  height: var(--map-height);
+  min-height: var(--map-min-height);
+  background: var(--map-water);
+}
+.error {
+  position: absolute;
+  inset: var(--space-2);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: var(--map-overlay);
+  text-align: center;
+}
+.costat {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+.llegenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.llegenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.simbol {
+  width: var(--marca-icona-mida);
+  height: var(--marca-icona-mida);
+  flex: none;
+}
+.cercle {
+  fill: var(--map-pin);
+  stroke: var(--map-pin-ring);
+  stroke-width: var(--marca-map-punt-vora);
+}
+.anell {
+  fill: var(--map-pin-ring);
+  stroke: var(--marca-map-dites-lloc);
+  stroke-width: var(--marca-map-zona-vora);
+}
+.zona {
+  fill: var(--map-pin);
+  fill-opacity: var(--marca-map-zona-opacitat);
+  stroke: var(--map-pin);
+  stroke-width: var(--marca-map-zona-vora);
+  stroke-dasharray: var(--marca-map-zona-guions);
+}
+.rombe {
+  fill: var(--map-pin-community-fill);
+  stroke: var(--marca-map-pin-community);
+  stroke-width: var(--marca-map-comunitat-vora);
+  stroke-linejoin: round;
+}
+.titolLlista {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+.llocs {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.llocs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: var(--marca-filet) solid var(--border);
+}
+.llocs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: var(--weight-bold);
+}
+.nota {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+@media (min-width: 56rem) {
+  .graella {
+    grid-template-columns: minmax(0, 1fr) var(--map-aside-width);
+    align-items: start;
+  }
+  .mapa {
+    height: var(--map-height-desktop);
+  }
+  .costat {
+    max-height: calc(var(--map-height-desktop) + var(--space-4));
+    overflow-y: auto;
+  }
+}

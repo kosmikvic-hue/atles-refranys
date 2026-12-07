@@ -1,0 +1,72 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import estils from "./marc.module.css";
+
+export function SaltaAlContingut() {
+  return (
+    <a className={estils.salta} href="#contingut">
+      Salta al contingut
+    </a>
+  );
+}
+
+export function Capcalera() {
+  return (
+    <header className={estils.capcalera}>
+      <div className={estils.capcaleraInterior}>
+        <Link className={estils.marca} href="/">
+          <Image
+            src="/marca/logo-horitzontal-fosc.svg"
+            alt="Dites i refranys dels Països Catalans: inici"
+            width={670}
+            height={160}
+            unoptimized
+            preload
+          />
+        </Link>
+        <nav aria-label="Principal">
+          <ul className={estils.menu}>
+            <li>
+              <Link href="/">Cerca</Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function Peu() {
+  return (
+    <footer className={estils.peu}>
+      <div className={estils.peuInterior}>
+        <p>
+          <strong>Font de les dites:</strong> <a href="https://ca.wikiquote.org">Viquidites</a>. Les dites i
+          les explicacions es publiquen amb la llicència{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">
+            Creative Commons Reconeixement-CompartirIgual 4.0 (CC BY-SA 4.0)
+          </a>
+          .
+        </p>
+        <p>
+          Mapa: © <a href="https://www.openstreetmap.org/copyright/ca">col·laboradors d’OpenStreetMap</a>,{" "}
+          <a href="https://openfreemap.org">OpenFreeMap</a>. Poblacions: ICGC, ICV, INE i ISTAT (CC BY 4.0) i
+          Wikidata (CC0).
+        </p>
+        <p>
+          Un projecte de l’Associació KOSMIK. Codi amb llicència{" "}
+          <a href="https://github.com/kosmikvic-hue/atles-refranys">AGPL-3.0</a>.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+export function Pagina({ children }: { children: ReactNode }) {
+  return (
+    <main id="contingut" className={estils.pagina} tabIndex={-1}>
+      {children}
+    </main>
+  );
+}

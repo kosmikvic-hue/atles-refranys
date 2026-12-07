@@ -1,0 +1,29 @@
+{
+ "_generat": "GENERAT PER SCRIPT (scripts/construeix-logotips.py) a partir de marca.css",
+ "name": "Dites i refranys dels Països Catalans",
+ "short_name": "Dites i refranys",
+ "lang": "ca",
+ "theme_color": "#14286B",
+ "background_color": "#FFF4D6",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icona-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
