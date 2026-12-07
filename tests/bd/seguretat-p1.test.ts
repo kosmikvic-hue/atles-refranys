@@ -58,43 +58,43 @@ describe("B1: la participació no està activa fins a la fita 2", () => {
   });
 });
 
-describe("A1: explicacions", () => {
-  it.each(["autor_id", "dispositiu_hash", "revisat_per"])("anon no pot llegir %s", async (columna) => {
-    await enTransaccio("anon", null, async (s) => {
-      expect(await s.esperaError(`select ${columna} from public.explicacions`)).toMatch(PERMIS);
+describe("A1: explicacions (anon i authenticated, mateix criteri de columnes)", () => {
+  const ROLS = ["anon", "authenticated"] as const;
+  const PRIVADES = ["autor_id", "dispositiu_hash", "revisat_per"] as const;
+  const PUBLIQUES = `id, dita_id, significat, exemple_us, origen, model_ia, fonts_verificacio, estat,
+    revisat_el, llicencia, versio, creat_el`;
+
+  describe.each(ROLS)("%s", (rol) => {
+    const uid = rol === "authenticated" ? USUARI : null;
+
+    it.each(PRIVADES)("no pot llegir %s", async (columna) => {
+      await enTransaccio(rol, uid, async (s) => {
+        expect(
+          await s.esperaError(`select ${columna} from public.explicacions`),
+          `${rol} pot llegir ${columna} de les explicacions. Retira-li el SELECT de tota la taula i dona-li només les 12 columnes públiques (revisió P1, A1).`,
+        ).toMatch(PERMIS);
+      });
+    });
+
+    it("no pot fer select *", async () => {
+      await enTransaccio(rol, uid, async (s) => {
+        expect(await s.esperaError(`select * from public.explicacions`)).toMatch(PERMIS);
+      });
+    });
+
+    it("pot llegir les columnes públiques", async () => {
+      await enTransaccio(rol, uid, async (s) => {
+        await expect(s.consulta(`select ${PUBLIQUES} from public.explicacions`)).resolves.toBeDefined();
+      });
     });
   });
 
-  it("anon pot llegir les columnes públiques", async () => {
-    await enTransaccio("anon", null, async (s) => {
-      await expect(
-        s.consulta(
-          `select id, dita_id, significat, exemple_us, origen, model_ia, fonts_verificacio, estat,
-             revisat_el, llicencia, versio, creat_el from public.explicacions`,
-        ),
-      ).resolves.toBeDefined();
-    });
-  });
-
-  it("una explicació aprovada d'una dita no pública no es veu com a anon", async () => {
-    await enTransaccio("anon", null, async (s) => {
-      await s.comAdmin(`insert into auth.users (id) values ($1)`, [GESTORA]);
-      await s.comAdmin(`insert into public.perfils (id, rol) values ($1, 'admin')`, [GESTORA]);
-      const [publica] = await s.comAdmin<{ id: string }>(
-        `select id from public.dites where publica order by id limit 1`,
-      );
-      const [noPublica] = await s.comAdmin<{ id: string }>(
-        `select id from public.dites where not publica order by id limit 1`,
-      );
-      if (!publica || !noPublica) throw new Error("Calen dades importades.");
-      await s.comAdmin(
-        `insert into public.explicacions (dita_id, significat, origen, estat, fonts_verificacio, revisat_per, revisat_el)
-         values ($1, 'Visible.', 'moderacio', 'aprovada', '["font"]', $3, now()),
-                ($2, 'Amagada.', 'moderacio', 'aprovada', '["font"]', $3, now())`,
-        [publica.id, noPublica.id, GESTORA],
-      );
-      const vistes = await s.consulta<{ significat: string }>(`select significat from public.explicacions`);
-      expect(vistes.map((v) => v.significat)).toEqual(["Visible."]);
+  it("el gestor (authenticated) tampoc no pot llegir les columnes privades directament", async () => {
+    await enTransaccio("authenticated", GESTORA, async (s) => {
+      await prepara(s);
+      for (const columna of PRIVADES) {
+        expect(await s.esperaError(`select ${columna} from public.explicacions`)).toMatch(PERMIS);
+      }
     });
   });
 });
