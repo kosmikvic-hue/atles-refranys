@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "bd:prepara": "tsx scripts/bd/prepara.ts",
     "dades:importa": "tsx scripts/dades/importa.ts",
+    "dades:lots-remot": "tsx scripts/dades/lots-sql-remot.ts",
     "local:entorn": "tsx scripts/local/genera-entorn.ts",
     "captures": "tsx scripts/captures/fes-captures.ts",
     "verifica": "pnpm lint && pnpm typecheck && pnpm test"

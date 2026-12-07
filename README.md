@@ -57,6 +57,13 @@ pnpm captures [carpeta]  # captures de tots aquests dispositius
 - Mapa: © col·laboradors d'OpenStreetMap, OpenFreeMap i OpenMapTiles.
 - Fonts tipogràfiques: SIL Open Font License (`src/estil/marca/fonts`).
 
+## Base de dades remota (Supabase)
+
+- Projecte `atles-refranys` (ref `ekzvwdvgasyuhdtmtahn`, eu-central-1). Les migracions de `supabase/migrations/` s'hi apliquen tal com són, en ordre; `supabase/local/` és només per a local i CI.
+- Càrrega inicial sense cadena de connexió: `pnpm bd:prepara && pnpm dades:importa` en local i després `pnpm dades:lots-remot`, que escriu a `.local/remot/lots/` (ignorat per git) lots SQL per executar en ordre al remot. El primer lot s'atura si el remot ja té dades.
+- Reimportacions (quan el Curador canviï dades): `pnpm dades:importa` amb `DATABASE_URL` del remot en un fitxer ignorat per git (p. ex. `.env.remot`), mai al repositori ni als registres.
+- La clau de servei no cal a Netlify: l'app només llegeix amb `SUPABASE_URL` i `SUPABASE_ANON_KEY` (clau publicable), al servidor.
+
 ## Requisits de la fita 2 (pendents, documentats)
 
 - **Revalidació immediata de la fitxa.** Ara les pàgines `/dita/[id]` i `/lloc/[slug]` es regeneren com a molt cada hora (`revalidate = 3600`), cosa acceptada mentre no hi hagi panell. Quan existeixi el panell de gestió, **cada canvi de publicació** (publicar, despublicar, marcar com a despectiva, retirar una parella dita–lloc) ha de revalidar a l'instant la fitxa afectada i les pàgines que hi enllacen (inici, cerca, llocs), amb `revalidatePath` o `revalidateTag` dins l'acció del panell. Cal un test e2e que publiqui o despubliqui des del panell i comprovi que la fitxa canvia sense esperar.
