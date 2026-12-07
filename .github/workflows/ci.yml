@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualitat:
+    name: Lint, tipus i unitaris
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  bd-i-e2e:
+    name: Base de dades, RLS i e2e
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["54322:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Entorn local amb claus d'un sol ús
+        run: pnpm local:entorn
+      - name: Esquema i importació
+        run: |
+          set -a; . ./.env.local; set +a
+          pnpm bd:prepara
+          pnpm dades:importa
+      - name: Proves de base de dades i RLS
+        run: |
+          set -a; . ./.env.local; set +a
+          pnpm test:bd
+      - name: API local (PostgREST)
+        run: |
+          set -a; . ./.env.local; set +a
+          ./scripts/local/postgrest.sh
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build i e2e
+        run: |
+          set -a; . ./.env.local; set +a
+          pnpm build
+          pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: informe-playwright
+          path: playwright-report/
+          retention-days: 7

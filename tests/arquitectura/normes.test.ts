@@ -1,0 +1,139 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { ESLint } from "eslint";
+import { describe, expect, it } from "vitest";
+
+const ARREL = join(import.meta.dirname, "..", "..");
+
+function fitxers(carpeta: string, extensions: readonly string[]): string[] {
+  const absoluta = join(ARREL, carpeta);
+  return readdirSync(absoluta).flatMap((nom) => {
+    const cami = join(absoluta, nom);
+    if (statSync(cami).isDirectory()) return fitxers(relative(ARREL, cami), extensions);
+    return extensions.some((e) => nom.endsWith(e)) ? [relative(ARREL, cami)] : [];
+  });
+}
+
+const llegeix = (cami: string): string => readFileSync(join(ARREL, cami), "utf8");
+
+describe("dades: font prohibida", () => {
+  const PROHIBIDA = /pccd/i;
+  it.each(["dades", "src/importacio", "scripts/dades", "supabase"])(
+    "cap fitxer de %s esmenta la font prohibida",
+    (carpeta) => {
+      const amb = fitxers(carpeta, [""]).filter((f) => PROHIBIDA.test(f) || PROHIBIDA.test(llegeix(f)));
+      expect(
+        amb,
+        "Les dades de la font prohibida no es poden fer servir mai. Treu-les i fes servir només Viquidites (CC BY-SA 4.0) i les fonts obertes de poblacions.",
+      ).toEqual([]);
+    },
+  );
+});
+
+describe("marca: tot surt dels tokens", () => {
+  const VALORS = [
+    { nom: "color hexadecimal", re: /#[0-9a-f]{3,8}\b/i },
+    { nom: "funció de color", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(/i },
+    { nom: "mida fixa", re: /(?<![\w-])\d*\.?\d+(?:px|rem|em|vh|vw|pt)\b/ },
+    { nom: "font literal", re: /font-family\s*:(?!\s*var\()/i },
+  ];
+  const EXCEPCIONS: Record<string, string> = {
+    "src/estil/base.css": "1px",
+  };
+
+  it("cap CSS, TS ni TSX fora de src/estil/marca porta valors de marca fixos", () => {
+    const errors: string[] = [];
+    for (const f of fitxers("src", [".css", ".ts", ".tsx"]).filter((f) => !f.startsWith("src/estil/marca"))) {
+      llegeix(f)
+        .split("\n")
+        .forEach((linia, i) => {
+          if (linia.trimStart().startsWith("@media")) return;
+          if (/viewBox=|\bd="|cx=|cy=|r="/.test(linia)) return;
+          for (const v of VALORS) {
+            const trobat = v.re.exec(linia);
+            if (trobat && EXCEPCIONS[f] !== trobat[0])
+              errors.push(`${f}:${String(i + 1)} ${v.nom} «${trobat[0]}»`);
+          }
+        });
+    }
+    expect(
+      errors,
+      "Fes servir les variables de src/estil/marca/tokens.css o marca.css (var(--…)). Si falta un valor, demana'l al Dissenyador gràfic i afegeix-lo als tokens; no el posis al component.",
+    ).toEqual([]);
+  });
+});
+
+describe("capes del codi", () => {
+  it("tots els mòduls de src/servidor importen server-only", () => {
+    const sense = fitxers("src/servidor", [".ts"]).filter(
+      (f) => !llegeix(f).includes('import "server-only"'),
+    );
+    expect(
+      sense,
+      'Afegeix `import "server-only";` a la primera línia perquè el codi del servidor no arribi mai al navegador.',
+    ).toEqual([]);
+  });
+
+  it('el document declara lang="ca" (la l·l de Cinzel en depèn)', () => {
+    expect(llegeix("src/app/layout.tsx")).toContain('<html lang="ca"');
+  });
+});
+
+describe("secrets fora del codi", () => {
+  it(".env.example només té noms de variables, sense valors", () => {
+    const linies = llegeix(".env.example")
+      .split("\n")
+      .filter((l) => l.trim() !== "" && !l.startsWith("#"));
+    expect(linies.length).toBeGreaterThan(0);
+    for (const l of linies)
+      expect(l, "Deixa el valor buit: les claus van a .env.local, que no es puja mai.").toMatch(
+        /^[A-Z0-9_]+=$/,
+      );
+  });
+
+  it(".gitignore exclou .env* excepte .env.example", () => {
+    const linies = llegeix(".gitignore")
+      .split("\n")
+      .map((l) => l.trim());
+    expect(linies).toContain(".env*");
+    expect(linies).toContain("!.env.example");
+  });
+});
+
+describe("ESLint explica com corregir els patrons prohibits", () => {
+  const eslint = new ESLint({ cwd: ARREL });
+  const missatges = async (codi: string, cami: string): Promise<string[]> => {
+    const [resultat] = await eslint.lintText(codi, { filePath: join(ARREL, cami) });
+    return (resultat?.messages ?? []).map((m) => m.message);
+  };
+
+  it("useEffect", async () => {
+    const m = await missatges(
+      'import { useEffect } from "react";\nexport const x = useEffect;\n',
+      "src/components/dites/LlistaDites.tsx",
+    );
+    expect(m.join("\n")).toMatch(/useEffect/);
+    expect(m.join("\n")).toMatch(/ref de callback|servidor|esdeveniment/i);
+  });
+
+  it("temporitzadors", async () => {
+    const m = await missatges(
+      "export const t = setTimeout(() => 1, 10);\n",
+      "src/components/dites/LlistaDites.tsx",
+    );
+    expect(m.join("\n")).toMatch(/setTimeout/);
+  });
+
+  it("client que importa el servidor", async () => {
+    const m = await missatges(
+      '"use client";\nimport { lloc } from "@/servidor/consultes";\nexport const x = lloc;\n',
+      "src/components/dites/LlistaDites.tsx",
+    );
+    expect(m.join("\n")).toMatch(/servidor/);
+  });
+
+  it("color fix en un component", async () => {
+    const m = await missatges('export const c = "#ff0000";\n', "src/components/dites/LlistaDites.tsx");
+    expect(m.join("\n")).toMatch(/tokens/);
+  });
+});
