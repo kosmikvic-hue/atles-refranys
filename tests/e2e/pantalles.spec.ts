@@ -24,7 +24,7 @@ test("cerca: resultats amb accents a partir d'un text sense accents", async ({ p
   await senseErrorsDAccessibilitat(page);
 });
 
-test("fitxa: mapa gran, llista de llocs i font", async ({ page }) => {
+test("fitxa: mapa gran, llista de llocs i font", async ({ page }, testInfo) => {
   await page.goto(FITXA);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "El ferrer de Tibi, ferrant ferrant perdé l'ofici.",
@@ -33,7 +33,11 @@ test("fitxa: mapa gran, llista de llocs i font", async ({ page }) => {
   const mapa = page.locator("[data-estat] > div").first();
   const caixa = await mapa.boundingBox();
   const finestra = page.viewportSize();
-  expect(caixa && finestra ? caixa.height / finestra.height : 0).toBeGreaterThanOrEqual(0.6);
+  // Al mòbil horitzontal la fitxa no exigeix el 65 %: el mapa sencer ha de cabre a la primera pantalla
+  // (Estrateg, 7-12-2026, 22.36). Ho comprova «fitxa: al mòbil horitzontal, el mapa sencer cap…».
+  if (testInfo.project.name !== "mobil-horitzontal-844") {
+    expect(caixa && finestra ? caixa.height / finestra.height : 0).toBeGreaterThanOrEqual(0.6);
+  }
   await expect(page.getByRole("link", { name: /^On es diu \(/ })).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Alcoi" })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("CC BY-SA 4.0");

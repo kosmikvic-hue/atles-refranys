@@ -93,16 +93,16 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
   );
 
   await client.query(
-    `insert into public.poblacions (tipus, nom_ca, slug, territori_id, comarca, codi_oficial, lat, lon,
+    `insert into public.poblacions (tipus, nom_ca, nom_font, slug, territori_id, comarca, codi_oficial, lat, lon,
        coord_font_id, font_id, id_font, estat_dada, font_descripcio, url_font, llicencia, notes)
-     select tipus, nom_ca, slug, territori_id, comarca, codi_oficial, lat, lon, coord_font_id, font_id, id_font,
+     select tipus, nom_ca, nom_font, slug, territori_id, comarca, codi_oficial, lat, lon, coord_font_id, font_id, id_font,
        estat_dada, font_descripcio, url_font, llicencia, notes
-     from jsonb_to_recordset($1::jsonb) as x(tipus public.tipus_poblacio, nom_ca text, slug text,
+     from jsonb_to_recordset($1::jsonb) as x(tipus public.tipus_poblacio, nom_ca text, nom_font text, slug text,
        territori_id smallint, comarca text, codi_oficial text, lat double precision, lon double precision,
        coord_font_id smallint, font_id smallint, id_font text, estat_dada public.estat_dada,
        font_descripcio text, url_font text, llicencia text, notes text)
      on conflict (font_id, id_font) do update set tipus = excluded.tipus, nom_ca = excluded.nom_ca,
-       slug = excluded.slug, territori_id = excluded.territori_id, comarca = excluded.comarca,
+       nom_font = excluded.nom_font, slug = excluded.slug, territori_id = excluded.territori_id, comarca = excluded.comarca,
        codi_oficial = excluded.codi_oficial, lat = excluded.lat, lon = excluded.lon,
        coord_font_id = excluded.coord_font_id, estat_dada = excluded.estat_dada,
        font_descripcio = excluded.font_descripcio, url_font = excluded.url_font,
@@ -112,6 +112,7 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
         dades.poblacions.map((p) => ({
           tipus: p.tipus,
           nom_ca: p.nom_ca,
+          nom_font: p.nom_font,
           slug: p.slug,
           territori_id: p.territori ? idDe(territoris, p.territori, "el territori") : null,
           comarca: p.comarca,

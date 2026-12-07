@@ -23,3 +23,10 @@ L'aplicació importa els fitxers `_v3` del Curador (`dites_v3.csv`, `dites_relac
 - `SHA256SUMS` permet comprovar que els fitxers són els que va lliurar el Curador: `cd dades/font && sha256sum -c ../SHA256SUMS`.
 - Les descàrregues en brut de les fonts de poblacions no es guarden al repositori.
 - Els refranys marcats com a despectius es conserven a la base de dades amb la marca, però no es publiquen (decisió de Daniel Bosch, 7-12-2026).
+
+## Nota per al Curador: poblacions sense nom català (Estrateg, 7-12-2026, 22.36)
+
+- A `poblacions_taula_v3.csv` hi ha **638 poblacions amb `nom_ca` buit**. Totes 638 tenen `nom_font` (620 nuclis de l’IGN de les Balears, 14 de l’Alguer i 4 del Carxe).
+- Decisió: no s’inventa cap nom català. Si `nom_ca` és buit i hi ha `nom_font`, es mostra `nom_font`. Si no hi hagués cap dels dos, la població no es mostraria a la vista pública `v_poblacions_resum`.
+- Implementació: columna `nom_font` i columna generada `nom_public = coalesce(nullif(btrim(nom_ca), ''), nullif(btrim(nom_font), ''))` (migració `supabase/migrations/20261207220131_nom_public_poblacions.sql`).
+- Pendent del Curador: revisar aquestes 638 i, si n’hi ha, proposar el nom català a `nom_ca`. Alguns noms oficials coincideixen amb noms de municipis (p. ex. nuclis de les Balears); no s’han modificat.

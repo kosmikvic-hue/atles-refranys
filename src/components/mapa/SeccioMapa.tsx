@@ -53,7 +53,12 @@ export function SeccioMapa({
   );
   const senseCoordenades = llocs.length - punts.length;
   return (
-    <section className={estils.seccio} aria-labelledby={titolVisible ? "titol-mapa" : undefined} aria-label={titolVisible ? undefined : "Al mapa"} data-bloc="mapa">
+    <section
+      className={estils.seccio}
+      aria-labelledby={titolVisible ? "titol-mapa" : undefined}
+      aria-label={titolVisible ? undefined : "Al mapa"}
+      data-bloc="mapa"
+    >
       {titolVisible ? <TitolRotul id="titol-mapa">Al mapa</TitolRotul> : null}
       {pestanyes ? (
         <Pestanyes

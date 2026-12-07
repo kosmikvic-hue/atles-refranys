@@ -26,15 +26,18 @@ for (const pagina of PAGINES) {
     });
     const proporcio = caixa.height / finestra.height;
     const minima = PROPORCIO_MINIMA[classe];
+    const fitxaHoritzontal = pagina.nom === "fitxa" && testInfo.project.name === MOBIL_HORITZONTAL;
 
-    expect(
-      proporcio,
-      `El mapa fa el ${(proporcio * 100).toFixed(1)} % de l'alçada de la pantalla (${String(finestra.width)}×${String(finestra.height)}) i n'ha de fer com a mínim el ${String(minima * 100)} % (${classe}). Augmenta --map-height o --map-height-desktop als tokens; no rebaixis la prova.`,
-    ).toBeGreaterThanOrEqual(minima - 0.005);
+    if (!fitxaHoritzontal)
+      expect(
+        proporcio,
+        `El mapa fa el ${(proporcio * 100).toFixed(1)} % de l'alçada de la pantalla (${String(finestra.width)}×${String(finestra.height)}) i n'ha de fer com a mínim el ${String(minima * 100)} % (${classe}). Augmenta --map-height o --map-height-desktop als tokens; no rebaixis la prova.`,
+      ).toBeGreaterThanOrEqual(minima - 0.005);
     const capcalera = await page.locator("header").boundingBox();
     const marcExterior = await page.locator("[data-estat]").first().boundingBox();
     const vora = (marcExterior?.height ?? 0) - caixa.height;
-    const sostre = finestra.height - (capcalera?.height ?? 0) - vora;
+    const sobreMapa = fitxaHoritzontal ? (marcExterior?.y ?? 0) - (capcalera?.height ?? 0) : 0;
+    const sostre = finestra.height - (capcalera?.height ?? 0) - sobreMapa - vora;
     const minim = Math.min(minimRem, sostre);
     expect(
       caixa.height,
@@ -62,7 +65,14 @@ for (const pagina of PAGINES) {
   });
 }
 
-const MOBILS = ["mobil-390", "mobil-horitzontal-844"];
+const MOBIL_HORITZONTAL = "mobil-horitzontal-844";
+const MOBILS = ["mobil-390", MOBIL_HORITZONTAL];
+
+/*
+  Excepció (Estrateg, 7-12-2026, 22.36): al mòbil horitzontal, a la fitxa, el mapa SENCER ha de cabre a la
+  primera pantalla juntament amb el títol i les pestanyes, encara que baixi de la proporció del 65 % i de
+  20 rem. La substitueix la prova «el mapa sencer cap a la primera pantalla», més avall.
+*/
 
 test("fitxa: al mòbil, el mapa comença a veure's en obrir la pàgina, sense desplaçar-se", async ({
   page,
@@ -87,7 +97,7 @@ test("fitxa: ordre dels blocs (títol, recompte, mapa amb llista, «Què vol dir
   const ordre = await page.evaluate(() =>
     [...document.querySelectorAll("[data-bloc]")].map((e) => e.getAttribute("data-bloc")),
   );
-  expect(ordre).toEqual(["titol", "recompte", "mapa", "explicacio", "variants"]);
+  expect(ordre).toEqual(["titol", "recompte", "mapa", "navegacio", "explicacio", "variants"]);
 
   const posicio = async (selector: string) => {
     const caixa = await page.locator(selector).first().boundingBox();
@@ -98,9 +108,27 @@ test("fitxa: ordre dels blocs (títol, recompte, mapa amb llista, «Què vol dir
   const recompte = await posicio('[data-bloc="recompte"]');
   const mapa = await posicio("[data-estat]");
   const llista = await posicio("[data-llista-llocs]");
+  const navegacio = await posicio('[data-bloc="navegacio"]');
   const explicacio = await posicio('[data-bloc="explicacio"]');
   expect(titol.y).toBeLessThan(recompte.y);
   expect(recompte.y).toBeLessThan(mapa.y);
   expect(mapa.y).toBeLessThanOrEqual(llista.y);
-  expect(Math.max(mapa.y + mapa.height, llista.y + llista.height)).toBeLessThanOrEqual(explicacio.y + 1);
+  expect(Math.max(mapa.y + mapa.height, llista.y + llista.height)).toBeLessThanOrEqual(navegacio.y + 1);
+  expect(navegacio.y + navegacio.height).toBeLessThanOrEqual(explicacio.y + 1);
+});
+
+test("fitxa: al mòbil horitzontal, el mapa sencer cap a la primera pantalla", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobil-horitzontal-844", "Només al mòbil horitzontal (844×390).");
+  await page.goto("/dita/vq-1e5e2aec15");
+  await esperaElMapa(page);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  const marc = await page.locator("[data-estat]").first().boundingBox();
+  const finestra = page.viewportSize();
+  if (!marc || !finestra) throw new Error("No s'ha pogut mesurar el mapa.");
+  const inferior = marc.y + marc.height;
+  expect(
+    inferior,
+    `La part inferior del mapa (amb el marc) és a ${inferior.toFixed(0)} px i la pantalla fa ${String(finestra.height)} px d'alt. Fes més compactes el títol i les pestanyes (tokens --atles-fitxa-* del bloc «mòbil en horitzontal» de base.css) o revisa --atles-fitxa-sobre-mapa si el títol o el recompte ocupen més línies.`,
+  ).toBeLessThanOrEqual(finestra.height + 1);
+  expect(marc.y).toBeGreaterThan(0);
 });

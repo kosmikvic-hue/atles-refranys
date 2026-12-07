@@ -58,6 +58,9 @@ export function Peu() {
           Un projecte de l’Associació KOSMIK. Codi amb llicència{" "}
           <a href="https://github.com/kosmikvic-hue/atles-refranys">AGPL-3.0</a>.
         </p>
+        <p>
+          <Link href="/privacitat">Privacitat i galetes</Link>
+        </p>
       </div>
     </footer>
   );

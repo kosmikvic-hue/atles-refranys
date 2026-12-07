@@ -42,7 +42,7 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
   const primeraCategoria = fitxa.categories[0];
   return (
     <Pagina>
-      <article className={estils.fitxa}>
+      <article className={estils.fitxa} data-pagina="fitxa">
         <h1 className={estils.refrany} data-bloc="titol">
           {fitxa.text}
         </h1>
@@ -65,16 +65,18 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           }
         />
 
-    <Molla
-      passos={[
-        { href: "/", text: "Inici" },
-        ...(primeraCategoria
-          ? [{ href: `/cerca?tema=${primeraCategoria.slug}`, text: primeraCategoria.nom }]
-          : []),
-        { text: "Fitxa" },
-      ]}
-    />
-      <Xips elements={fitxa.categories.map((c) => ({ href: `/cerca?tema=${c.slug}`, text: c.nom }))} />
+        <div className={estils.navegacio} data-bloc="navegacio">
+          <Molla
+            passos={[
+              { href: "/", text: "Inici" },
+              ...(primeraCategoria
+                ? [{ href: `/cerca?tema=${primeraCategoria.slug}`, text: primeraCategoria.nom }]
+                : []),
+              { text: "Fitxa" },
+            ]}
+          />
+          <Xips elements={fitxa.categories.map((c) => ({ href: `/cerca?tema=${c.slug}`, text: c.nom }))} />
+        </div>
         <section className={estils.explicacio} aria-labelledby="titol-explicacio" data-bloc="explicacio">
           <TitolRotul id="titol-explicacio">Què vol dir?</TitolRotul>
           {fitxa.explicacio ? (

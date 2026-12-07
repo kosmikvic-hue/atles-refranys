@@ -22,16 +22,22 @@ html {
   --atles-mapa-marc: calc(2 * var(--space-2) + 2 * var(--marca-filet));
   --atles-mapa-sostre: calc(100svh - var(--atles-capcalera-alcada) - var(--atles-mapa-marc));
   --atles-mapa-alcada: min(max(var(--map-height), var(--map-min-height)), var(--atles-mapa-sostre));
+
+  --atles-pagina-marge-dalt: var(--space-4);
+  --atles-fitxa-titol-mida: var(--marca-refrany-mida-mobil);
+  --atles-fitxa-titol-marge-dalt: var(--space-1);
+  --atles-fitxa-titol-marge-baix: var(--space-4);
+  --atles-recompte-marge-baix: var(--space-6);
+  --atles-fitxa-mapa-marge-dalt: var(--space-4);
+  --atles-pestanyes-farciment: var(--space-1);
+  --atles-pestanyes-marge-baix: var(--space-3);
 }
 @media (min-width: 56rem) {
   :root {
     --atles-capcalera-alcada: calc(
       max(var(--marca-capcalera-logo-gran), var(--target-min)) + 2 * var(--space-4) + 3 * var(--marca-filet)
     );
-    --atles-mapa-alcada: min(
-      max(var(--map-height-desktop), var(--map-min-height)),
-      var(--atles-mapa-sostre)
-    );
+    --atles-mapa-alcada: min(max(var(--map-height-desktop), var(--map-min-height)), var(--atles-mapa-sostre));
   }
 }
 
@@ -66,4 +72,35 @@ a {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+}
+/*
+  Mòbil en horitzontal (Estrateg, 7-12-2026, 22.36): el títol i les pestanyes de la fitxa es fan
+  compactes i, a la fitxa, el sostre del mapa descompta també el bloc de sobre (marge de la pàgina, títol,
+  recompte, marges i pestanyes), perquè el mapa SENCER càpiga a la primera pantalla. Les mides
+  surten dels tokens de marca; les línies comptades són les del contingut actual (1 línia de títol
+  i 1 de recompte): la prova e2e «el mapa sencer cap a la primera pantalla» detecta si canvien.
+*/
+@media (orientation: landscape) and (max-height: 30rem) {
+  :root {
+    --atles-fitxa-titol-mida: var(--text-lg);
+    --atles-fitxa-titol-marge-dalt: calc(var(--space-1) * 0);
+    --atles-fitxa-titol-marge-baix: var(--space-1);
+    --atles-pagina-marge-dalt: var(--space-2);
+    --atles-recompte-marge-baix: var(--space-1);
+    --atles-fitxa-mapa-marge-dalt: calc(var(--space-1) * 0);
+    --atles-pestanyes-farciment: calc(var(--space-1) * 0);
+    --atles-pestanyes-marge-baix: var(--space-2);
+    --atles-fitxa-sobre-mapa: calc(
+      var(--atles-pagina-marge-dalt) + var(--atles-fitxa-titol-marge-dalt) + var(--atles-fitxa-titol-mida) *
+        var(--leading-tight) + var(--atles-fitxa-titol-marge-baix) + var(--text-sm) * var(--leading-normal) +
+        var(--atles-recompte-marge-baix) + var(--atles-fitxa-mapa-marge-dalt) + var(--target-min) + 2 *
+        var(--atles-pestanyes-farciment) + var(--atles-pestanyes-marge-baix)
+    );
+  }
+  [data-pagina="fitxa"] {
+    --atles-mapa-sostre: calc(
+      100svh - var(--atles-capcalera-alcada) - var(--atles-fitxa-sobre-mapa) - var(--atles-mapa-marc)
+    );
+    --atles-mapa-alcada: min(max(var(--map-height), var(--map-min-height)), var(--atles-mapa-sostre));
+  }
 }

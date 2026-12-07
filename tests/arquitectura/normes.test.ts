@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
@@ -135,5 +135,28 @@ describe("ESLint explica com corregir els patrons prohibits", () => {
   it("color fix en un component", async () => {
     const m = await missatges('export const c = "#ff0000";\n', "src/components/dites/LlistaDites.tsx");
     expect(m.join("\n")).toMatch(/tokens/);
+  });
+});
+
+describe("documents mínims de seguretat (revisió P1, B4)", () => {
+  it.each(["SECURITY.md", "docs/seguretat/pla-incidents.md", "src/app/privacitat/page.tsx"])(
+    "existeix %s",
+    (fitxer) => {
+      const existeix = existsSync(join(ARREL, fitxer));
+      expect(
+        existeix,
+        `Falta ${fitxer}. El Director de Seguretat el demana al nivell 2 (revisió P1, B4); no l'esborris.`,
+      ).toBe(true);
+    },
+  );
+
+  it("SECURITY.md indica l'avís privat de vulnerabilitats de GitHub", () => {
+    expect(llegeix("SECURITY.md")).toContain(
+      "https://github.com/kosmikvic-hue/atles-refranys/security/advisories/new",
+    );
+  });
+
+  it("la pàgina de privacitat està marcada com a esborrany pendent de revisió", () => {
+    expect(llegeix("src/app/privacitat/page.tsx")).toContain("Esborrany pendent de revisió.");
   });
 });

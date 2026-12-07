@@ -12,6 +12,7 @@ export interface PoblacioPreparada {
   id_font: string;
   tipus: TipusPoblacio;
   nom_ca: string;
+  nom_font: string | null;
   slug: string;
   territori: SlugTerritori | null;
   comarca: string | null;
@@ -212,6 +213,7 @@ function poblacionsDeLaTaula(files: Fila[]): { poblacions: PoblacioPreparada[]; 
       id_font: id,
       tipus,
       nom_ca: desinverteixArticle(camp(f, "nom_ca")),
+      nom_font: textOpcional(camp(f, "nom_font")),
       slug: "",
       territori: territoriDeLaForma(camp(f, "territori")),
       comarca: null,
@@ -343,6 +345,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
         id_font: camp(l, "lloc_id"),
         tipus,
         nom_ca: nom,
+        nom_font: null,
         slug: "",
         territori,
         comarca,

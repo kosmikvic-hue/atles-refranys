@@ -115,7 +115,7 @@ export async function llocsAmbMesDites(limit: number): Promise<ResumLloc[]> {
 
 const PoblacioEmbegida = z.object({
   slug: z.string(),
-  nom_ca: z.string(),
+  nom_ca: z.string().nullable(),
   tipus: TipusPoblacio,
   comarca: z.string().nullable(),
   lat: z.number().nullable(),
@@ -173,7 +173,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
         `id, text, tipus, principal_id, variant_de_id, nota_font,
          dites_categories(categories(slug, nom)),
          dites_atribucions(pagina, url, oldid),
-         dites_llocs(capa, lloc_text_font, poblacions(slug, nom_ca, tipus, comarca, lat, lon)),
+         dites_llocs(capa, lloc_text_font, poblacions(slug, nom_ca:nom_public, tipus, comarca, lat, lon)),
          explicacions(significat, exemple_us)`,
       )
       .eq("id", id)
@@ -211,7 +211,9 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
   const llocsDe = (capa: Capa): LlocDeLaFitxa[] =>
     [
       ...new Map(
-        d.dites_llocs.filter((l) => l.capa === capa).map((l) => [l.poblacions.slug, l.poblacions]),
+        d.dites_llocs
+          .filter((l) => l.capa === capa && l.poblacions.nom_ca !== null)
+          .map((l) => [l.poblacions.slug, { ...l.poblacions, nom_ca: l.poblacions.nom_ca ?? "" }]),
       ).values(),
     ]
       .map((p) => ({

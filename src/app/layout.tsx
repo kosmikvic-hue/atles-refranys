@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import "@/estil/marca/fonts.css";
 import "@/estil/marca/tokens.css";
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
   manifest: "/marca/site.webmanifest",
 };
 
-export default function Arrel({ children }: { children: ReactNode }) {
+export default async function Arrel({ children }: { children: ReactNode }) {
+  // Llegeix el nonce del proxy perquè totes les pàgines, també la 404, es renderitzin a cada petició:
+  // una pàgina estàtica no pot portar el nonce i la CSP amb «strict-dynamic» en bloquejaria els scripts.
+  await headers();
   return (
     <html lang="ca">
       <body>

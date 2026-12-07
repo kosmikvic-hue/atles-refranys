@@ -190,14 +190,14 @@ describe("refranys despectius (decisió de Daniel, 7-12-2026: no es publiquen)",
 });
 
 describe("authenticated (persona amb sessió, fase 3)", () => {
-  it("aporta en nom seu i veu només les seves aportacions pendents", async () => {
+  it("veu només les seves aportacions pendents (la participació no està activa fins a la fita 2: B1)", async () => {
     await enTransaccio("authenticated", AUTORA, async (s) => {
       await preparaUsuaris(s);
       await s.comAdmin(
         `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('nova_dita', 'De l''altra persona.', $1, true)`,
         [ALTRA],
       );
-      await s.consulta(
+      await s.comAdmin(
         `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('nova_dita', 'Meva.', $1, true)`,
         [AUTORA],
       );
@@ -228,7 +228,7 @@ describe("authenticated (persona amb sessió, fase 3)", () => {
           `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('nova_dita', 'x', $1, false)`,
           [AUTORA],
         ),
-      ).toMatch(/check constraint/);
+      ).toMatch(PERMIS);
     });
   });
 
@@ -258,7 +258,12 @@ describe("authenticated (persona amb sessió, fase 3)", () => {
           `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('variant', 'x', $1, true)`,
           [AUTORA],
         ),
-      ).toMatch(/check constraint/);
+      ).toMatch(PERMIS);
+      expect(
+        await s.esperaError(
+          `insert into public.dites (id, text, text_norm, tipus, origen) values ('prova-variant', 'x', 'x', 'variant', 'usuari')`,
+        ),
+      ).toMatch(PERMIS);
     });
   });
 
@@ -268,11 +273,9 @@ describe("authenticated (persona amb sessió, fase 3)", () => {
       expect(await s.esperaError(`update public.perfils set rol = 'admin' where id = $1`, [AUTORA])).toMatch(
         PERMIS,
       );
-      await s.consulta(`update public.perfils set nom_visible = 'Anna' where id = $1`, [AUTORA]);
-      const [perfil] = await s.consulta<{ nom_visible: string; rol: string }>(
-        `select nom_visible, rol from public.perfils`,
-      );
-      expect(perfil).toEqual({ nom_visible: "Anna", rol: "usuari" });
+      expect(
+        await s.esperaError(`update public.perfils set nom_visible = 'Anna' where id = $1`, [AUTORA]),
+      ).toMatch(PERMIS);
     });
   });
 
@@ -286,7 +289,7 @@ describe("authenticated (persona amb sessió, fase 3)", () => {
 });
 
 describe("gestor (moderador o admin)", () => {
-  it("veu totes les aportacions i les pot aprovar", async () => {
+  it("veu totes les aportacions, però no les pot aprovar mentre la participació no estigui activa (B1)", async () => {
     await enTransaccio("authenticated", GESTORA, async (s) => {
       await preparaUsuaris(s);
       await s.comAdmin(
@@ -300,14 +303,12 @@ describe("gestor (moderador o admin)", () => {
         `select text_proposat from public.aportacions order by id`,
       );
       expect(totes.map((a) => a.text_proposat)).toEqual(["Una.", "Dues."]);
-      await s.consulta(
-        `update public.aportacions set estat = 'aprovada', revisat_per = $1, revisat_el = now()`,
-        [GESTORA],
-      );
-      const aprovades = await s.consulta<{ n: string }>(
-        `select count(*) as n from public.aportacions where estat = 'aprovada'`,
-      );
-      expect(aprovades[0]?.n).toBe("2");
+      expect(
+        await s.esperaError(
+          `update public.aportacions set estat = 'aprovada', revisat_per = $1, revisat_el = now()`,
+          [GESTORA],
+        ),
+      ).toMatch(PERMIS);
     });
   });
 
@@ -333,12 +334,13 @@ describe("gestor (moderador o admin)", () => {
   it("una persona sense rol de gestora no pot aprovar aportacions", async () => {
     await enTransaccio("authenticated", AUTORA, async (s) => {
       await preparaUsuaris(s);
-      await s.consulta(
+      await s.comAdmin(
         `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('nova_dita', 'Meva.', $1, true)`,
         [AUTORA],
       );
-      const canviades = await s.consulta(`update public.aportacions set estat = 'aprovada' returning id`);
-      expect(canviades).toEqual([]);
+      expect(await s.esperaError(`update public.aportacions set estat = 'aprovada' returning id`)).toMatch(
+        PERMIS,
+      );
     });
   });
 });

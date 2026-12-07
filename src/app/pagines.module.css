@@ -77,15 +77,15 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: var(--weight-medium);
-  font-size: var(--marca-refrany-mida-mobil);
+  font-size: var(--atles-fitxa-titol-mida);
   line-height: var(--leading-tight);
-  margin: var(--space-1) 0 var(--space-4);
+  margin: var(--atles-fitxa-titol-marge-dalt) 0 var(--atles-fitxa-titol-marge-baix);
   text-wrap: balance;
 }
 .recompte {
   font-size: var(--text-sm);
   color: var(--muted-foreground);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--atles-recompte-marge-baix);
 }
 .explicacio {
   border: var(--marca-filet) solid var(--muted-foreground);
@@ -123,5 +123,20 @@
 }
 
 .fitxa > [data-bloc="mapa"] {
-  margin-top: var(--space-4);
+  margin-top: var(--atles-fitxa-mapa-marge-dalt);
+}
+
+.esborrany {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--marca-filet-gruix) solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warning-muted);
+  color: var(--warning);
+}
+
+.seccioText {
+  margin-top: var(--space-6);
+  display: grid;
+  gap: var(--space-2);
 }

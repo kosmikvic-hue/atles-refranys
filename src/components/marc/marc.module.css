@@ -79,7 +79,7 @@
 .pagina {
   max-width: var(--container);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-5) 0;
+  padding: var(--atles-pagina-marge-dalt) var(--space-5) 0;
 }
 @media (min-width: 56rem) {
   .capcaleraInterior {

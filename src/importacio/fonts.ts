@@ -82,13 +82,7 @@ export const FONTS: readonly FontDeDades[] = [
   },
 ];
 export type CodiFont =
-  | "viquidites"
-  | "icgc_nomenclator_2020"
-  | "icv_ntv"
-  | "ine"
-  | "istat"
-  | "wikidata"
-  | "ign_ngbe";
+  "viquidites" | "icgc_nomenclator_2020" | "icv_ntv" | "ine" | "istat" | "wikidata" | "ign_ngbe";
 
 export function fontDeLaTaula(descripcio: string): CodiFont {
   if (descripcio.startsWith("ICGC")) return "icgc_nomenclator_2020";
