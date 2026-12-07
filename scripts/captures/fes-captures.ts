@@ -12,10 +12,9 @@ const PANTALLES = [
   { nom: "fitxa", ruta: "/dita/vq-1e5e2aec15" },
   { nom: "poble", ruta: "/lloc/manresa" },
 ] as const;
-const FINESTRES = [
-  { amplada: 390, alcada: 844 },
-  { amplada: 1440, alcada: 900 },
-] as const;
+import { DISPOSITIUS } from "../../tests/e2e/dispositius";
+
+const FINESTRES = DISPOSITIUS.map((d) => ({ nom: d.nom, amplada: d.amplada, alcada: d.alcada }));
 
 async function esperaElMapa(page: Page): Promise<void> {
   if ((await page.locator("[data-estat]").count()) === 0) return;
@@ -53,16 +52,17 @@ async function capturaSencera(page: Page, amplada: number, alcada: number): Prom
 
 mkdirSync(DESTI, { recursive: true });
 const navegador = await chromium.launch();
-for (const { amplada, alcada } of FINESTRES) {
+for (const { nom: dispositiu, amplada, alcada } of FINESTRES) {
   const context = await navegador.newContext({
     viewport: { width: amplada, height: alcada },
     locale: "ca-ES",
+    hasTouch: true,
   });
   const page = await context.newPage();
   for (const p of PANTALLES) {
     await page.goto(BASE + p.ruta);
     await esperaElMapa(page);
-    const nom = `${p.nom}-${String(amplada)}`;
+    const nom = `${p.nom}-${dispositiu}`;
     await page.screenshot({ path: join(DESTI, `${nom}.png`) });
     writeFileSync(join(DESTI, `${nom}-sencera.png`), await capturaSencera(page, amplada, alcada));
     console.log(`Desades: ${nom}.png i ${nom}-sencera.png`);

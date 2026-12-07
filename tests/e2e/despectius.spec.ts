@@ -7,9 +7,11 @@ interface Despectiu {
 }
 
 test.describe("refranys despectius: no es publiquen (decisió de Daniel, 7-12-2026)", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "Només cal comprovar-ho una vegada.");
-
-  test("cap fitxa, cerca, inici ni poble no en mostra cap", async ({ page, request }) => {
+  test("cap fitxa, cerca, inici ni poble no en mostra cap", async ({ page, request }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "ordinador-1440",
+      "Només cal comprovar-ho una vegada, a l'ordinador.",
+    );
     test.setTimeout(180_000);
     const { despectius, llocs } = await ambBd(async (c) => ({
       despectius: (await c.query<Despectiu>("select id, text from public.dites where despectiu order by id"))

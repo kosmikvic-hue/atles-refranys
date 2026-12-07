@@ -45,8 +45,8 @@ pnpm build && pnpm start     # http://localhost:3000
 pnpm lint && pnpm typecheck
 pnpm test             # unitaris i arquitectura
 pnpm test:bd          # RLS com a anon, authenticated, gestor i service_role; importació idempotent
-pnpm test:e2e         # pantalles, accessibilitat (axe) i refranys despectius no publicats
-pnpm captures [carpeta]  # captures a 390 i 1.440 px
+pnpm test:e2e          # 7 dispositius: mòbil 390 (vertical i horitzontal), tauleta 768 i 1024 (vertical i horitzontal) i ordinador 1440
+pnpm captures [carpeta]  # captures de tots aquests dispositius
 ```
 
 ## Llicències

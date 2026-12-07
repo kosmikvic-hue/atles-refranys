@@ -65,7 +65,7 @@ export function SeccioMapa({
       ) : null}
       <div className={estils.graella}>
         <MapaAtles punts={punts} capa={capa} resum={resum} />
-        <div className={estils.costat}>
+        <div className={estils.costat} data-llista-llocs>
           <ul className={estils.llegenda} aria-label="Llegenda del mapa">
             <li>
               <Simbol forma={capa === "on_es_diu" ? "cercle" : "anell"} /> Registrat a Viquidites
