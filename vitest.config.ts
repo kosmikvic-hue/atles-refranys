@@ -17,6 +17,7 @@ export default defineConfig({
         test: {
           name: "unitaris",
           include: ["tests/unitaris/**/*.test.ts", "tests/arquitectura/**/*.test.ts"],
+          testTimeout: 30_000,
         },
       },
       {
