@@ -11,9 +11,6 @@ export default function Privacitat() {
   return (
     <Pagina>
       <div className={estils.estret}>
-        <p className={estils.esborrany} role="note">
-          <strong>Esborrany pendent de revisió.</strong> Aquest text encara no està aprovat.
-        </p>
         <h1 className={estils.titol}>Privacitat i galetes</h1>
         <p className={estils.subtitol}>
           Aquesta pàgina descriu què carrega avui el lloc i quines dades hi intervenen, a partir del que s’ha
@@ -33,7 +30,7 @@ export default function Privacitat() {
         <section className={estils.seccioText}>
           <h2 className={estils.titolSeccio}>Allotjament: Netlify</h2>
           <p>
-            El lloc s’allotjarà a Netlify. Com qualsevol servidor web, Netlify rep l’adreça IP i les dades
+            El lloc s’allotja a Netlify. Com qualsevol servidor web, Netlify rep l’adreça IP i les dades
             tècniques de cada petició (navegador, pàgina demanada) per servir el lloc i protegir-lo.
           </p>
         </section>
@@ -53,7 +50,7 @@ export default function Privacitat() {
             Les dites i els llocs es llegeixen de Supabase des del servidor del lloc. El navegador del
             visitant no es connecta directament a Supabase. Ara mateix el lloc no té cap formulari de registre
             ni d’inici de sessió, ni cap funció de participació activa (ni aportacions, ni «Jo també ho dic»,
-            ni butlletí). El servei d’autenticació de Supabase té el registre obert, però el lloc no hi
+            ni butlletí). El servei d’autenticació de Supabase té el registre tancat, però el lloc no hi
             ofereix cap accés.
           </p>
         </section>

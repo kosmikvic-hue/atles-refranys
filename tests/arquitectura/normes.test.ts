@@ -168,7 +168,10 @@ describe("documents mínims de seguretat (revisió P1, B4)", () => {
     );
   });
 
-  it("la pàgina de privacitat està marcada com a esborrany pendent de revisió", () => {
-    expect(llegeix("src/app/privacitat/page.tsx")).toContain("Esborrany pendent de revisió.");
+  it("la pàgina de privacitat ja no porta l'avís d'esborrany i diu que el registre és tancat (Daniel, 8-12-2026, 21.26)", () => {
+    const pagina = llegeix("src/app/privacitat/page.tsx");
+    expect(pagina).not.toContain("Esborrany pendent");
+    expect(pagina).toContain("té el registre tancat");
+    expect(pagina).toContain("El lloc s’allotja a Netlify");
   });
 });

@@ -58,19 +58,22 @@ export const esHostDominiPropi = (hostname: string): boolean => HOSTS_DOMINI_PRO
 
 const ESTATS_REDIRECCIO = [301, 302, 307, 308];
 
-/** Al domini propi només es comprova l'HTTPS; un host que redirigeix a l'altre host propi es comprova a la destinació. */
-export function errorsHostDominiPropi(
-  base: URL,
-  resposta: Response,
-): { errors: string[]; redirigeix: boolean } {
+export interface ResultatHostPropi {
+  errors: string[];
+  /** URL https de l'altre host propi a la qual redirigeix l'arrel; `null` si no redirigeix. */
+  seguiment: URL | null;
+}
+
+/** Al domini propi s'exigeix https. Si l'arrel redirigeix, només s'accepta cap a https d'un host propi i es retorna la destinació per comprovar-la. */
+export function errorsHostDominiPropi(base: URL, resposta: Response): ResultatHostPropi {
   if (base.protocol !== "https:")
     return {
       errors: [
         `${base.href}: el domini propi s'ha de comprovar per https. Fes servir https://${base.hostname}/.`,
       ],
-      redirigeix: false,
+      seguiment: null,
     };
-  if (!ESTATS_REDIRECCIO.includes(resposta.status)) return { errors: [], redirigeix: false };
+  if (!ESTATS_REDIRECCIO.includes(resposta.status)) return { errors: [], seguiment: null };
   const desti = resposta.headers.get("location");
   const urlDesti = desti === null ? null : new URL(desti, base);
   if (urlDesti === null || urlDesti.protocol !== "https:" || !esHostDominiPropi(urlDesti.hostname))
@@ -78,9 +81,40 @@ export function errorsHostDominiPropi(
       errors: [
         `${base.hostname} redirigeix a «${desti ?? "(sense Location)"}», que no és https ni un dels hosts propis (${HOSTS_DOMINI_PROPI.join(", ")}). Com corregir-ho: al domini de Netlify, el domini principal i www han de redirigir només entre ells (vegeu docs/domini-atlesderefranys.md).`,
       ],
-      redirigeix: true,
+      seguiment: null,
     };
-  return { errors: [], redirigeix: true };
+  return { errors: [], seguiment: urlDesti };
+}
+
+/** Comprova una URL de publicació. Al domini propi, segueix una redirecció entre els hosts propis i comprova la destinació amb els mateixos criteris (HSTS exacte inclòs). */
+export async function errorsUrlPublicacio(
+  base: URL,
+  fetchSenseRedireccio: (url: URL) => Promise<Response>,
+  opcions: OpcionsPublicacio = {},
+): Promise<string[]> {
+  let actual = base;
+  const errors: string[] = [];
+  for (let salts = 0; ; salts++) {
+    const obte: Obtenidor = (ruta) => fetchSenseRedireccio(new URL(ruta, actual));
+    if (esHostDominiPropi(actual.hostname)) {
+      const host = errorsHostDominiPropi(actual, await obte("/"));
+      errors.push(...host.errors);
+      if (host.errors.length > 0) return errors;
+      if (host.seguiment !== null) {
+        if (salts >= 3 || host.seguiment.hostname === actual.hostname)
+          return [
+            ...errors,
+            `${base.href}: bucle de redireccions entre els hosts propis. Com corregir-ho: un dels dos hosts (${HOSTS_DOMINI_PROPI.join(", ")}) ha de ser el domini principal i l'altre hi ha de redirigir una sola vegada (vegeu docs/domini-atlesderefranys.md).`,
+          ];
+        actual = host.seguiment;
+        continue;
+      }
+    }
+    errors.push(
+      ...(await errorsPublicacio(obte, { ...opcions, hostNetlifyApp: esHostNetlifyApp(actual.hostname) })),
+    );
+    return errors;
+  }
 }
 
 const ENLLAC_PAYPAL_DONACIONS = /<a\b[^>]*\sdata-enllac-paypal(?:=""|\s|>)[^>]*>/;

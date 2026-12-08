@@ -5,6 +5,7 @@ import {
   errorsEnllacPaypal,
   errorsHostDominiPropi,
   errorsPublicacio,
+  errorsUrlPublicacio,
   esHostDominiPropi,
   errorsHstsNetlifyApp,
   esHostNetlifyApp,
@@ -359,14 +360,20 @@ describe("domini propi atlesderefranys.cat", () => {
     ).toMatch(/per https/);
     expect(errorsHostDominiPropi(new URL("https://atlesderefranys.cat/"), new Response("x"))).toEqual({
       errors: [],
-      redirigeix: false,
+      seguiment: null,
     });
     expect(
       errorsHostDominiPropi(
         new URL("https://www.atlesderefranys.cat/"),
         redirigeix("https://atlesderefranys.cat/"),
       ),
-    ).toEqual({ errors: [], redirigeix: true });
+    ).toMatchObject({ errors: [] });
+    expect(
+      errorsHostDominiPropi(
+        new URL("https://www.atlesderefranys.cat/"),
+        redirigeix("https://atlesderefranys.cat/"),
+      ).seguiment?.href,
+    ).toBe("https://atlesderefranys.cat/");
     expect(
       errorsHostDominiPropi(
         new URL("https://www.atlesderefranys.cat/"),
@@ -379,5 +386,41 @@ describe("domini propi atlesderefranys.cat", () => {
         redirigeix("http://atlesderefranys.cat/"),
       ).errors,
     ).toHaveLength(1);
+  });
+
+  const HSTS_EXACTE = "max-age=63072000; includeSubDomains";
+
+  function xarxa(destiBo: boolean, bucle = false) {
+    const bo = lloc({ hsts: HSTS_EXACTE });
+    const dolent = lloc({ hsts: "max-age=31536000; includeSubDomains; preload" });
+    return (url: URL): Promise<Response> => {
+      if (url.hostname === "www.atlesderefranys.cat" || bucle)
+        return Promise.resolve(
+          new Response(null, {
+            status: 301,
+            headers: {
+              location: bucle ? "https://www.atlesderefranys.cat/" : "https://atlesderefranys.cat/",
+            },
+          }),
+        );
+      return (destiBo ? bo : dolent)(url.pathname + url.search);
+    };
+  }
+
+  it("segueix la redirecció de www a l'arrel i comprova la destinació: falla si no té l'HSTS exacte", async () => {
+    const errors = (
+      await errorsUrlPublicacio(new URL("https://www.atlesderefranys.cat/"), xarxa(false))
+    ).join("\n");
+    expect(errors).toMatch(/Strict-Transport-Security val «max-age=31536000; includeSubDomains; preload»/);
+  });
+
+  it("passa quan la destinació de la redirecció compleix els criteris", async () => {
+    expect(await errorsUrlPublicacio(new URL("https://www.atlesderefranys.cat/"), xarxa(true))).toEqual([]);
+  });
+
+  it("detecta un bucle de redireccions entre els hosts propis", async () => {
+    expect(
+      (await errorsUrlPublicacio(new URL("https://www.atlesderefranys.cat/"), xarxa(true, true))).join("\n"),
+    ).toMatch(/bucle de redireccions/);
   });
 });
