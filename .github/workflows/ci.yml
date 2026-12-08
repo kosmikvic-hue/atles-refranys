@@ -33,6 +33,8 @@ jobs:
   bd-i-e2e:
     name: Base de dades, RLS i e2e
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_ENLLAC_PAYPAL: https://www.paypal.com/donate/?hosted_button_id=ZSQYM82JAU95Y
     services:
       postgres:
         image: postgres:17

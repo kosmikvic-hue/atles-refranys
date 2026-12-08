@@ -59,7 +59,7 @@ Netlify injecta a l'edge `<script async src="/.netlify/scripts/hud?variant=publi
 
 ## HSTS segons l'host (8-12-2026)
 
-- **Domini propi o local:** `pnpm comprova:publicacio` exigeix exactament el valor de `src/seguretat/capcaleres.ts` (`max-age=63072000; includeSubDomains`).
+- **Domini propi (`atlesderefranys.cat` i `www`; vegeu `docs/domini-atlesderefranys.md`) o local:** `pnpm comprova:publicacio` exigeix https (al domini propi) i exactament el valor de `src/seguretat/capcaleres.ts` (`max-age=63072000; includeSubDomains`).
 - **Hosts `*.netlify.app` (només aquests):** Netlify hi posa el seu propi HSTS, `max-age=31536000; includeSubDomains; preload`, i substitueix el nostre ([anunci de Netlify, 2020](https://answers.netlify.com/t/security-headers-adding-includesubdomains-and-preload-to-strict-transport-security-header-to-sites-with-default-domain-name/19706); observat al desplegament `6b17a2205fa6c898deec0597` del 8-12-2026). La comprovació hi exigeix l'HSTS present, un sol valor (sense duplicats), `max-age` ≥ 31536000 i `includeSubDomains`; `preload` s'accepta. Les altres capçaleres continuen exactes.
 - L'script decideix pel nom de l'host de la URL; no hi ha cap opció per desactivar-ho. Amb un domini propi, l'HSTS torna a ser el nostre i la comprovació l'exigeix exacte.
 
@@ -118,3 +118,8 @@ Netlify injecta a l'edge `<script async src="/.netlify/scripts/hud?variant=publi
 1. Cap desplegament (esborrany o producció) sense el sí de Daniel.
 2. No enllaçar el repositori de GitHub a Netlify.
 3. El Director de Seguretat revisa abans de publicar.
+
+## Enllaç de PayPal (etapa 1, 8-12-2026)
+
+- L'enllaç és un únic `<a target="_blank" rel="noopener noreferrer">` a `/donacions`, sense scripts ni SDK de PayPal (la CSP no canvia). Es llegeix de la variable d'entorn `NEXT_PUBLIC_ENLLAC_PAYPAL` en servir la pàgina; ha d'estar definida a Netlify abans de construir. Sense valor (o amb un valor que no sigui https de paypal.com o paypal.me), la pàgina mostra un marcador.
+- `pnpm comprova:publicacio` mira l'HTML de `/donacions` i **falla** si no hi ha l'enllaç o no és vàlid. No es comprova l'enllaç contra PayPal (retorna 403 als robots).
