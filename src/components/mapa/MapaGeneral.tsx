@@ -102,7 +102,18 @@ export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
         pintaPunts(mapa, estil, punts);
         const enAcabarDePintar = () => {
           mapa.off("idle", enAcabarDePintar);
-          setPuntsVisibles(mapa.queryRenderedFeatures({ layers: [CAPA_PUNTS] }).length);
+          const visibles = mapa.queryRenderedFeatures({ layers: [CAPA_PUNTS] });
+
+          setPuntsVisibles(visibles.length);
+          node.dataset["puntsPantalla"] = JSON.stringify(
+            punts.flatMap((p) => {
+              const { x, y } = mapa.project([p.lon, p.lat]);
+              return mapa.queryRenderedFeatures(mapa.project([p.lon, p.lat]), { layers: [CAPA_PUNTS] })
+                .length === 0
+                ? []
+                : [{ x: Math.round(x), y: Math.round(y), slug: p.slug }];
+            }),
+          );
           setEstat("carregat");
         };
         mapa.on("idle", enAcabarDePintar);

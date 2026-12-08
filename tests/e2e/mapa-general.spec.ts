@@ -1,5 +1,5 @@
+import { z } from "zod";
 import { expect, test } from "@playwright/test";
-import { DISPOSITIUS } from "./dispositius";
 import { ambBd, esperaElMapa, senseErrorsDAccessibilitat } from "./suport";
 
 test("el mapa general carrega i cada cercle obre la finestra amb l'enllaç del lloc", async ({ page }) => {
@@ -31,21 +31,22 @@ test("la llegenda diu que el cercle indica el nombre de dites i compta els llocs
   );
 });
 
-test("en clicar un cercle, la finestra mostra el nom i l'enllaç a /lloc/<slug>", async ({
-  page,
-}, testInfo) => {
-  test.skip(testInfo.project.name !== DISPOSITIUS[0]?.nom, "N'hi ha prou amb un projecte.");
+test("en clicar un cercle, la finestra mostra el nom i l'enllaç a /lloc/<slug>", async ({ page }) => {
   await page.goto("/mapa");
   await esperaElMapa(page);
+  const punts = z
+    .array(z.object({ x: z.number(), y: z.number(), slug: z.string() }))
+    .parse(
+      JSON.parse((await page.locator("[data-mapa-general]").getAttribute("data-punts-pantalla")) ?? "[]"),
+    );
   const canvas = page.locator("[data-mapa-general] canvas");
   const caixa = await canvas.boundingBox();
   if (!caixa) throw new Error("El mapa no té mida.");
   let obert = false;
-  for (let fy = 0.1; fy < 1 && !obert; fy += 0.04) {
-    for (let fx = 0.1; fx < 1 && !obert; fx += 0.04) {
-      await page.mouse.click(caixa.x + caixa.width * fx, caixa.y + caixa.height * fy);
-      obert = (await page.locator(".maplibregl-popup").count()) > 0;
-    }
+  for (const punt of punts) {
+    await page.mouse.click(caixa.x + punt.x, caixa.y + punt.y);
+    obert = (await page.locator(".maplibregl-popup").count()) > 0;
+    if (obert) break;
   }
   expect(obert, "No s'ha obert cap finestra clicant el mapa.").toBe(true);
   const finestra = page.locator(".maplibregl-popup");
