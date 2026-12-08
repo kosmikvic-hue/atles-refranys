@@ -32,6 +32,13 @@ Tots els passos es fan en local, a partir d'un `git archive` del commit que es v
 - **Per què només l'historial:** `gitleaks dir` sobre la carpeta de treball troba secrets als fitxers locals ignorats per git (`.env.local`, `.local/`, `.next/`; 16 deteccions el 8-12-2026), que no es pugen mai. Un secret que es puja ha de ser en una comissió, i `gitleaks git` el troba.
 - **Ganxo i `pnpm`:** el ganxo crida `pnpm exec tsx`; si `pnpm` no és al PATH, el ganxo falla i la pujada s'atura (provat).
 
+## Protecció mínima de `main` a GitHub (8-12-2026)
+
+- **Segons l'Estrateg:** per decisió de Daniel, `main` té una protecció mínima: el conjunt de regles (ruleset) **29032645**, «Protecció mínima de main». Bloqueja l'eliminació de la branca i les pujades forçades (`force-push`), i ningú no se'n pot saltar la regla; les pujades normals funcionen com abans.
+- **Verificat en només lectura** amb `gh api repos/kosmikvic-hue/atles-refranys/rulesets/29032645` (8-12-2026, 17:26 UTC+1), sense canviar res: `enforcement: active`; destinat a la branca per defecte (`~DEFAULT_BRANCH`); regles `deletion` i `non_fast_forward`; `bypass_actors: []` i `current_user_can_bypass: never`. És l'únic conjunt de regles del repositori.
+- **Si mai cal reescriure l'historial:** atura't i pregunta-ho a l'Estrateg.
+- **Més endavant:** la fita 2 hi afegirà una sol·licitud d'integració (PR) obligatòria amb la CI verda.
+
 ## Registre de Supabase Auth tancat (8-12-2026)
 
 - **Estat:** Daniel ha tancat el registre de comptes nous al projecte `ekzvwdvgasyuhdtmtahn` (opció «Allow new users to sign up» desactivada).
