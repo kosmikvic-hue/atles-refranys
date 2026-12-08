@@ -108,3 +108,8 @@
     overflow-y: auto;
   }
 }
+.finestra {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--foreground);
+}

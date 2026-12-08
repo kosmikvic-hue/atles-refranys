@@ -12,6 +12,7 @@ const PAGINES = [
   { nom: "fitxa", ruta: "/dita/vq-1e5e2aec15", mapa: true },
   { nom: "privacitat", ruta: "/privacitat", mapa: false },
   { nom: "donacions", ruta: "/donacions", mapa: false },
+  { nom: "mapa", ruta: "/mapa", mapa: true },
 ] as const;
 const FINESTRES = [
   { nom: "390", amplada: 390, alcada: 844, mobil: true },

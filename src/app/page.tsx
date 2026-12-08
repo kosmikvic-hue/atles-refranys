@@ -39,7 +39,7 @@ export default async function Inici() {
           </h1>
           <p>{PARAGRAF_BENVINGUDA}</p>
           <div className={estils.botons}>
-            {llocs[0] ? <EnllacBoto href={`/lloc/${llocs[0].slug}`}>Explora el mapa</EnllacBoto> : null}
+            <EnllacBoto href="/mapa">Explora el mapa</EnllacBoto>
             <EnllacBoto href="/cerca" secundari>
               Cerca un refrany
             </EnllacBoto>

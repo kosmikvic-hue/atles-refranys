@@ -68,6 +68,12 @@ export default tseslint.config(
             "Res d'estils en línia: posa'ls al CSS del component amb les variables de tokens.css i marca.css.",
         },
         {
+          selector:
+            ":matches(CallExpression, NewExpression) > MemberExpression.callee > Identifier.property[name=/^(setHTML|insertAdjacentHTML)$/], AssignmentExpression > MemberExpression.left > Identifier.property[name='innerHTML'], AssignmentExpression > MemberExpression.left > Identifier.property[name='outerHTML']",
+          message:
+            "No s'insereix HTML en brut (innerHTML, outerHTML, insertAdjacentHTML, setHTML): construeix el DOM amb createElement i posa el text amb textContent (per exemple, popup.setDOMContent).",
+        },
+        {
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
           message: "No s'insereix HTML en brut: renderitza el text com a fills de React.",
         },

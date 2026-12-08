@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { Pagina } from "@/components/marc/Marc";
+import { MapaGeneral } from "@/components/mapa/MapaGeneral";
+import { agregaMapaGeneral } from "@/domini/mapa-general";
+import { formatNombre } from "@/domini/text";
+import { llocsDelMapaGeneral } from "@/servidor/consultes";
+import estils from "../pagines.module.css";
+import mapa from "./mapa-general.module.css";
+
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Mapa general",
+  description: "Mapa dels llocs on es diuen les dites i els refranys, segons Viquidites.",
+};
+
+export default async function PaginaMapa() {
+  const { punts, senseCoordenades } = agregaMapaGeneral(await llocsDelMapaGeneral());
+  return (
+    <Pagina>
+      <h1 className={estils.titol}>Mapa general</h1>
+      <p className={estils.subtitol}>On es diuen les dites, segons Viquidites.</p>
+      <MapaGeneral punts={punts} />
+      <section className={mapa.llegenda} aria-labelledby="titol-llegenda">
+        <h2 id="titol-llegenda" className={estils.titolSeccio}>
+          Llegenda
+        </h2>
+        <p>
+          Cada cercle és un lloc on es diuen dites. Com més gran és el cercle, més dites hi ha registrades en
+          aquell lloc: <strong>la mida indica el nombre de dites, no l’abast geogràfic real</strong> del lloc.
+        </p>
+        <p data-sense-coordenades={senseCoordenades}>
+          {punts.length === 1 ? "Surt 1 lloc" : `Surten ${formatNombre(punts.length)} llocs`} al mapa.{" "}
+          {senseCoordenades === 0
+            ? "Tots els llocs de la capa «on es diu» tenen coordenades."
+            : senseCoordenades === 1
+              ? "1 lloc de la capa «on es diu» no surt perquè no en tenim les coordenades."
+              : `${formatNombre(senseCoordenades)} llocs de la capa «on es diu» no surten perquè no en tenim les coordenades.`}
+        </p>
+        <p className={estils.nota}>Fes clic en un cercle per veure el nom del lloc i les seves dites.</p>
+      </section>
+    </Pagina>
+  );
+}

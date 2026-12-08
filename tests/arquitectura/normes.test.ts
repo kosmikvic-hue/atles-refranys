@@ -116,6 +116,18 @@ describe("ESLint explica com corregir els patrons prohibits", () => {
     expect(m.join("\n")).toMatch(/ref de callback|servidor|esdeveniment/i);
   });
 
+  it("HTML en brut (innerHTML, outerHTML, insertAdjacentHTML, setHTML)", async () => {
+    for (const codi of [
+      'export const f = (e: HTMLElement) => { e.innerHTML = "x"; };\n',
+      'export const f = (e: HTMLElement) => { e.outerHTML = "x"; };\n',
+      'export const f = (e: HTMLElement) => e.insertAdjacentHTML("beforeend", "x");\n',
+      'export const f = (p: { setHTML(h: string): void }) => p.setHTML("x");\n',
+    ]) {
+      const m = (await missatges(codi, "src/components/mapa/MapaGeneral.tsx")).join("\n");
+      expect(m, codi).toMatch(/textContent/);
+    }
+  });
+
   it("temporitzadors", async () => {
     const m = await missatges(
       "export const t = setTimeout(() => 1, 10);\n",

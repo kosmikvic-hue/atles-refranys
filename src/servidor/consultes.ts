@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { Capa } from "@/domini/llocs";
+import type { LlocResum } from "@/domini/mapa-general";
 import type { LlocDelMapa } from "@/domini/mapa";
 import { supabasePublic } from "./supabase-public";
 
@@ -264,4 +265,31 @@ export async function ditesDelLloc(poblacioId: number, capa: Capa): Promise<Dita
     "les dites del lloc",
   );
   return files.map((f) => f.dites).sort((a, b) => a.text.localeCompare(b.text, "ca"));
+}
+
+const LlocDelMapaGeneral = z.object({
+  slug: z.string(),
+  nom_ca: z.string(),
+  lat: z.number().nullable(),
+  lon: z.number().nullable(),
+  n_on_es_diu: z.number(),
+});
+
+export async function llocsDelMapaGeneral(): Promise<LlocResum[]> {
+  const files = comprova(
+    z.array(LlocDelMapaGeneral),
+    await supabasePublic()
+      .from("v_poblacions_resum")
+      .select("slug, nom_ca, lat, lon, n_on_es_diu")
+      .gt("n_on_es_diu", 0)
+      .order("slug"),
+    "els llocs del mapa general",
+  );
+  return files.map((f) => ({
+    slug: f.slug,
+    nom: f.nom_ca,
+    lat: f.lat,
+    lon: f.lon,
+    nDites: f.n_on_es_diu,
+  }));
 }

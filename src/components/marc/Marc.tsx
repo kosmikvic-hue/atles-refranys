@@ -28,6 +28,9 @@ export function Capcalera() {
         <nav aria-label="Principal">
           <ul className={estils.menu}>
             <li>
+              <Link href="/mapa">Mapa</Link>
+            </li>
+            <li>
               <Link href="/cerca">Cerca</Link>
             </li>
             <li>

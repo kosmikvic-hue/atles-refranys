@@ -22,10 +22,7 @@ test("la benvinguda porta el text exacte, el logotip i els dos botons, sense cap
   await expect(benvinguda.getByText(PARAGRAF_BENVINGUDA, { exact: true })).toBeVisible();
   await expect(benvinguda.locator('img[src="/marca/simbol-clar.svg"]')).toBeVisible();
   await expect(benvinguda.getByRole("link", { name: "Cerca un refrany" })).toHaveAttribute("href", "/cerca");
-  await expect(benvinguda.getByRole("link", { name: "Explora el mapa" })).toHaveAttribute(
-    "href",
-    /^\/lloc\/[a-z0-9-]+$/,
-  );
+  await expect(benvinguda.getByRole("link", { name: "Explora el mapa" })).toHaveAttribute("href", "/mapa");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await senseErrorsDAccessibilitat(page);
 });
@@ -33,7 +30,7 @@ test("la benvinguda porta el text exacte, el logotip i els dos botons, sense cap
 test("«Explora el mapa» porta a una pàgina amb mapa i «Cerca un refrany» a la cerca", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Explora el mapa" }).click();
-  await expect(page).toHaveURL(/\/lloc\//);
+  await expect(page).toHaveURL(/\/mapa$/);
   await expect(page.locator("[data-estat]")).toHaveCount(1);
   await page.goBack();
   await page.getByRole("link", { name: "Cerca un refrany" }).click();
