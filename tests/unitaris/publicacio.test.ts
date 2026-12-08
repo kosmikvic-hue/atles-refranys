@@ -3,6 +3,8 @@ import { CAPCALERES_SEGURETAT } from "@/seguretat/capcaleres";
 import {
   errorsCapcaleres,
   errorsPublicacio,
+  errorsHstsNetlifyApp,
+  esHostNetlifyApp,
   fitxersFontPublicats,
 } from "../../scripts/desplegament/publicacio";
 import type { Obtenidor } from "../../scripts/desplegament/publicacio";
@@ -19,6 +21,7 @@ interface OpcionsLloc {
   cosFont?: string;
   nonceFix?: boolean;
   hstsDoble?: boolean;
+  hsts?: string;
   nonceHtmlAltre?: string;
   senseScripts?: boolean;
 }
@@ -32,6 +35,7 @@ function lloc(opcions: OpcionsLloc = {}): Obtenidor {
       peticio += 1;
       const nonce = opcions.nonceFix === true ? "fix" : `n${String(peticio)}`;
       const h = capcaleres({ "content-security-policy": csp(nonce) });
+      if (opcions.hsts !== undefined) h.set("strict-transport-security", opcions.hsts);
       if (opcions.hstsDoble === true)
         h.append("strict-transport-security", "max-age=31536000; includeSubDomains; preload");
       const scripts =
@@ -132,5 +136,51 @@ describe("comprovació de la publicació", () => {
         "tipus.d.ts",
       ]),
     ).toEqual(["src/proxy.ts", ".env.local", "x/.env", "package.json", "README.md", "m.sql"]);
+  });
+
+  describe("HSTS segons l'host", () => {
+    const netlify = { hostNetlifyApp: true };
+    const delNetlify = "max-age=31536000; includeSubDomains; preload";
+
+    it("reconeix només els hosts *.netlify.app", () => {
+      expect(esHostNetlifyApp("atles-refranys.netlify.app")).toBe(true);
+      expect(esHostNetlifyApp("atles.cat")).toBe(false);
+      expect(esHostNetlifyApp("127.0.0.1")).toBe(false);
+      expect(esHostNetlifyApp("netlify.app.atles.cat")).toBe(false);
+    });
+
+    it("a *.netlify.app accepta l'HSTS de Netlify", async () => {
+      expect(await errorsPublicacio(lloc({ hsts: delNetlify }), netlify)).toEqual([]);
+      expect(await errorsPublicacio(lloc({ hsts: "max-age=63072000; includeSubDomains" }), netlify)).toEqual(
+        [],
+      );
+    });
+
+    it("a *.netlify.app rebutja un HSTS dèbil, sense includeSubDomains o duplicat, i explica com corregir-ho", () => {
+      const errors = (valor: string | null) =>
+        errorsHstsNetlifyApp(
+          new Headers(valor === null ? {} : { "strict-transport-security": valor }),
+          "prova",
+        ).join("\n");
+      expect(errors("max-age=300; includeSubDomains")).toMatch(/max-age ha de ser almenys 31536000/);
+      expect(errors("max-age=31536000")).toMatch(/li falta includeSubDomains/);
+      expect(errors("max-age=31536000; includeSubDomains, max-age=63072000; includeSubDomains")).toMatch(
+        /surt duplicat.*Si no és així, revisa/,
+      );
+      expect(errors(null)).toMatch(/falta strict-transport-security/);
+    });
+
+    it("amb domini propi o en local exigeix el valor exacte de src/seguretat/capcaleres.ts", async () => {
+      const errors = (await errorsPublicacio(lloc({ hsts: delNetlify }))).join("\n");
+      expect(errors).toMatch(/Strict-Transport-Security val «max-age=31536000; includeSubDomains; preload»/);
+      expect(errors).toMatch(/hauria de valer «max-age=63072000; includeSubDomains»/);
+    });
+
+    it("a *.netlify.app la resta de capçaleres continuen exigint-se exactes", async () => {
+      const errors = (await errorsPublicacio(lloc({ hsts: delNetlify, hstsDoble: true }), netlify)).join(
+        "\n",
+      );
+      expect(errors).toMatch(/surt duplicat/);
+    });
   });
 });

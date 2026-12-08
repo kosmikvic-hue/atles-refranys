@@ -1,12 +1,15 @@
 # Desplegament a Netlify
 
 **Estat (8-12-2026):** Daniel va aprovar publicar a `atles-refranys.netlify.app`, sense domini. El primer intent (desplegament `6b1791f2cbeb56417122a71e`) va publicar els fitxers font perquè el projecte no tenia ordre de compilació; es va substituir per una pàgina estàtica «en preparació». Des d’aleshores:
+
 - `netlify.toml` fixa `pnpm build`, `publish = ".next"`, Node (`.nvmrc`) i pnpm (`packageManager`). L’adaptador oficial de Next.js (OpenNext, `@netlify/plugin-nextjs`) **s’ha de fixar** (`devDependencies` amb versió exacta i `[[plugins]]` a `netlify.toml`): sense això, el desplegament per zip del 8-12-2026 va publicar `.next` en brut, sense funcions (`plugin_state: none`), tot i que en local l’adaptador s’aplicava sol. La [documentació de Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) («Reverting to an older adapter version») descriu aquesta via. `tests/arquitectura/desplegament.test.ts` ho comprova.
 - `pnpm comprova:publicacio <URL | carpeta>` falla si es serveixen fitxers font o `.env*`, o si les capçaleres de seguretat falten, canvien o surten duplicades. La CI l’executa contra `next start`; s’ha de passar també contra la URL publicada després de cada desplegament.
 - Desplegar **sempre** des d’una exportació neta (`git archive <commit>` a `/tmp`, comprovant que no hi ha cap `.env*` llevat de `.env.example` i passant-hi gitleaks), **mai** des de la carpeta de treball: `deploy-site` comprimeix la carpeta on s’executa i només exclou `.env`, no `.env.local` ni `.local/`.
 
 ## Llista obligatòria abans de qualsevol desplegament (Daniel, 8-12-2026: «les coses s'han de fer bé»)
+
 Tots els passos es fan en local, a partir d'un `git archive` del commit que es vol publicar (a `/tmp`, sense cap `.env*` llevat de `.env.example`, amb gitleaks net). No es desplega res fins que tots passin. La CLI de Netlify (`netlify-cli`) i `@netlify/blobs` són a `devDependencies` amb versió exacta: no cal ni s'ha d'iniciar sessió. `pnpm.overrides` (package.json) puja `tar` (8.1.5), `glob` (14.0.8) i `minimatch` (11.0.11) només dins l'arbre de `netlify-cli` (pares `@mapbox/node-pre-gyp`, `@netlify/edge-bundler`, `@vercel/nft`, `@netlify/build`, `@netlify/build-info`, `@netlify/zip-it-and-ship-it` i `readdir-glob`, que només hi arriben per `netlify-cli`): les versions que portava tenien 26 vulnerabilitats conegudes segons OSV-Scanner (8-12-2026). Netlify compila al seu servidor amb les seves eines, no amb aquesta CLI.
+
 1. CI verda al primer intent sobre aquest commit (inclou els passos 2, 3 i 4 en Linux net i OSV-Scanner sobre el lockfile).
 2. `pnpm install --frozen-lockfile` i `pnpm exec netlify build --offline` (amb les variables de Supabase carregades). Ha de dir «Using Next.js Runtime», executar `pnpm build` i empaquetar la funció `___netlify-server-handler` i la funció edge `___netlify-edge-handler-node-middleware`.
 3. `pnpm comprova:publicacio .netlify/static`: és la carpeta que es publica de debò (l'adaptador la posa com a carpeta de publicació en acabar la compilació i després restaura `.next`).
@@ -16,7 +19,14 @@ Tots els passos es fan en local, a partir d'un `git archive` del commit que es v
 7. Només aleshores, `deploy-site` des de la carpeta del `git archive`; llegeix el resum (`plugin_state`, funcions, funcions edge) i passa tot seguit `pnpm comprova:publicacio https://atles-refranys.netlify.app`, **sense** `--emulador-netlify-serve` (la coincidència del nonce és obligatòria contra la URL real). Després, la prova amb navegador a la URL real (portada, mapa amb punts, una fitxa i `/privacitat`, sense errors de consola ni de CSP), els refranys despectius i els fitxers font amb 404. Si alguna cosa falla, torna a desplegar de seguida la pàgina estàtica (`/tmp/atles-estatica`) i comprova amb curl que els fitxers font i `BUILD_ID` donen 404.
 8. No s'aturen processos per nom (`pkill`, `killall`): només el PID propi.
 
+## HSTS segons l'host (8-12-2026)
+
+- **Domini propi o local:** `pnpm comprova:publicacio` exigeix exactament el valor de `src/seguretat/capcaleres.ts` (`max-age=63072000; includeSubDomains`).
+- **Hosts `*.netlify.app` (només aquests):** Netlify hi posa el seu propi HSTS, `max-age=31536000; includeSubDomains; preload`, i substitueix el nostre ([anunci de Netlify, 2020](https://answers.netlify.com/t/security-headers-adding-includesubdomains-and-preload-to-strict-transport-security-header-to-sites-with-default-domain-name/19706); observat al desplegament `6b17a2205fa6c898deec0597` del 8-12-2026). La comprovació hi exigeix l'HSTS present, un sol valor (sense duplicats), `max-age` ≥ 31536000 i `includeSubDomains`; `preload` s'accepta. Les altres capçaleres continuen exactes.
+- L'script decideix pel nom de l'host de la URL; no hi ha cap opció per desactivar-ho. Amb un domini propi, l'HSTS torna a ser el nostre i la comprovació l'exigeix exacte.
+
 ## El nonce sota `netlify serve` (efecte de l'emulador, causa confirmada el 8-12-2026)
+
 - **Què passa:** amb `netlify serve --offline`, la capçalera CSP i els `<script>` porten nonces diferents.
 - **Causa (provada amb un registre temporal a `src/proxy.ts` en una còpia a `/tmp`):** `src/proxy.ts` s'executa dues vegades. Primer a la funció edge `___netlify-edge-handler-node-middleware` (Deno), que genera el nonce de la capçalera. Després dins la funció de servidor, cridat per `NextNodeServer.handleCatchallMiddlewareRequest` → `runMiddleware`, que en genera un altre per a l'HTML.
 - **Per què la funció de servidor l'executa:** l'adaptador (`@netlify/plugin-nextjs` 5.16.11, `dist/build/content/server.js`) desactiva el proxy dins la funció posant el matcher `(?!.*)` a la còpia de `functions-config-manifest.json` del paquet de la funció ([PR #2249](https://github.com/netlify/next-runtime/pull/2249)). Però el servidor de la funció arrenca Next amb `dir: process.cwd()` (`dist/run/handlers/server.js`). L'emulador local fa servir com a directori de treball l'arrel del lloc, i allà llegeix el `.next` original, que no té el matcher desactivat.
@@ -24,23 +34,28 @@ Tots els passos es fan en local, a partir d'un `git archive` del commit que es v
 - `src/proxy.ts` no s'ha canviat per l'emulador. Contra la URL real, `pnpm comprova:publicacio` exigeix la coincidència.
 
 ## Situació actual
+
 - Hi ha un projecte de Netlify, `atles-refranys` (id `97473be6-f0ed-41bf-9e13-d4fcc10fb616`), a l’equip «Team Kosmik», **sense repositori enllaçat**; els desplegaments són manuals amb el connector (vegeu l’estat de dalt).
 - Variables del projecte: `SUPABASE_URL` i `SUPABASE_ANON_KEY` (clau publicable). No hi ha cap clau de servei.
 
 ## Es pot desplegar sense enllaçar GitHub?
+
 **Sí, amb la CLI de Netlify en mode manual.** La documentació oficial diu que es pot desplegar un lloc manualment, sense desplegament continu, pujant els fitxers directament des de la carpeta local, i que si les compilacions estan aturades els desplegaments manuals són l’única manera d’actualitzar el lloc ([Get started with Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/), apartat «Manual deploys»).
 
 ### Esborrany (previsualització) o producció
+
 - Per defecte, `netlify deploy` crea un **desplegament d’esborrany** en una URL única de previsualització; no toca el lloc publicat.
 - `netlify deploy --prod` desplega a **producció** (la URL principal del lloc).
 - Font: [referència de `netlify deploy`](https://github.com/netlify/cli/blob/main/docs/commands/deploy.md) i la guia de la CLI citada més amunt.
 
 ### Next.js
+
 - Des de la CLI 21.0.0 (6-5-2025), `netlify deploy` executa la compilació abans de desplegar per defecte; `--no-build` ho evita ([changelog CLI v21.0.0](https://www.netlify.com/changelog/2025-05-06-cli-v21-0-0/)).
 - Amb Next.js (adaptador OpenNext), l’equip d’OpenNext-Netlify indica que **no** s’ha de fer `netlify build` i després `netlify deploy` per separat, perquè els recursos estàtics poden desaparèixer; cal fer la compilació i el desplegament en una sola ordre ([issue #2501](https://github.com/opennextjs/opennextjs-netlify/issues/2501)).
 - Per tant, quan hi hagi autorització: `netlify deploy --site 97473be6-f0ed-41bf-9e13-d4fcc10fb616` per a un esborrany. `--prod` només amb el sí de Daniel.
 
 ### Com s’autentica la CLI (no s’ha fet)
+
 - `netlify login`: obre el navegador i desa la sessió a la màquina.
 - O bé un testimoni d’accés personal a la variable d’entorn `NETLIFY_AUTH_TOKEN`, o el senyalador `--auth` (referència de `netlify deploy`).
 - Per triar el projecte sense enllaçar la carpeta de manera permanent es pot fer servir `--site <id>`. `netlify link` desa l’enllaç local a `.netlify/state.json` (ignorat per git); això **no** connecta el repositori de GitHub a Netlify.
@@ -51,6 +66,7 @@ Tots els passos es fan en local, a partir d'un `git archive` del commit que es v
 **Operació `deploy-site`** (dins l’eina `netlify-deploy-services-updater`). Esquema llegit amb `GetDynamicTools`, sense cridar-la: l’únic paràmetre és `siteId`. No hi ha cap opció per triar esborrany o producció, ni cap carpeta o branca d’origen.
 
 **Què diu el codi font del servidor MCP oficial de Netlify** ([github.com/netlify/netlify-mcp](https://github.com/netlify/netlify-mcp), fitxer `src/tools/deploy-tools/deploy-site.ts`, revisat el 8-12-2026):
+
 - Descripció: «Deploy a project to an existing Netlify site **and publish it, making it what visitors see**».
 - En el servidor remot (el del connector), l’operació **no puja res ella mateixa**: retorna una ordre `npx -y @netlify/mcp@latest --site-id <id> --proxy-path "<url amb un testimoni de pujada vàlid 30 minuts>"` que s’ha d’executar **dins la carpeta del codi**. Aquesta ordre (`netlify-mcp.ts`: `deployDirectory = process.cwd()`) comprimeix la carpeta i la puja a `POST /api/v1/sites/{site_id}/builds`, sense `draft=true` ni `branch`.
 - Segons l’especificació de l’API ([netlify/open-api, `swagger.yml`](https://github.com/netlify/open-api/blob/master/swagger.yml), operació `createSiteBuild`): «If no branch is specified, it is treated as a production deploy»; `draft` «creates a draft deploy … never published».
@@ -60,6 +76,7 @@ Tots els passos es fan en local, a partir d'un `git archive` del commit que es v
 **Via per a un esborrany:** la CLI de Netlify, `netlify deploy` sense `--prod` (vegeu més amunt). Per autenticar-la sense que Daniel doni cap contrasenya a un agent: Daniel crea un **testimoni d’accés personal** al seu compte de Netlify (segons el README del servidor MCP: User settings → OAuth → New access token) i el desa com a secret a la variable d’entorn `NETLIFY_AUTH_TOKEN` de la box, o bé inicia sessió ell mateix amb `netlify login` al navegador. No s’ha creat cap testimoni ni s’ha autenticat la CLI.
 
 ## Punts de parada
+
 1. Cap desplegament (esborrany o producció) sense el sí de Daniel.
 2. No enllaçar el repositori de GitHub a Netlify.
 3. El Director de Seguretat revisa abans de publicar.

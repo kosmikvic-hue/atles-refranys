@@ -46,9 +46,39 @@ export async function errorsFitxersFont(obte: Obtenidor): Promise<string[]> {
   return errors;
 }
 
-export function errorsCapcaleres(capcaleres: Headers, context: string, ambCsp: boolean): string[] {
+const HSTS = "strict-transport-security";
+const HSTS_MINIM_NETLIFY_APP = 31_536_000;
+
+export const esHostNetlifyApp = (hostname: string): boolean => hostname.endsWith(".netlify.app");
+
+export function errorsHstsNetlifyApp(capcaleres: Headers, context: string): string[] {
+  const valor = capcaleres.get(HSTS);
+  const com =
+    "Netlify posa l'HSTS als hosts *.netlify.app i substitueix el nostre; ha de tenir un únic valor amb max-age d'un any o més i includeSubDomains (https://answers.netlify.com/t/19706). Si no és així, revisa si una altra capa (netlify.toml, next.config.ts) en posa un de segon.";
+  if (valor === null) return [`${context}: falta ${HSTS}. ${com}`];
+  const maxAge = /(?:^|;)\s*max-age=(\d+)\s*(?:;|$)/i.exec(valor)?.[1];
   const errors: string[] = [];
+  if (valor.includes(",")) errors.push(`${context}: ${HSTS} surt duplicat («${valor}»). ${com}`);
+  else {
+    if (maxAge === undefined || Number(maxAge) < HSTS_MINIM_NETLIFY_APP)
+      errors.push(
+        `${context}: ${HSTS} val «${valor}» i el max-age ha de ser almenys ${String(HSTS_MINIM_NETLIFY_APP)}. ${com}`,
+      );
+    if (!/(?:^|;)\s*includeSubDomains\s*(?:;|$)/i.test(valor))
+      errors.push(`${context}: ${HSTS} val «${valor}» i li falta includeSubDomains. ${com}`);
+  }
+  return errors;
+}
+
+export function errorsCapcaleres(
+  capcaleres: Headers,
+  context: string,
+  ambCsp: boolean,
+  hostNetlifyApp = false,
+): string[] {
+  const errors: string[] = hostNetlifyApp ? errorsHstsNetlifyApp(capcaleres, context) : [];
   for (const [nom, esperat] of Object.entries(CAPCALERES_SEGURETAT)) {
+    if (hostNetlifyApp && nom.toLowerCase() === HSTS) continue;
     const valor = capcaleres.get(nom);
     if (valor === null)
       errors.push(`${context}: falta ${nom}. Ha de valer «${esperat}» (src/seguretat/capcaleres.ts).`);
@@ -96,6 +126,8 @@ export function errorsNonceScripts(html: string, nonce: string, context: string)
 export interface OpcionsPublicacio {
   /** Només contra `netlify serve`: vegeu docs/desplegament.md, «Llista obligatòria», pas 5. */
   readonly emuladorNetlifyServe?: boolean;
+  /** Host *.netlify.app: l'HSTS és el de Netlify (vegeu docs/desplegament.md, «HSTS»). */
+  readonly hostNetlifyApp?: boolean;
 }
 
 async function errorsFitxersFontEmulador(obte: Obtenidor): Promise<string[]> {
@@ -113,7 +145,7 @@ async function errorsFitxersFontEmulador(obte: Obtenidor): Promise<string[]> {
 async function errorsPagina(obte: Obtenidor, ruta: string, opcions: OpcionsPublicacio): Promise<string[]> {
   const resposta = await obte(ruta);
   if (resposta.status !== 200) return [`${ruta} respon ${String(resposta.status)} en lloc de 200.`];
-  const errors = errorsCapcaleres(resposta.headers, `${ruta} (HTML)`, true);
+  const errors = errorsCapcaleres(resposta.headers, `${ruta} (HTML)`, true, opcions.hostNetlifyApp === true);
   const nonce = nonceDe(resposta.headers);
   const html = await resposta.text();
   if (nonce !== null && opcions.emuladorNetlifyServe !== true)
@@ -142,7 +174,7 @@ export async function errorsPublicacio(obte: Obtenidor, opcions: OpcionsPublicac
   for (const ruta of [estatic, "/marca/favicon-32.png"]) {
     const resposta = await obte(ruta);
     if (resposta.status !== 200) errors.push(`${ruta} respon ${String(resposta.status)} en lloc de 200.`);
-    errors.push(...errorsCapcaleres(resposta.headers, ruta, false));
+    errors.push(...errorsCapcaleres(resposta.headers, ruta, false, opcions.hostNetlifyApp === true));
   }
   return errors;
 }

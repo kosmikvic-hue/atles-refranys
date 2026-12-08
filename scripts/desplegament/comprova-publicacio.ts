@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { errorsPublicacio, fitxersFontPublicats } from "./publicacio";
+import { errorsPublicacio, esHostNetlifyApp, fitxersFontPublicats } from "./publicacio";
 
 function fitxers(carpeta: string): string[] {
   return readdirSync(carpeta).flatMap((nom) => {
@@ -27,7 +27,7 @@ for (const desti of arguments_) {
       ...(await errorsPublicacio(
         (ruta) =>
           fetch(new URL(ruta, base), { redirect: "manual", headers: { "accept-encoding": "identity" } }),
-        { emuladorNetlifyServe },
+        { emuladorNetlifyServe, hostNetlifyApp: esHostNetlifyApp(base.hostname) },
       )),
     );
   } else {
