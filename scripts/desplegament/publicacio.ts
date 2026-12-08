@@ -113,14 +113,38 @@ const esMarcadorDeNext = (cos: string): boolean => {
   }
 };
 
-export function errorsNonceScripts(html: string, nonce: string, context: string): string[] {
+export const CAMI_HUD_NETLIFY = "/.netlify/scripts/hud";
+const SRC_HUD_NETLIFY = /\ssrc="\/\.netlify\/scripts\/hud(?:\?[^"#]*)?"/;
+const COM_HUD =
+  "L'excepció de l'insígnia «Powered by Netlify» és PROVISIONAL i només val a *.netlify.app, per a un sol <script src=\"/.netlify/scripts/hud…\"> per pàgina (vegeu docs/desplegament.md, «Insígnia de Netlify»). Es treu quan Daniel apagui l'insígnia al tauler o quan hi hagi domini propi.";
+
+export const esScriptHudNetlify = (etiqueta: string): boolean => SRC_HUD_NETLIFY.test(etiqueta);
+
+export function errorsNonceScripts(
+  html: string,
+  nonce: string,
+  context: string,
+  hostNetlifyApp = false,
+): string[] {
   const scripts = html.match(/<script\b[^>]*>/g) ?? [];
   if (scripts.length === 0) return [`${context}: no hi ha cap <script> per comprovar el nonce.`];
-  const sense = scripts.filter((s) => !s.includes(`nonce="${nonce}"`)).length;
-  if (sense === 0) return [];
-  return [
-    `${context}: ${String(sense)} de ${String(scripts.length)} <script> no porten el nonce de la capçalera CSP («${nonce}»), i el navegador els bloquejarà. El nonce de l'HTML ha de sortir del mateix proxy que posa la capçalera: src/proxy.ts s'ha d'executar una sola vegada per petició (a Netlify, només a la funció edge; vegeu docs/desplegament.md).`,
-  ];
+  const sense = scripts.filter((s) => !s.includes(`nonce="${nonce}"`));
+  const hud = sense.filter(esScriptHudNetlify);
+  const errors: string[] = [];
+  if (hud.length > 0 && !hostNetlifyApp)
+    errors.push(
+      `${context}: hi ha ${String(hud.length)} <script> de l'insígnia de Netlify sense nonce fora d'un host *.netlify.app. ${COM_HUD}`,
+    );
+  if (hostNetlifyApp && hud.length > 1)
+    errors.push(
+      `${context}: hi ha ${String(hud.length)} <script> de l'insígnia de Netlify; se n'accepta com a màxim un. ${COM_HUD}`,
+    );
+  const altres = sense.filter((s) => !esScriptHudNetlify(s));
+  if (altres.length > 0)
+    errors.push(
+      `${context}: ${String(altres.length)} de ${String(scripts.length)} <script> no porten el nonce de la capçalera CSP («${nonce}»), i el navegador els bloquejarà. El nonce de l'HTML ha de sortir del mateix proxy que posa la capçalera: src/proxy.ts s'ha d'executar una sola vegada per petició (a Netlify, només a la funció edge; vegeu docs/desplegament.md).`,
+    );
+  return errors;
 }
 
 export interface OpcionsPublicacio {
@@ -149,7 +173,7 @@ async function errorsPagina(obte: Obtenidor, ruta: string, opcions: OpcionsPubli
   const nonce = nonceDe(resposta.headers);
   const html = await resposta.text();
   if (nonce !== null && opcions.emuladorNetlifyServe !== true)
-    errors.push(...errorsNonceScripts(html, nonce, ruta));
+    errors.push(...errorsNonceScripts(html, nonce, ruta, opcions.hostNetlifyApp === true));
   return errors;
 }
 

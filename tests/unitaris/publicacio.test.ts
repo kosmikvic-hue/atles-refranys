@@ -5,6 +5,7 @@ import {
   errorsPublicacio,
   errorsHstsNetlifyApp,
   esHostNetlifyApp,
+  esScriptHudNetlify,
   fitxersFontPublicats,
 } from "../../scripts/desplegament/publicacio";
 import type { Obtenidor } from "../../scripts/desplegament/publicacio";
@@ -22,6 +23,7 @@ interface OpcionsLloc {
   nonceFix?: boolean;
   hstsDoble?: boolean;
   hsts?: string;
+  scriptsExtra?: string;
   nonceHtmlAltre?: string;
   senseScripts?: boolean;
 }
@@ -41,7 +43,7 @@ function lloc(opcions: OpcionsLloc = {}): Obtenidor {
       const scripts =
         opcions.senseScripts === true
           ? ""
-          : `<script src="/_next/static/chunks/a.js" nonce="${opcions.nonceHtmlAltre ?? nonce}"></script>`;
+          : `<script src="/_next/static/chunks/a.js" nonce="${opcions.nonceHtmlAltre ?? nonce}"></script>${opcions.scriptsExtra ?? ""}`;
       return Promise.resolve(
         new Response(`<html><link href="/_next/static/css/a.css">${scripts}</html>`, { headers: h }),
       );
@@ -181,6 +183,45 @@ describe("comprovació de la publicació", () => {
         "\n",
       );
       expect(errors).toMatch(/surt duplicat/);
+    });
+  });
+
+  describe("insígnia de Netlify (excepció PROVISIONAL)", () => {
+    const HUD =
+      '<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-account-tier="free"></script>';
+    const netlify = { hostNetlifyApp: true };
+    const delNetlify = "max-age=31536000; includeSubDomains; preload";
+
+    it("reconeix només el camí exacte /.netlify/scripts/hud", () => {
+      expect(esScriptHudNetlify(HUD)).toBe(true);
+      expect(esScriptHudNetlify('<script src="/.netlify/scripts/hud">')).toBe(true);
+      expect(esScriptHudNetlify('<script src="/.netlify/scripts/hud2?variant=public">')).toBe(false);
+      expect(esScriptHudNetlify('<script src="/.netlify/scripts/hud/x.js">')).toBe(false);
+      expect(esScriptHudNetlify('<script src="https://evil.example/.netlify/scripts/hud">')).toBe(false);
+      expect(esScriptHudNetlify('<script src="/a/.netlify/scripts/hud">')).toBe(false);
+    });
+
+    it("a *.netlify.app accepta un sol script de l'insígnia sense nonce", async () => {
+      expect(await errorsPublicacio(lloc({ hsts: delNetlify, scriptsExtra: HUD }), netlify)).toEqual([]);
+    });
+
+    it("rebutja un segon script de l'insígnia", async () => {
+      expect(
+        (await errorsPublicacio(lloc({ hsts: delNetlify, scriptsExtra: HUD + HUD }), netlify)).join("\n"),
+      ).toMatch(/com a màxim un.*PROVISIONAL/);
+    });
+
+    it("rebutja l'insígnia fora de *.netlify.app", async () => {
+      expect((await errorsPublicacio(lloc({ scriptsExtra: HUD }))).join("\n")).toMatch(
+        /fora d'un host \*\.netlify\.app/,
+      );
+    });
+
+    it("a *.netlify.app rebutja qualsevol altre script sense nonce", async () => {
+      const altre = '<script src="/.netlify/scripts/hud2?variant=public"></script>';
+      expect(
+        (await errorsPublicacio(lloc({ hsts: delNetlify, scriptsExtra: HUD + altre }), netlify)).join("\n"),
+      ).toMatch(/1 de 3 <script> no porten el nonce/);
     });
   });
 });

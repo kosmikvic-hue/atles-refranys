@@ -25,6 +25,7 @@
     "local:entorn": "tsx scripts/local/genera-entorn.ts",
     "captures": "tsx scripts/captures/fes-captures.ts",
     "comprova:publicacio": "tsx scripts/desplegament/comprova-publicacio.ts",
+    "comprova:navegador": "tsx scripts/desplegament/comprova-navegador.ts",
     "comprova:funcio-netlify": "tsx scripts/desplegament/comprova-funcio-netlify.ts",
     "verifica": "pnpm lint && pnpm typecheck && pnpm test"
   },

@@ -131,6 +131,8 @@ function pintaCapes(
   });
 }
 
+const CAPES_DE_PUNTS = ["zones", "viquidites", "comunitat"] as const;
+
 export function MapaAtles({
   punts,
   capa,
@@ -141,6 +143,7 @@ export function MapaAtles({
   resum: string;
 }) {
   const [estat, setEstat] = useState<Estat>("carregant");
+  const [puntsVisibles, setPuntsVisibles] = useState<number | null>(null);
 
   const contenidor = useCallback(
     (node: HTMLDivElement | null) => {
@@ -172,6 +175,7 @@ export function MapaAtles({
         pintaCapes(mapa, estil, punts, capa);
         const enAcabarDePintar = () => {
           mapa.off("idle", enAcabarDePintar);
+          setPuntsVisibles(mapa.queryRenderedFeatures({ layers: [...CAPES_DE_PUNTS] }).length);
           setEstat("carregat");
         };
         mapa.on("idle", enAcabarDePintar);
@@ -187,7 +191,7 @@ export function MapaAtles({
   );
 
   return (
-    <div className={estils.marcMapa} data-estat={estat}>
+    <div className={estils.marcMapa} data-estat={estat} data-punts-visibles={puntsVisibles ?? undefined}>
       <div ref={contenidor} className={estils.mapa} />
       {estat === "error" ? (
         <p className={estils.error} role="status">
