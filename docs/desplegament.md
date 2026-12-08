@@ -25,9 +25,18 @@
 - Per triar el projecte sense enllaçar la carpeta de manera permanent es pot fer servir `--site <id>`. `netlify link` desa l’enllaç local a `.netlify/state.json` (ignorat per git); això **no** connecta el repositori de GitHub a Netlify.
 - No s’ha creat cap testimoni ni s’ha iniciat sessió.
 
-## Connector de Netlify (user-Netlify)
-- Les eines disponibles permeten llegir projectes i desplegaments, i l’eina de desplegament només rep l’identificador del projecte: no permet triar entre esborrany i producció ni pujar fitxers des de la box de manera controlada.
-- Per això, la via recomanada per a desplegaments manuals és la CLI, sempre amb autorització.
+## Connector de Netlify (user-Netlify): investigació del 8-12-2026, sense executar res
+
+**Operació `deploy-site`** (dins l’eina `netlify-deploy-services-updater`). Esquema llegit amb `GetDynamicTools`, sense cridar-la: l’únic paràmetre és `siteId`. No hi ha cap opció per triar esborrany o producció, ni cap carpeta o branca d’origen.
+
+**Què diu el codi font del servidor MCP oficial de Netlify** ([github.com/netlify/netlify-mcp](https://github.com/netlify/netlify-mcp), fitxer `src/tools/deploy-tools/deploy-site.ts`, revisat el 8-12-2026):
+- Descripció: «Deploy a project to an existing Netlify site **and publish it, making it what visitors see**».
+- En el servidor remot (el del connector), l’operació **no puja res ella mateixa**: retorna una ordre `npx -y @netlify/mcp@latest --site-id <id> --proxy-path "<url amb un testimoni de pujada vàlid 30 minuts>"` que s’ha d’executar **dins la carpeta del codi**. Aquesta ordre (`netlify-mcp.ts`: `deployDirectory = process.cwd()`) comprimeix la carpeta i la puja a `POST /api/v1/sites/{site_id}/builds`, sense `draft=true` ni `branch`.
+- Segons l’especificació de l’API ([netlify/open-api, `swagger.yml`](https://github.com/netlify/open-api/blob/master/swagger.yml), operació `createSiteBuild`): «If no branch is specified, it is treated as a production deploy»; `draft` «creates a draft deploy … never published».
+
+**Conclusió:** `deploy-site` del connector **publica a producció**; no fa un esborrany de previsualització. El codi surt de la carpeta local on s’executa l’ordre retornada (no del repositori de GitHub, que no està enllaçat). No s’ha executat ni l’operació ni l’ordre.
+
+**Via per a un esborrany:** la CLI de Netlify, `netlify deploy` sense `--prod` (vegeu més amunt). Per autenticar-la sense que Daniel doni cap contrasenya a un agent: Daniel crea un **testimoni d’accés personal** al seu compte de Netlify (segons el README del servidor MCP: User settings → OAuth → New access token) i el desa com a secret a la variable d’entorn `NETLIFY_AUTH_TOKEN` de la box, o bé inicia sessió ell mateix amb `netlify login` al navegador. No s’ha creat cap testimoni ni s’ha autenticat la CLI.
 
 ## Punts de parada
 1. Cap desplegament (esborrany o producció) sense el sí de Daniel.

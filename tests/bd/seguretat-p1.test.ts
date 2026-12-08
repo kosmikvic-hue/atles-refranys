@@ -26,27 +26,33 @@ const ROLS_SENSE_ESCRIPTURA = ["anon", "authenticated"] as const;
 const EXCEPCIONS_ESCRIPTURA: readonly string[] = [];
 
 describe("B1-bis: ni anon ni authenticated poden escriure a cap taula ni seqüència de public", () => {
-  it("cap permís d'escriptura (taula, columna o TRUNCATE) a cap taula de public", async () => {
+  it("cap permís d'escriptura efectiu (taula, columna, TRUNCATE, REFERENCES o TRIGGER) a cap taula ni vista de public", async () => {
     const { rows } = await pool.query<{ permis: string }>(
-      `select grantee || ':' || table_name || ':' || privilege_type as permis
-         from information_schema.table_privileges
-        where table_schema = 'public' and grantee = any($1)
-          and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
+      `select r.rolname || ':' || c.relname || ':' || p.privilegi as permis
+         from pg_class c
+         cross join pg_roles r
+         cross join (values ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) p(privilegi)
+        where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+          and r.rolname = any($1)
+          and (
+            has_table_privilege(r.oid, c.oid, p.privilegi)
+            or (p.privilegi in ('INSERT', 'UPDATE', 'REFERENCES')
+                and has_any_column_privilege(r.oid, c.oid, p.privilegi))
+          )
        union
-       select grantee || ':' || table_name || '.' || column_name || ':' || privilege_type
-         from information_schema.column_privileges
-        where table_schema = 'public' and grantee = any($1)
-          and privilege_type in ('INSERT', 'UPDATE')
-       order by 1`,
+       select 'objectes-comprovats:' || count(*) from pg_class c
+        where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+       having count(*) = 0
+        order by 1`,
       [[...ROLS_SENSE_ESCRIPTURA]],
     );
     expect(
       rows.map((r) => r.permis).filter((p) => !EXCEPCIONS_ESCRIPTURA.includes(p)),
-      "Hi ha permisos d'escriptura d'anon o authenticated a taules de public. Retira'ls amb una migració: «revoke insert, update, delete, truncate on all tables in schema public from anon, authenticated;» (segona revisió P1, B1-bis). Si una excepció és volguda, afegeix-la a EXCEPCIONS_ESCRIPTURA amb la decisió que l'autoritza.",
+      "anon o authenticated tenen un permís d'escriptura efectiu a una taula o vista de public (també si ve de PUBLIC). Retira'l amb una migració: «revoke insert, update, delete, truncate, references, trigger on all tables in schema public from anon, authenticated, public;» (tercera revisió P1, punt 1). «objectes-comprovats:0» vol dir que la consulta no ha trobat cap taula: revisa la connexió. Si una excepció és volguda, afegeix-la a EXCEPCIONS_ESCRIPTURA amb la decisió que l'autoritza.",
     ).toEqual([]);
   });
 
-  it("cap permís d'ús ni d'actualització a cap seqüència de public", async () => {
+  it("cap permís d'ús ni d'actualització efectiu a cap seqüència de public", async () => {
     const { rows } = await pool.query<{ permis: string }>(
       `select r.rolname || ':' || c.relname || ':' || p.privilegi as permis
          from pg_class c
@@ -55,12 +61,16 @@ describe("B1-bis: ni anon ni authenticated poden escriure a cap taula ni seqüè
         where c.relnamespace = 'public'::regnamespace and c.relkind = 'S'
           and r.rolname = any($1)
           and has_sequence_privilege(r.oid, c.oid, p.privilegi)
+       union
+       select 'sequencies-comprovades:' || count(*) from pg_class c
+        where c.relnamespace = 'public'::regnamespace and c.relkind = 'S'
+       having count(*) = 0
         order by 1`,
       [[...ROLS_SENSE_ESCRIPTURA]],
     );
     expect(
       rows.map((r) => r.permis).filter((p) => !EXCEPCIONS_ESCRIPTURA.includes(p)),
-      "anon o authenticated poden fer servir seqüències de public. Retira-ho amb «revoke usage, update on all sequences in schema public from anon, authenticated;» (segona revisió P1, B1-bis).",
+      "anon o authenticated poden fer servir una seqüència de public (també si el permís ve de PUBLIC). Retira-ho amb «revoke usage, update on all sequences in schema public from anon, authenticated, public;» (tercera revisió P1, punt 1). «sequencies-comprovades:0» vol dir que la consulta no ha trobat cap seqüència: revisa la connexió.",
     ).toEqual([]);
   });
 
