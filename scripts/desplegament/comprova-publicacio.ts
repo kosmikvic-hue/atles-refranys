@@ -19,7 +19,11 @@ const errors: string[] = [];
 for (const desti of arguments_) {
   if (/^https?:\/\//.test(desti)) {
     const base = new URL(desti);
-    errors.push(...(await errorsPublicacio((ruta) => fetch(new URL(ruta, base), { redirect: "manual" }))));
+    errors.push(
+      ...(await errorsPublicacio((ruta) =>
+        fetch(new URL(ruta, base), { redirect: "manual", headers: { "accept-encoding": "identity" } }),
+      )),
+    );
   } else {
     errors.push(
       ...fitxersFontPublicats(fitxers(desti).map((f) => relative(desti, f))).map(

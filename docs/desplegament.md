@@ -5,6 +5,18 @@
 - `pnpm comprova:publicacio <URL | carpeta>` falla si es serveixen fitxers font o `.env*`, o si les capçaleres de seguretat falten, canvien o surten duplicades. La CI l’executa contra `next start`; s’ha de passar també contra la URL publicada després de cada desplegament.
 - Desplegar **sempre** des d’una exportació neta (`git archive <commit>` a `/tmp`, comprovant que no hi ha cap `.env*` llevat de `.env.example` i passant-hi gitleaks), **mai** des de la carpeta de treball: `deploy-site` comprimeix la carpeta on s’executa i només exclou `.env`, no `.env.local` ni `.local/`.
 
+## Llista obligatòria abans de qualsevol desplegament (Daniel, 8-12-2026: «les coses s'han de fer bé»)
+Tots els passos es fan en local, a partir d'un `git archive` del commit que es vol publicar (a `/tmp`, sense cap `.env*` llevat de `.env.example`, amb gitleaks net). No es desplega res fins que tots passin.
+1. CI verda al primer intent sobre aquest commit.
+2. `pnpm install --frozen-lockfile` i `netlify build --offline` (sense iniciar sessió ni autenticar la CLI; el build complet sense `--offline` exigeix compte). Ha de dir «Using Next.js Runtime», executar `pnpm build` i empaquetar la funció `___netlify-server-handler` i la funció edge `___netlify-edge-handler-node-middleware`.
+3. `pnpm comprova:publicacio <carpeta>/.netlify/static`: aquesta és la carpeta que es publica de debò (l'adaptador la posa com a carpeta de publicació en acabar la compilació i després restaura `.next`).
+4. `netlify serve --offline` en local (engega'l amb `setsid`, desa'n el PID i atura'l només amb `kill -- -<PID>`; mai per nom). Comprova portada, mapa, una fitxa i `/privacitat` amb navegador, sense errors de consola ni violacions de CSP, i `pnpm comprova:publicacio http://127.0.0.1:<port>`. Dues coses són pròpies de l'emulador local: serveix `.next` (per això `/package.json` i `/BUILD_ID` hi surten amb 200, amb el contingut de Next) i respon 404 amb `content-encoding: gzip` sense comprimir (l'script demana `accept-encoding: identity`). **El nonce de la CSP ha de coincidir amb el dels `<script>` de l'HTML**: és la comprovació que caldria passar ara mateix (vegeu «Problema obert»).
+5. Només aleshores, `deploy-site` des de la carpeta del `git archive`; llegeix el resum (`plugin_state`, funcions, funcions edge) i passa tot seguit `pnpm comprova:publicacio https://atles-refranys.netlify.app`. Si falla, torna a desplegar de seguida la pàgina estàtica (`/tmp/atles-estatica`) i comprova amb curl que els fitxers font i `BUILD_ID` donen 404.
+6. No s'aturen processos per nom (`pkill`, `killall`): només el PID propi.
+
+## Problema obert (8-12-2026, commit a53672e)
+Amb `netlify serve --offline`, la CSP de la resposta porta un nonce i els `<script>` de l'HTML en porten un altre (tres peticions seguides, tres parelles diferents), i `comprova:publicacio` falla amb «Hi ha scripts de la portada sense el nonce de la CSP». Amb `next start` coincideixen (CI verda). Amb `strict-dynamic`, un nonce que no coincideix impediria carregar el JavaScript al navegador. No s'ha desplegat res mentre no es resolgui. Causa no confirmada: el proxy sembla executar-se dues vegades (a la funció edge i dins la funció de servidor).
+
 ## Situació actual
 - Hi ha un projecte de Netlify, `atles-refranys` (id `97473be6-f0ed-41bf-9e13-d4fcc10fb616`), a l’equip «Team Kosmik», **sense repositori enllaçat**; els desplegaments són manuals amb el connector (vegeu l’estat de dalt).
 - Variables del projecte: `SUPABASE_URL` i `SUPABASE_ANON_KEY` (clau publicable). No hi ha cap clau de servei.
