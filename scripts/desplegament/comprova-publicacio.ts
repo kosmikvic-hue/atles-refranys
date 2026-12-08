@@ -1,8 +1,10 @@
 import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
+  errorsHostDominiPropi,
   errorsPublicacio,
   errorsRegistreSupabase,
+  esHostDominiPropi,
   esHostNetlifyApp,
   fitxersFontPublicats,
 } from "./publicacio";
@@ -30,12 +32,18 @@ const errors: string[] = [];
 for (const desti of arguments_) {
   if (/^https?:\/\//.test(desti)) {
     const base = new URL(desti);
+    const obte = (ruta: string) =>
+      fetch(new URL(ruta, base), { redirect: "manual", headers: { "accept-encoding": "identity" } });
+    if (esHostDominiPropi(base.hostname)) {
+      const host = errorsHostDominiPropi(base, await obte("/"));
+      errors.push(...host.errors);
+      if (host.errors.length > 0 || host.redirigeix) continue;
+    }
     errors.push(
-      ...(await errorsPublicacio(
-        (ruta) =>
-          fetch(new URL(ruta, base), { redirect: "manual", headers: { "accept-encoding": "identity" } }),
-        { emuladorNetlifyServe, hostNetlifyApp: esHostNetlifyApp(base.hostname) },
-      )),
+      ...(await errorsPublicacio(obte, {
+        emuladorNetlifyServe,
+        hostNetlifyApp: esHostNetlifyApp(base.hostname),
+      })),
     );
   } else {
     errors.push(

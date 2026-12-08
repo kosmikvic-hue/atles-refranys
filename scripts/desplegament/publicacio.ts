@@ -1,3 +1,4 @@
+import { COM_CONFIGURAR_PAYPAL, enllacPaypalValid } from "../../src/domini/donacions";
 import { CAPCALERES_SEGURETAT } from "../../src/seguretat/capcaleres";
 
 export type Obtenidor = (ruta: string) => Promise<Response>;
@@ -50,6 +51,48 @@ const HSTS = "strict-transport-security";
 const HSTS_MINIM_NETLIFY_APP = 31_536_000;
 
 export const esHostNetlifyApp = (hostname: string): boolean => hostname.endsWith(".netlify.app");
+
+export const DOMINI_PROPI = "atlesderefranys.cat";
+export const HOSTS_DOMINI_PROPI: readonly string[] = [DOMINI_PROPI, `www.${DOMINI_PROPI}`];
+export const esHostDominiPropi = (hostname: string): boolean => HOSTS_DOMINI_PROPI.includes(hostname);
+
+const ESTATS_REDIRECCIO = [301, 302, 307, 308];
+
+/** Al domini propi només es comprova l'HTTPS; un host que redirigeix a l'altre host propi es comprova a la destinació. */
+export function errorsHostDominiPropi(
+  base: URL,
+  resposta: Response,
+): { errors: string[]; redirigeix: boolean } {
+  if (base.protocol !== "https:")
+    return {
+      errors: [
+        `${base.href}: el domini propi s'ha de comprovar per https. Fes servir https://${base.hostname}/.`,
+      ],
+      redirigeix: false,
+    };
+  if (!ESTATS_REDIRECCIO.includes(resposta.status)) return { errors: [], redirigeix: false };
+  const desti = resposta.headers.get("location");
+  const urlDesti = desti === null ? null : new URL(desti, base);
+  if (urlDesti === null || urlDesti.protocol !== "https:" || !esHostDominiPropi(urlDesti.hostname))
+    return {
+      errors: [
+        `${base.hostname} redirigeix a «${desti ?? "(sense Location)"}», que no és https ni un dels hosts propis (${HOSTS_DOMINI_PROPI.join(", ")}). Com corregir-ho: al domini de Netlify, el domini principal i www han de redirigir només entre ells (vegeu docs/domini-atlesderefranys.md).`,
+      ],
+      redirigeix: true,
+    };
+  return { errors: [], redirigeix: true };
+}
+
+const ENLLAC_PAYPAL_DONACIONS = /<a\b[^>]*\sdata-enllac-paypal(?:=""|\s|>)[^>]*>/;
+
+export function errorsEnllacPaypal(html: string, ruta: string): string[] {
+  const etiqueta = ENLLAC_PAYPAL_DONACIONS.exec(html)?.[0];
+  const href = etiqueta === undefined ? undefined : /\shref="([^"]*)"/.exec(etiqueta)?.[1];
+  if (enllacPaypalValid(href?.replaceAll("&amp;", "&")) !== null) return [];
+  return [
+    `${ruta}: no hi ha un enllaç de PayPal vàlid (${href === undefined ? "només hi ha el marcador" : `href «${href}»`}). Sense l'enllaç real no es pot publicar. ${COM_CONFIGURAR_PAYPAL}`,
+  ];
+}
 
 export function errorsHstsNetlifyApp(capcaleres: Headers, context: string): string[] {
   const valor = capcaleres.get(HSTS);
@@ -177,7 +220,7 @@ async function errorsPagina(obte: Obtenidor, ruta: string, opcions: OpcionsPubli
   return errors;
 }
 
-export const PAGINES_HTML: readonly string[] = ["/", "/privacitat"];
+export const PAGINES_HTML: readonly string[] = ["/", "/privacitat", "/donacions"];
 
 export async function errorsPublicacio(obte: Obtenidor, opcions: OpcionsPublicacio = {}): Promise<string[]> {
   const errors =
@@ -185,6 +228,7 @@ export async function errorsPublicacio(obte: Obtenidor, opcions: OpcionsPublicac
       ? await errorsFitxersFontEmulador(obte)
       : await errorsFitxersFont(obte);
   for (const ruta of PAGINES_HTML) errors.push(...(await errorsPagina(obte, ruta, opcions)));
+  errors.push(...errorsEnllacPaypal(await (await obte("/donacions")).text(), "/donacions"));
   const primera = await obte("/");
   const segona = await obte("/");
   const nonce = nonceDe(primera.headers);

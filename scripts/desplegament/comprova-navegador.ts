@@ -11,6 +11,7 @@ const PAGINES = [
   { nom: "mapa", ruta: "/lloc/manresa", mapa: true },
   { nom: "fitxa", ruta: "/dita/vq-1e5e2aec15", mapa: true },
   { nom: "privacitat", ruta: "/privacitat", mapa: false },
+  { nom: "donacions", ruta: "/donacions", mapa: false },
 ] as const;
 const FINESTRES = [
   { nom: "390", amplada: 390, alcada: 844, mobil: true },

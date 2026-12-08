@@ -13,6 +13,7 @@ export const RUTES_PUBLIQUES: readonly RutaPublica[] = [
   { nom: "poble", patro: "/lloc/[slug]", cami: "/lloc/manresa" },
   { nom: "fitxa", patro: "/dita/[id]", cami: "/dita/vq-1e5e2aec15" },
   { nom: "privacitat", patro: "/privacitat", cami: "/privacitat" },
+  { nom: "donacions", patro: "/donacions", cami: "/donacions" },
   { nom: "404", patro: null, cami: "/aquesta-ruta-no-existeix" },
 ];
 

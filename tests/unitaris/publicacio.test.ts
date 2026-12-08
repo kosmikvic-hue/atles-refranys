@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { CAPCALERES_SEGURETAT } from "@/seguretat/capcaleres";
 import {
   errorsCapcaleres,
+  errorsEnllacPaypal,
+  errorsHostDominiPropi,
   errorsPublicacio,
+  esHostDominiPropi,
   errorsHstsNetlifyApp,
   esHostNetlifyApp,
   esScriptHudNetlify,
@@ -28,14 +31,22 @@ interface OpcionsLloc {
   scriptsExtra?: string;
   nonceHtmlAltre?: string;
   senseScripts?: boolean;
+  /** Enllaç de /donacions; `null` = només el marcador. Per defecte, un enllaç vàlid de PayPal. */
+  paypal?: string | null;
 }
+
+const PAYPAL_DE_PROVA = "https://www.paypal.com/donate/?hosted_button_id=PROVA";
+const enllacPaypalHtml = (paypal: string | null | undefined): string =>
+  paypal === null
+    ? '<p data-paypal-pendent="">Marcador</p>'
+    : `<a href="${paypal ?? PAYPAL_DE_PROVA}" data-enllac-paypal="">Dona amb PayPal</a>`;
 
 function lloc(opcions: OpcionsLloc = {}): Obtenidor {
   let peticio = 0;
   return (ruta) => {
     if (ruta === opcions.fontVisible)
       return Promise.resolve(new Response(opcions.cosFont ?? '{"name":"atles-refranys"}', { status: 200 }));
-    if (ruta === "/" || ruta === "/privacitat") {
+    if (ruta === "/" || ruta === "/privacitat" || ruta === "/donacions") {
       peticio += 1;
       const nonce = opcions.nonceFix === true ? "fix" : `n${String(peticio)}`;
       const h = capcaleres({ "content-security-policy": csp(nonce) });
@@ -47,7 +58,10 @@ function lloc(opcions: OpcionsLloc = {}): Obtenidor {
           ? ""
           : `<script src="/_next/static/chunks/a.js" nonce="${opcions.nonceHtmlAltre ?? nonce}"></script>${opcions.scriptsExtra ?? ""}`;
       return Promise.resolve(
-        new Response(`<html><link href="/_next/static/css/a.css">${scripts}</html>`, { headers: h }),
+        new Response(
+          `<html><link href="/_next/static/css/a.css">${scripts}${ruta === "/donacions" ? enllacPaypalHtml(opcions.paypal) : ""}</html>`,
+          { headers: h },
+        ),
       );
     }
     if (ruta.startsWith("/_next/static/") || ruta.startsWith("/marca/"))
@@ -292,5 +306,78 @@ describe("registre de Supabase Auth tancat", () => {
     expect(
       (await errorsRegistreSupabase("http://127.0.0.1:54321", "clau-publicable-de-prova", mai)).join("\n"),
     ).toMatch(/no al projecte ekzvwdvgasyuhdtmtahn/);
+  });
+
+  it("falla si l'enllaç de PayPal és buit (només el marcador) i explica com corregir-ho", async () => {
+    const errors = (await errorsPublicacio(lloc({ paypal: null }))).join("\n");
+    expect(errors).toMatch(/^\/donacions: no hi ha un enllaç de PayPal vàlid \(només hi ha el marcador\)/m);
+    expect(errors).toMatch(/NEXT_PUBLIC_ENLLAC_PAYPAL/);
+  });
+
+  it("falla si l'enllaç de PayPal no és https de PayPal o és un marcador de text", async () => {
+    for (const paypal of [
+      "",
+      "#",
+      "https://exemple.org/donar",
+      "http://www.paypal.com/x",
+      "https://paypal.com.exemple.org/x",
+    ]) {
+      expect((await errorsPublicacio(lloc({ paypal }))).join("\n"), paypal).toMatch(/enllaç de PayPal vàlid/);
+    }
+  });
+
+  it("accepta paypal.com i paypal.me", () => {
+    for (const href of ["https://www.paypal.com/donate/?a=1&amp;b=2", "https://paypal.me/atles"])
+      expect(
+        errorsEnllacPaypal(`<a class="x" href="${href}" data-enllac-paypal="">x</a>`, "/donacions"),
+      ).toEqual([]);
+  });
+});
+
+describe("domini propi atlesderefranys.cat", () => {
+  const hstsNetlify = "max-age=31536000; includeSubDomains; preload";
+
+  it("reconeix només l'arrel i el www", () => {
+    expect(esHostDominiPropi("atlesderefranys.cat")).toBe(true);
+    expect(esHostDominiPropi("www.atlesderefranys.cat")).toBe(true);
+    expect(esHostDominiPropi("atlesderefranys.cat.exemple.org")).toBe(false);
+    expect(esHostDominiPropi("atles-refranys.netlify.app")).toBe(false);
+  });
+
+  it("exigeix el valor exacte de l'HSTS (el de Netlify no val)", async () => {
+    const errors = (await errorsPublicacio(lloc({ hsts: hstsNetlify }), { hostNetlifyApp: false })).join(
+      "\n",
+    );
+    expect(errors).toMatch(/Strict-Transport-Security val «max-age=31536000; includeSubDomains; preload»/);
+    expect(await errorsPublicacio(lloc({ hsts: hstsNetlify }), { hostNetlifyApp: true })).toEqual([]);
+  });
+
+  it("exigeix https i només accepta redireccions entre els hosts propis", () => {
+    const redirigeix = (location: string) => new Response(null, { status: 301, headers: { location } });
+    expect(
+      errorsHostDominiPropi(new URL("http://atlesderefranys.cat/"), new Response("x")).errors.join(),
+    ).toMatch(/per https/);
+    expect(errorsHostDominiPropi(new URL("https://atlesderefranys.cat/"), new Response("x"))).toEqual({
+      errors: [],
+      redirigeix: false,
+    });
+    expect(
+      errorsHostDominiPropi(
+        new URL("https://www.atlesderefranys.cat/"),
+        redirigeix("https://atlesderefranys.cat/"),
+      ),
+    ).toEqual({ errors: [], redirigeix: true });
+    expect(
+      errorsHostDominiPropi(
+        new URL("https://www.atlesderefranys.cat/"),
+        redirigeix("https://exemple.org/"),
+      ).errors.join(),
+    ).toMatch(/no és https ni un dels hosts propis/);
+    expect(
+      errorsHostDominiPropi(
+        new URL("https://www.atlesderefranys.cat/"),
+        redirigeix("http://atlesderefranys.cat/"),
+      ).errors,
+    ).toHaveLength(1);
   });
 });
