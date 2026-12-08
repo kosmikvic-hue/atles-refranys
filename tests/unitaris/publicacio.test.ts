@@ -14,20 +14,32 @@ function capcaleres(extra: Record<string, string> = {}): Headers {
   return new Headers({ ...CAPCALERES_SEGURETAT, ...extra });
 }
 
-function lloc(opcions: { fontVisible?: string; nonceFix?: boolean; hstsDoble?: boolean } = {}): Obtenidor {
+interface OpcionsLloc {
+  fontVisible?: string;
+  cosFont?: string;
+  nonceFix?: boolean;
+  hstsDoble?: boolean;
+  nonceHtmlAltre?: string;
+  senseScripts?: boolean;
+}
+
+function lloc(opcions: OpcionsLloc = {}): Obtenidor {
   let peticio = 0;
   return (ruta) => {
-    if (ruta === opcions.fontVisible) return Promise.resolve(new Response("{}", { status: 200 }));
-    if (ruta === "/") {
+    if (ruta === opcions.fontVisible)
+      return Promise.resolve(new Response(opcions.cosFont ?? '{"name":"atles-refranys"}', { status: 200 }));
+    if (ruta === "/" || ruta === "/privacitat") {
       peticio += 1;
       const nonce = opcions.nonceFix === true ? "fix" : `n${String(peticio)}`;
       const h = capcaleres({ "content-security-policy": csp(nonce) });
       if (opcions.hstsDoble === true)
         h.append("strict-transport-security", "max-age=31536000; includeSubDomains; preload");
+      const scripts =
+        opcions.senseScripts === true
+          ? ""
+          : `<script src="/_next/static/chunks/a.js" nonce="${opcions.nonceHtmlAltre ?? nonce}"></script>`;
       return Promise.resolve(
-        new Response(`<html><script src="/_next/static/chunks/a.js" nonce="${nonce}"></script></html>`, {
-          headers: h,
-        }),
+        new Response(`<html><link href="/_next/static/css/a.css">${scripts}</html>`, { headers: h }),
       );
     }
     if (ruta.startsWith("/_next/static/") || ruta.startsWith("/marca/"))
@@ -58,6 +70,41 @@ describe("comprovació de la publicació", () => {
 
   it("detecta un nonce que no canvia", async () => {
     expect((await errorsPublicacio(lloc({ nonceFix: true }))).join("\n")).toMatch(/mateix nonce/);
+  });
+
+  it("detecta que el nonce dels <script> no és el de la capçalera CSP i explica com corregir-ho", async () => {
+    const errors = (await errorsPublicacio(lloc({ nonceHtmlAltre: "un-altre" }))).join("\n");
+    expect(errors).toMatch(/^\/: 1 de 1 <script> no porten el nonce/m);
+    expect(errors).toMatch(/^\/privacitat: 1 de 1 <script>/m);
+    expect(errors).toMatch(/una sola vegada per petició/);
+  });
+
+  it("detecta una pàgina sense cap <script> on comprovar el nonce", async () => {
+    expect((await errorsPublicacio(lloc({ senseScripts: true }))).join("\n")).toMatch(
+      /no hi ha cap <script>/,
+    );
+  });
+
+  it("--emulador-netlify-serve desactiva només la coincidència del nonce", async () => {
+    const opcions = { emuladorNetlifyServe: true };
+    expect(await errorsPublicacio(lloc({ nonceHtmlAltre: "un-altre" }), opcions)).toEqual([]);
+    expect((await errorsPublicacio(lloc({ nonceFix: true }), opcions)).join("\n")).toMatch(/mateix nonce/);
+    expect((await errorsPublicacio(lloc({ hstsDoble: true }), opcions)).join("\n")).toMatch(
+      /Strict-Transport-Security val/,
+    );
+    expect((await errorsPublicacio(lloc({ fontVisible: "/.env.local" }), opcions)).join("\n")).toMatch(
+      /\.env\.local/,
+    );
+  });
+
+  it("amb l'emulador accepta el /package.json de .next, però mai el del projecte", async () => {
+    const opcions = { emuladorNetlifyServe: true };
+    const marcador = { fontVisible: "/package.json", cosFont: '{"type": "commonjs"}' };
+    expect(await errorsPublicacio(lloc(marcador), opcions)).toEqual([]);
+    expect((await errorsPublicacio(lloc(marcador))).join("\n")).toMatch(/\/package\.json respon 200/);
+    expect((await errorsPublicacio(lloc({ fontVisible: "/package.json" }), opcions)).join("\n")).toMatch(
+      /\/package\.json respon 200/,
+    );
   });
 
   it("detecta capçaleres absents i una CSP sense nonce ni frame-ancestors", () => {

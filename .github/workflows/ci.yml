@@ -78,8 +78,16 @@ jobs:
           set -a; . ./.env.local; set +a
           pnpm comprova:publicacio .next/static public
           pnpm start --port 3100 > next-start.log 2>&1 &
+          echo $! > next-start.pid
           curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://127.0.0.1:3100/
           pnpm comprova:publicacio http://127.0.0.1:3100
+          kill "$(cat next-start.pid)"
+      - name: Funció de Netlify com a Lambda (proxy desactivat i nonce de l'edge als <script>)
+        run: |
+          set -a; . ./.env.local; set +a
+          pnpm exec netlify build --offline
+          pnpm comprova:publicacio .netlify/static
+          pnpm comprova:funcio-netlify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

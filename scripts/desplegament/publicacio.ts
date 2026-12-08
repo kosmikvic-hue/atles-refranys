@@ -75,22 +75,68 @@ export function errorsCapcaleres(capcaleres: Headers, context: string, ambCsp: b
 export const nonceDe = (capcaleres: Headers): string | null =>
   /'nonce-([^']+)'/.exec(capcaleres.get("content-security-policy") ?? "")?.[1] ?? null;
 
-export async function errorsPublicacio(obte: Obtenidor): Promise<string[]> {
-  const errors = await errorsFitxersFont(obte);
-  const portada = await obte("/");
-  if (portada.status !== 200)
-    return [...errors, `La portada respon ${String(portada.status)} en lloc de 200.`];
-  errors.push(...errorsCapcaleres(portada.headers, "portada (HTML)", true));
-  const html = await portada.text();
+const esMarcadorDeNext = (cos: string): boolean => {
+  try {
+    return JSON.stringify(JSON.parse(cos)) === JSON.stringify({ type: "commonjs" });
+  } catch {
+    return false;
+  }
+};
+
+export function errorsNonceScripts(html: string, nonce: string, context: string): string[] {
+  const scripts = html.match(/<script\b[^>]*>/g) ?? [];
+  if (scripts.length === 0) return [`${context}: no hi ha cap <script> per comprovar el nonce.`];
+  const sense = scripts.filter((s) => !s.includes(`nonce="${nonce}"`)).length;
+  if (sense === 0) return [];
+  return [
+    `${context}: ${String(sense)} de ${String(scripts.length)} <script> no porten el nonce de la capçalera CSP («${nonce}»), i el navegador els bloquejarà. El nonce de l'HTML ha de sortir del mateix proxy que posa la capçalera: src/proxy.ts s'ha d'executar una sola vegada per petició (a Netlify, només a la funció edge; vegeu docs/desplegament.md).`,
+  ];
+}
+
+export interface OpcionsPublicacio {
+  /** Només contra `netlify serve`: vegeu docs/desplegament.md, «Llista obligatòria», pas 5. */
+  readonly emuladorNetlifyServe?: boolean;
+}
+
+async function errorsFitxersFontEmulador(obte: Obtenidor): Promise<string[]> {
+  const errors: string[] = [];
+  for (const error of await errorsFitxersFont(obte)) {
+    if (!error.startsWith("/package.json ")) {
+      errors.push(error);
+      continue;
+    }
+    if (!esMarcadorDeNext(await (await obte("/package.json")).text())) errors.push(error);
+  }
+  return errors;
+}
+
+async function errorsPagina(obte: Obtenidor, ruta: string, opcions: OpcionsPublicacio): Promise<string[]> {
+  const resposta = await obte(ruta);
+  if (resposta.status !== 200) return [`${ruta} respon ${String(resposta.status)} en lloc de 200.`];
+  const errors = errorsCapcaleres(resposta.headers, `${ruta} (HTML)`, true);
+  const nonce = nonceDe(resposta.headers);
+  const html = await resposta.text();
+  if (nonce !== null && opcions.emuladorNetlifyServe !== true)
+    errors.push(...errorsNonceScripts(html, nonce, ruta));
+  return errors;
+}
+
+export const PAGINES_HTML: readonly string[] = ["/", "/privacitat"];
+
+export async function errorsPublicacio(obte: Obtenidor, opcions: OpcionsPublicacio = {}): Promise<string[]> {
+  const errors =
+    opcions.emuladorNetlifyServe === true
+      ? await errorsFitxersFontEmulador(obte)
+      : await errorsFitxersFont(obte);
+  for (const ruta of PAGINES_HTML) errors.push(...(await errorsPagina(obte, ruta, opcions)));
+  const primera = await obte("/");
   const segona = await obte("/");
-  const nonce = nonceDe(portada.headers);
+  const nonce = nonceDe(primera.headers);
   if (nonce !== null && nonce === nonceDe(segona.headers))
     errors.push(
       "Dues peticions a la portada reben el mateix nonce: la CSP ha de generar-ne un de nou a cada petició (src/proxy.ts).",
     );
-  const scripts = html.match(/<script\b[^>]*>/g) ?? [];
-  if (nonce !== null && scripts.some((s) => !s.includes(`nonce="${nonce}"`)))
-    errors.push("Hi ha scripts de la portada sense el nonce de la CSP.");
+  const html = await primera.text();
   const estatic = /["'](\/_next\/static\/[^"']+\.(?:js|css))["']/.exec(html)?.[1];
   if (estatic === undefined) return [...errors, "No s'ha trobat cap fitxer de /_next/static a la portada."];
   for (const ruta of [estatic, "/marca/favicon-32.png"]) {

@@ -10,6 +10,13 @@ export function creaNonce(): string {
   return Buffer.from(crypto.randomUUID()).toString("base64");
 }
 
+export function capcaleresDePeticioAmbNonce(base: Headers, nonce: string, csp: string): Headers {
+  const capcaleres = new Headers(base);
+  capcaleres.set("x-nonce", nonce);
+  capcaleres.set("Content-Security-Policy", csp);
+  return capcaleres;
+}
+
 export function politicaCsp(nonce: string, desenvolupament: boolean): string {
   const directives: Record<string, readonly string[]> = {
     "default-src": ["'self'"],

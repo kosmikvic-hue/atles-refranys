@@ -9,9 +9,13 @@ function fitxers(carpeta: string): string[] {
   });
 }
 
-const arguments_ = process.argv.slice(2);
+const OPCIO_EMULADOR = "--emulador-netlify-serve";
+const emuladorNetlifyServe = process.argv.includes(OPCIO_EMULADOR);
+const arguments_ = process.argv.slice(2).filter((a) => a !== OPCIO_EMULADOR);
 if (arguments_.length === 0) {
-  console.error("Ús: pnpm comprova:publicacio <URL> | <carpeta>…");
+  console.error(
+    `Ús: pnpm comprova:publicacio [${OPCIO_EMULADOR}] <URL> | <carpeta>…\n${OPCIO_EMULADOR}: només contra \`netlify serve\` en local (vegeu docs/desplegament.md).`,
+  );
   process.exit(2);
 }
 
@@ -20,8 +24,10 @@ for (const desti of arguments_) {
   if (/^https?:\/\//.test(desti)) {
     const base = new URL(desti);
     errors.push(
-      ...(await errorsPublicacio((ruta) =>
-        fetch(new URL(ruta, base), { redirect: "manual", headers: { "accept-encoding": "identity" } }),
+      ...(await errorsPublicacio(
+        (ruta) =>
+          fetch(new URL(ruta, base), { redirect: "manual", headers: { "accept-encoding": "identity" } }),
+        { emuladorNetlifyServe },
       )),
     );
   } else {
@@ -38,4 +44,6 @@ if (errors.length > 0) {
   console.error(`La publicació no és segura (${String(errors.length)} problemes):\n- ${errors.join("\n- ")}`);
   process.exit(1);
 }
-console.log(`Publicació correcta: ${arguments_.join(", ")}`);
+console.log(
+  `Publicació correcta: ${arguments_.join(", ")}${emuladorNetlifyServe ? ` (${OPCIO_EMULADOR}: sense comprovar la coincidència del nonce)` : ""}`,
+);

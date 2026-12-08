@@ -30,6 +30,7 @@ export default tseslint.config(
       "test-results/**",
       "next-env.d.ts",
       ".local/**",
+      ".netlify/**",
     ],
   },
   js.configs.recommended,
