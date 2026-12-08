@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { RUTES_PUBLIQUES } from "../../scripts/desplegament/marges";
 
 const ARREL = join(import.meta.dirname, "..", "..");
 const llegeix = (cami: string): string => readFileSync(join(ARREL, cami), "utf8");
@@ -44,5 +45,15 @@ describe("netlify.toml", () => {
       toml,
       "No afegeixis [[headers]] a netlify.toml: les capçaleres de seguretat surten de src/seguretat/capcaleres.ts i es duplicarien.",
     ).not.toMatch(/\[\[headers\]\]/);
+  });
+});
+
+describe("rutes públiques i prova de marges", () => {
+  it("cada pàgina de src/app té una ruta a RUTES_PUBLIQUES (si n'afegeixes una, afegeix-la a scripts/desplegament/marges.ts)", () => {
+    const patrons = readdirSync(join(ARREL, "src", "app"), { recursive: true, encoding: "utf8" })
+      .filter((cami) => /(^|[\\/])page\.tsx$/.test(cami))
+      .map((cami) => `/${cami.replace(/[\\/]?page\.tsx$/, "").replaceAll("\\", "/")}`.replace(/^\/\/$/, "/"));
+    const cobertes = RUTES_PUBLIQUES.flatMap((ruta) => (ruta.patro === null ? [] : [ruta.patro]));
+    expect(cobertes.sort()).toEqual(patrons.sort());
   });
 });

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import type { Browser } from "@playwright/test";
 import { z } from "zod";
+import { errorsMarges, FINESTRES_MARGES, mesuraMarges, RUTES_PUBLIQUES } from "./marges";
 import { errorsNavegador } from "./navegador";
 
 const PAGINES = [
@@ -100,6 +101,26 @@ for (const finestra of FINESTRES)
     const resultat = await visita(navegador, finestra, pagina);
     console.log(JSON.stringify(resultat));
     errors.push(...resultat.errors);
+  }
+
+for (const finestra of FINESTRES_MARGES)
+  for (const ruta of RUTES_PUBLIQUES) {
+    const contextMarges = await navegador.newContext({
+      viewport: { width: finestra.amplada, height: finestra.alcada },
+      isMobile: true,
+      hasTouch: true,
+      locale: "ca-ES",
+    });
+    const paginaMarges = await contextMarges.newPage();
+    await paginaMarges.goto(new URL(ruta.cami, base).href, { waitUntil: "load" });
+    await paginaMarges.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+    const mesura = await mesuraMarges(paginaMarges);
+    const errorsDeMarges = errorsMarges(mesura, `marges ${ruta.nom} ${finestra.nom}`);
+    console.log(
+      JSON.stringify({ marges: `${ruta.nom} ${finestra.nom}`, ...mesura, errors: errorsDeMarges.length }),
+    );
+    errors.push(...errorsDeMarges);
+    await contextMarges.close();
   }
 
 const context = await navegador.newContext({ locale: "ca-ES" });
