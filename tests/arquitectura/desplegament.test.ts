@@ -27,6 +27,18 @@ describe("netlify.toml", () => {
     );
   });
 
+  it("l'adaptador oficial de Next.js està fixat al paquet i activat a netlify.toml", () => {
+    const paquet = JSON.parse(llegeix("package.json")) as { devDependencies: Record<string, string> };
+    expect(
+      paquet.devDependencies["@netlify/plugin-nextjs"],
+      "Fixa l'adaptador amb una versió exacta: «pnpm add -D --save-exact @netlify/plugin-nextjs@<versió>». Sense ell, Netlify va publicar .next en brut (8-12-2026).",
+    ).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(
+      toml,
+      'Afegeix a netlify.toml «[[plugins]]» amb «package = "@netlify/plugin-nextjs"»: si no, Netlify no aplica l\'adaptador en pujar un zip i publica .next en brut (8-12-2026).',
+    ).toMatch(/\[\[plugins\]\]\s+package\s*=\s*"@netlify\/plugin-nextjs"/);
+  });
+
   it("no redefineix capçaleres: les posen src/proxy.ts i next.config.ts", () => {
     expect(
       toml,

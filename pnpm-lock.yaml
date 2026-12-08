@@ -36,6 +36,9 @@ importers:
       '@eslint/js':
         specifier: ^9.39.5
         version: 9.39.5
+      '@netlify/plugin-nextjs':
+        specifier: 5.16.11
+        version: 5.16.11
       '@next/eslint-plugin-next':
         specifier: ^16.5.1
         version: 16.5.1(eslint@9.39.5)
@@ -602,6 +605,10 @@ packages:
 
   '@maplibre/vt-pbf@4.3.3':
     resolution: {integrity: sha512-dEe5XUd64RQbxNxy2OzIkJnwNDWjVmSXjCd0A7zLirm7QJ/WWbmtDFIkfsiM4yt1cplqzG6oSivRYeWx1SM1yg==}
+
+  '@netlify/plugin-nextjs@5.16.11':
+    resolution: {integrity: sha512-6ckqzvI65l1vCT5AN/8XwCNODlMV1PQ8bhUMcr0k2cCI/senF0cYhDV/bpgc9UUXa/isEZCuQY+cTXPMSiX7Mw==}
+    engines: {node: '>=18.0.0'}
 
   '@next/env@16.5.1':
     resolution: {integrity: sha512-D1m3eyvnEKz7i2HtYrcghprEvR5WGLI1AfVaWRmJzdWy2glqibp9r03UGhdqyR5XVKmLVvn7eABIvDDe622CgA==}
@@ -2761,6 +2768,8 @@ snapshots:
       '@mapbox/point-geometry': 1.1.0
       '@types/geojson': 7946.0.16
       pbf: 5.2.1
+
+  '@netlify/plugin-nextjs@5.16.11': {}
 
   '@next/env@16.5.1': {}
 
