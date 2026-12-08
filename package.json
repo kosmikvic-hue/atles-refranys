@@ -24,6 +24,7 @@
     "dades:lots-remot": "tsx scripts/dades/lots-sql-remot.ts",
     "local:entorn": "tsx scripts/local/genera-entorn.ts",
     "captures": "tsx scripts/captures/fes-captures.ts",
+    "comprova:publicacio": "tsx scripts/desplegament/comprova-publicacio.ts",
     "verifica": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {

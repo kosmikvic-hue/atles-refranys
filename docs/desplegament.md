@@ -1,9 +1,12 @@
-# Desplegament a Netlify (investigació, sense desplegar)
+# Desplegament a Netlify
 
-**Estat:** només documentació. No s’ha fet cap desplegament, no s’ha enllaçat el repositori a Netlify i no s’ha autenticat la CLI. Qualsevol desplegament, encara que sigui un esborrany, necessita el sí explícit de Daniel.
+**Estat (8-12-2026):** Daniel va aprovar publicar a `atles-refranys.netlify.app`, sense domini. El primer intent (desplegament `6b1791f2cbeb56417122a71e`) va publicar els fitxers font perquè el projecte no tenia ordre de compilació; es va substituir per una pàgina estàtica «en preparació». Des d’aleshores:
+- `netlify.toml` fixa `pnpm build`, `publish = ".next"`, Node (`.nvmrc`) i pnpm (`packageManager`). L’adaptador oficial de Next.js (OpenNext, `@netlify/plugin-nextjs`) s’aplica automàticament i no es fixa, tal com recomana la [documentació de Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/). `tests/arquitectura/desplegament.test.ts` ho comprova.
+- `pnpm comprova:publicacio <URL | carpeta>` falla si es serveixen fitxers font o `.env*`, o si les capçaleres de seguretat falten, canvien o surten duplicades. La CI l’executa contra `next start`; s’ha de passar també contra la URL publicada després de cada desplegament.
+- Desplegar **sempre** des d’una exportació neta (`git archive <commit>` a `/tmp`, comprovant que no hi ha cap `.env*` llevat de `.env.example` i passant-hi gitleaks), **mai** des de la carpeta de treball: `deploy-site` comprimeix la carpeta on s’executa i només exclou `.env`, no `.env.local` ni `.local/`.
 
 ## Situació actual
-- Hi ha un projecte de Netlify buit, `atles-refranys` (id `97473be6-f0ed-41bf-9e13-d4fcc10fb616`), a l’equip «Team Kosmik», **sense repositori enllaçat** i sense cap desplegament.
+- Hi ha un projecte de Netlify, `atles-refranys` (id `97473be6-f0ed-41bf-9e13-d4fcc10fb616`), a l’equip «Team Kosmik», **sense repositori enllaçat**; els desplegaments són manuals amb el connector (vegeu l’estat de dalt).
 - Variables del projecte: `SUPABASE_URL` i `SUPABASE_ANON_KEY` (clau publicable). No hi ha cap clau de servei.
 
 ## Es pot desplegar sense enllaçar GitHub?
