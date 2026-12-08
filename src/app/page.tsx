@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FormulariCerca } from "@/components/cerca/FormulariCerca";
+import Image from "next/image";
+import { EnllacBoto } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
+import { PARAGRAF_BENVINGUDA, TITOL_BENVINGUDA } from "@/domini/benvinguda";
 import { formatNombre } from "@/domini/text";
-import { categoriesPrincipals, ditaDelDia, llocsAmbMesDites, recompteDites } from "@/servidor/consultes";
+import { categoriesPrincipals, ditaDelDia, llocsAmbMesDites } from "@/servidor/consultes";
 import estils from "./pagines.module.css";
 
 export const dynamic = "force-dynamic";
@@ -15,8 +17,7 @@ function avuiAMadrid(): string {
 }
 
 export default async function Inici() {
-  const [total, delDia, temes, llocs] = await Promise.all([
-    recompteDites(),
+  const [delDia, temes, llocs] = await Promise.all([
     ditaDelDia(avuiAMadrid()),
     categoriesPrincipals(8),
     llocsAmbMesDites(8),
@@ -24,15 +25,33 @@ export default async function Inici() {
   return (
     <Pagina>
       <div className={estils.blocs}>
-        <section className={estils.estret} aria-labelledby="titol-cerca">
-          <h1 id="titol-cerca" className={estils.titol}>
-            Cerca un refrany
+        <section className={estils.benvinguda} aria-labelledby="titol-benvinguda">
+          <Image
+            className={estils.rosa}
+            src="/marca/simbol-clar.svg"
+            alt=""
+            width={120}
+            height={120}
+            unoptimized
+          />
+          <h1 id="titol-benvinguda" className={estils.titol}>
+            {TITOL_BENVINGUDA}
           </h1>
-          <p className={estils.subtitol}>{formatNombre(total)} dites i refranys en català, i on es diuen.</p>
-          <FormulariCerca />
+          <p>{PARAGRAF_BENVINGUDA}</p>
+          <div className={estils.botons}>
+            {llocs[0] ? <EnllacBoto href={`/lloc/${llocs[0].slug}`}>Explora el mapa</EnllacBoto> : null}
+            <EnllacBoto href="/cerca" secundari>
+              Cerca un refrany
+            </EnllacBoto>
+          </div>
+        </section>
+
+        <section className={estils.estret} aria-labelledby="titol-del-dia">
           {delDia ? (
             <div className={estils.destacat}>
-              <h2 className={estils.etiqueta}>Refrany del dia</h2>
+              <h2 id="titol-del-dia" className={estils.etiqueta}>
+                Refrany del dia
+              </h2>
               <p>
                 <Link className={estils.refranyDelDia} href={`/dita/${delDia.id}`}>
                   {delDia.text}

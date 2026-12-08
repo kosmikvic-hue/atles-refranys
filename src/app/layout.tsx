@@ -5,6 +5,7 @@ import "@/estil/marca/fonts.css";
 import "@/estil/marca/tokens.css";
 import "@/estil/marca/marca.css";
 import "@/estil/base.css";
+import { TargetaDonacio } from "@/components/donacions/TargetaDonacio";
 import { Capcalera, Peu, SaltaAlContingut } from "@/components/marc/Marc";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default async function Arrel({ children }: { children: ReactNode }) {
         <SaltaAlContingut />
         <Capcalera />
         {children}
+        <TargetaDonacio />
         <Peu />
       </body>
     </html>

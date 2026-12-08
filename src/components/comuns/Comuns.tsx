@@ -69,3 +69,27 @@ export function TitolRotul({ id, children }: { id?: string; children: ReactNode 
     </h2>
   );
 }
+
+export function EnllacBoto({
+  href,
+  children,
+  secundari = false,
+  extern = false,
+  ...atributs
+}: {
+  href: string;
+  children: ReactNode;
+  secundari?: boolean;
+  extern?: boolean;
+} & Record<`data-${string}`, string | undefined>) {
+  const classe = secundari ? `${estils.boto} ${estils.botoSecundari}` : estils.boto;
+  return extern ? (
+    <a className={classe} href={href} target="_blank" rel="noopener noreferrer" {...atributs}>
+      {children}
+    </a>
+  ) : (
+    <Link className={classe} href={href} {...atributs}>
+      {children}
+    </Link>
+  );
+}

@@ -28,7 +28,10 @@ export function Capcalera() {
         <nav aria-label="Principal">
           <ul className={estils.menu}>
             <li>
-              <Link href="/">Cerca</Link>
+              <Link href="/cerca">Cerca</Link>
+            </li>
+            <li>
+              <Link href="/donacions">Donacions</Link>
             </li>
           </ul>
         </nav>

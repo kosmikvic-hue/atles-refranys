@@ -77,3 +77,25 @@
   color: var(--primary);
   margin-bottom: var(--space-3);
 }
+.boto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-6);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.botoSecundari {
+  background: var(--card);
+  color: var(--primary);
+}

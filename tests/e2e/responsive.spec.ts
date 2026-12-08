@@ -3,6 +3,7 @@ import { esperaElMapa } from "./suport";
 
 const PAGINES = [
   { nom: "inici", ruta: "/" },
+  { nom: "donacions", ruta: "/donacions" },
   { nom: "cerca", ruta: "/cerca?q=pages" },
   { nom: "fitxa", ruta: "/dita/vq-1e5e2aec15" },
   { nom: "poble", ruta: "/lloc/manresa" },
@@ -25,7 +26,7 @@ for (const pagina of PAGINES) {
 
 test("la cerca funciona amb el dit (tàctil) i amb el ratolí", async ({ page, browserName }) => {
   expect(browserName).toBe("chromium");
-  await page.goto("/");
+  await page.goto("/cerca");
   const camp = page.getByRole("searchbox");
   await camp.tap();
   await camp.fill("ferrer de tibi perde");
@@ -34,7 +35,7 @@ test("la cerca funciona amb el dit (tàctil) i amb el ratolí", async ({ page, b
     page.getByRole("link", { name: "El ferrer de Tibi, ferrant ferrant perdé l'ofici." }),
   ).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/cerca");
   await page.getByRole("searchbox").click();
   await page.keyboard.type("pages");
   await page.getByRole("button", { name: "Cerca" }).click();

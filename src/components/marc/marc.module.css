@@ -21,8 +21,9 @@
 .capcaleraInterior {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-2) var(--space-4);
   max-width: var(--container);
   margin: 0 auto;
   padding: var(--space-3) var(--space-5);
@@ -38,7 +39,7 @@
 }
 .menu {
   display: flex;
-  gap: var(--space-6);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;

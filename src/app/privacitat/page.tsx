@@ -59,6 +59,15 @@ export default function Privacitat() {
         </section>
 
         <section className={estils.seccioText}>
+          <h2 className={estils.titolSeccio}>Donacions: PayPal</h2>
+          <p>
+            La pàgina de donacions té un enllaç a PayPal. Només en clicar-lo s’obre PayPal, que tracta les
+            teves dades segons la seva pròpia política de privacitat. L’Atles no rep ni desa cap dada de
+            pagament, i aquest enllaç no afegeix cap galeta al lloc.
+          </p>
+        </section>
+
+        <section className={estils.seccioText}>
           <h2 className={estils.titolSeccio}>Fonts</h2>
           <p>
             Les dites venen de <a href="https://ca.wikiquote.org">Viquidites</a> i es publiquen amb la

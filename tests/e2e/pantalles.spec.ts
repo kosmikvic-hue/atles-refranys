@@ -3,10 +3,10 @@ import { esperaElMapa, senseErrorsDAccessibilitat } from "./suport";
 
 const FITXA = "/dita/vq-1e5e2aec15";
 
-test("inici: cerca sense accents i atribució a Viquidites", async ({ page }) => {
-  await page.goto("/");
+test("cerca: sense accents i atribució a Viquidites", async ({ page }) => {
+  await page.goto("/cerca");
   await expect(page.locator("html")).toHaveAttribute("lang", "ca");
-  await expect(page.getByRole("heading", { level: 1, name: "Cerca un refrany" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Resultats de la cerca" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toContainText("Viquidites");
   await expect(page.getByRole("contentinfo")).toContainText("CC BY-SA 4.0");
   await senseErrorsDAccessibilitat(page);

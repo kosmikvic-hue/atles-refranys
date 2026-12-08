@@ -24,6 +24,7 @@ html {
   --atles-mapa-alcada: min(max(var(--map-height), var(--map-min-height)), var(--atles-mapa-sostre));
 
   --atles-pagina-marge-dalt: var(--space-4);
+  --atles-rosa-mida: calc(var(--space-16) * 2);
   --atles-fitxa-titol-mida: var(--marca-refrany-mida-mobil);
   --atles-fitxa-titol-marge-dalt: var(--space-1);
   --atles-fitxa-titol-marge-baix: var(--space-4);
@@ -72,6 +73,15 @@ a {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+}
+/* A mòbil estret el menú passa a una segona fila sota el logotip (logotip + «Cerca» + «Donacions» no hi caben). */
+@media (max-width: 27rem) {
+  :root {
+    --atles-capcalera-alcada: calc(
+      max(var(--marca-capcalera-logo), var(--target-min)) + var(--target-min) + var(--space-2) + 2 *
+        var(--space-3) + 3 * var(--marca-filet)
+    );
+  }
 }
 /*
   Mòbil en horitzontal (Estrateg, 7-12-2026, 22.36): el títol i les pestanyes de la fitxa es fan

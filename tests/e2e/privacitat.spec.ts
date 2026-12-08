@@ -23,3 +23,12 @@ test("la pàgina de privacitat precisa que el lloc no té formulari de registre,
   await expect(seccio).toContainText("El servei d’autenticació de Supabase té el registre obert");
   await expect(seccio).not.toContainText("el lloc no té registre");
 });
+
+test("la privacitat explica PayPal com a tercer i que l'Atles no rep dades de pagament", async ({ page }) => {
+  await page.goto("/privacitat");
+  const seccio = page.getByRole("main");
+  await expect(seccio).toContainText(
+    "s’obre PayPal, que tracta les teves dades segons la seva pròpia política",
+  );
+  await expect(seccio).toContainText("L’Atles no rep ni desa cap dada de pagament");
+});
