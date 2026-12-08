@@ -7,6 +7,8 @@ import {
   esHostNetlifyApp,
   esScriptHudNetlify,
   fitxersFontPublicats,
+  errorsRegistreSupabase,
+  type FetchSupabase,
 } from "../../scripts/desplegament/publicacio";
 import type { Obtenidor } from "../../scripts/desplegament/publicacio";
 
@@ -223,5 +225,72 @@ describe("comprovació de la publicació", () => {
         (await errorsPublicacio(lloc({ hsts: delNetlify, scriptsExtra: HUD + altre }), netlify)).join("\n"),
       ).toMatch(/1 de 3 <script> no porten el nonce/);
     });
+  });
+});
+
+describe("registre de Supabase Auth tancat", () => {
+  const URL_PROJECTE = "https://ekzvwdvgasyuhdtmtahn.supabase.co";
+  const respon =
+    (estat: number, cos: unknown): FetchSupabase =>
+    (url, init) => {
+      expect(url).toBe(`${URL_PROJECTE}/auth/v1/settings`);
+      expect(init).toEqual({ method: "GET", headers: { apikey: "clau-publicable-de-prova" } });
+      return Promise.resolve(new Response(JSON.stringify(cos), { status: estat }));
+    };
+
+  it("disable_signup = true passa", async () => {
+    expect(
+      await errorsRegistreSupabase(
+        URL_PROJECTE,
+        "clau-publicable-de-prova",
+        respon(200, { disable_signup: true }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("disable_signup = false falla i explica com tancar el registre", async () => {
+    const errors = (
+      await errorsRegistreSupabase(
+        URL_PROJECTE,
+        "clau-publicable-de-prova",
+        respon(200, { disable_signup: false }),
+      )
+    ).join("\n");
+    expect(errors).toMatch(/disable_signup = false/);
+    expect(errors).toMatch(/«Allow new users to sign up»/);
+  });
+
+  it("un camp absent falla", async () => {
+    expect(
+      (await errorsRegistreSupabase(URL_PROJECTE, "clau-publicable-de-prova", respon(200, {}))).join("\n"),
+    ).toMatch(/disable_signup = absent/);
+  });
+
+  it("un error HTTP falla", async () => {
+    expect(
+      (
+        await errorsRegistreSupabase(URL_PROJECTE, "clau-publicable-de-prova", respon(401, { message: "x" }))
+      ).join("\n"),
+    ).toMatch(/respon 401.*Allow new users to sign up/);
+  });
+
+  it("un error de xarxa falla", async () => {
+    const falla: FetchSupabase = () => Promise.reject(new Error("xarxa"));
+    expect(
+      (await errorsRegistreSupabase(URL_PROJECTE, "clau-publicable-de-prova", falla)).join("\n"),
+    ).toMatch(/error de xarxa/);
+  });
+
+  it("sense variables d'entorn falla", async () => {
+    const mai: FetchSupabase = () => Promise.reject(new Error("no s'ha de cridar"));
+    expect((await errorsRegistreSupabase(undefined, "clau", mai)).join("\n")).toMatch(/Falten SUPABASE_URL/);
+    expect((await errorsRegistreSupabase(URL_PROJECTE, "", mai)).join("\n")).toMatch(/Falten SUPABASE_URL/);
+  });
+
+  it("no comprova un altre projecte de Supabase", async () => {
+    const mai: FetchSupabase = () => Promise.reject(new Error("no s'ha de cridar"));
+    expect(
+      (await errorsRegistreSupabase("http://127.0.0.1:54321", "clau-publicable-de-prova", mai)).join("\n"),
+    ).toMatch(/no al projecte ekzvwdvgasyuhdtmtahn/);
   });
 });

@@ -202,3 +202,53 @@ export async function errorsPublicacio(obte: Obtenidor, opcions: OpcionsPublicac
   }
   return errors;
 }
+
+const PROJECTE_SUPABASE = "ekzvwdvgasyuhdtmtahn";
+const COM_TANCAR_REGISTRE =
+  "Com corregir-ho: al tauler de Supabase (projecte ekzvwdvgasyuhdtmtahn), Authentication > Sign In / Providers > Email, desactiva «Allow new users to sign up» i desa. Daniel és qui ho pot canviar.";
+
+export type FetchSupabase = (
+  url: string,
+  init: { method: "GET"; headers: Record<string, string> },
+) => Promise<Response>;
+
+export async function errorsRegistreSupabase(
+  supabaseUrl: string | undefined,
+  clauPublicable: string | undefined,
+  fetchSupabase: FetchSupabase,
+): Promise<string[]> {
+  if (
+    supabaseUrl === undefined ||
+    supabaseUrl === "" ||
+    clauPublicable === undefined ||
+    clauPublicable === ""
+  )
+    return [
+      `Falten SUPABASE_URL o SUPABASE_ANON_KEY (la clau publicable) a l'entorn: no es pot comprovar que el registre de Supabase Auth és tancat. Carrega-les abans d'executar «pnpm comprova:publicacio».`,
+    ];
+  const url = new URL(supabaseUrl);
+  if (url.hostname !== `${PROJECTE_SUPABASE}.supabase.co`)
+    return [
+      `SUPABASE_URL apunta a «${url.hostname}» i no al projecte ${PROJECTE_SUPABASE}: no es comprova el registre d'un altre projecte. Fes servir https://${PROJECTE_SUPABASE}.supabase.co.`,
+    ];
+  let resposta: Response;
+  try {
+    resposta = await fetchSupabase(new URL("/auth/v1/settings", url).href, {
+      method: "GET",
+      headers: { apikey: clauPublicable },
+    });
+  } catch {
+    return [`No s'ha pogut llegir /auth/v1/settings de Supabase (error de xarxa). ${COM_TANCAR_REGISTRE}`];
+  }
+  if (!resposta.ok)
+    return [
+      `/auth/v1/settings de Supabase respon ${String(resposta.status)}: no es pot confirmar que el registre és tancat. ${COM_TANCAR_REGISTRE}`,
+    ];
+  const cos: unknown = await resposta.json().catch(() => null);
+  const tancat =
+    typeof cos === "object" && cos !== null && "disable_signup" in cos ? cos.disable_signup : undefined;
+  if (tancat === true) return [];
+  return [
+    `El registre de Supabase Auth no consta com a tancat (disable_signup = ${tancat === undefined ? "absent" : JSON.stringify(tancat)}). ${COM_TANCAR_REGISTRE}`,
+  ];
+}
