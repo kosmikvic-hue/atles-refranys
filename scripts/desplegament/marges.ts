@@ -53,15 +53,22 @@ export async function mesuraMarges(page: Page): Promise<MesuraMarges> {
       const posicio = getComputedStyle(e).position;
       return caixa.width > 0 && caixa.height > 0 && posicio !== "absolute" && posicio !== "fixed";
     });
-    const nom = (e: Element) =>
-      `${e.tagName.toLowerCase()}.${(e.getAttribute("class") ?? "").split(" ")[0] ?? ""}`;
     let esquerra: { element: string; marge: number } | null = null;
     let dreta: { element: string; marge: number } | null = null;
     for (const e of elements) {
       const caixa = e.getBoundingClientRect();
-      if (esquerra === null || caixa.left < esquerra.marge) esquerra = { element: nom(e), marge: caixa.left };
+      const etiqueta = `${e.tagName.toLowerCase()}.${(e.getAttribute("class") ?? "").split(" ")[0] ?? ""}`;
+      if (esquerra === null || caixa.left < esquerra.marge)
+        esquerra = {
+          element: etiqueta,
+          marge: caixa.left,
+        };
       const marge = arrel.clientWidth - caixa.right;
-      if (dreta === null || marge < dreta.marge) dreta = { element: nom(e), marge };
+      if (dreta === null || marge < dreta.marge)
+        dreta = {
+          element: etiqueta,
+          marge,
+        };
     }
     return { pantalla: arrel.clientWidth, contingut: arrel.scrollWidth, esquerra, dreta };
   });
