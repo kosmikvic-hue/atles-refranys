@@ -27,7 +27,9 @@
     "comprova:publicacio": "tsx scripts/desplegament/comprova-publicacio.ts",
     "comprova:navegador": "tsx scripts/desplegament/comprova-navegador.ts",
     "comprova:funcio-netlify": "tsx scripts/desplegament/comprova-funcio-netlify.ts",
-    "verifica": "pnpm lint && pnpm typecheck && pnpm test"
+    "verifica": "pnpm lint && pnpm typecheck && pnpm test",
+    "pujar": "tsx scripts/seguretat/pujar.ts",
+    "ganxos": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
