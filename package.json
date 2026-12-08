@@ -60,5 +60,16 @@
     "typescript": "5.9.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "@mapbox/node-pre-gyp>tar": "8.1.5",
+      "@netlify/edge-bundler>tar": "8.1.5",
+      "@vercel/nft>glob": "14.0.8",
+      "@netlify/build>minimatch": "11.0.11",
+      "@netlify/build-info>minimatch": "11.0.11",
+      "@netlify/zip-it-and-ship-it>minimatch": "11.0.11",
+      "readdir-glob>minimatch": "11.0.11"
+    }
   }
 }
