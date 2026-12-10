@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { EnllacBoto } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
+import { TargetesXifres } from "@/components/xifres/TargetesXifres";
 import { PARAGRAF_BENVINGUDA, TITOL_BENVINGUDA } from "@/domini/benvinguda";
 import { formatNombre } from "@/domini/text";
+import { targetesXifres } from "@/domini/xifres";
 import { categoriesPrincipals, ditaDelDia, llocsAmbMesDites } from "@/servidor/consultes";
+import { xifresPortada } from "@/servidor/xifres";
 import estils from "./pagines.module.css";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +20,11 @@ function avuiAMadrid(): string {
 }
 
 export default async function Inici() {
-  const [delDia, temes, llocs] = await Promise.all([
+  const [delDia, temes, llocs, xifres] = await Promise.all([
     ditaDelDia(avuiAMadrid()),
     categoriesPrincipals(8),
     llocsAmbMesDites(8),
+    xifresPortada(),
   ]);
   return (
     <Pagina>
@@ -45,6 +49,8 @@ export default async function Inici() {
             </EnllacBoto>
           </div>
         </section>
+
+        <TargetesXifres targetes={targetesXifres(xifres)} />
 
         <section className={estils.estret} aria-labelledby="titol-del-dia">
           {delDia ? (

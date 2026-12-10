@@ -1,0 +1,41 @@
+.graella {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.targeta {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  height: 100%;
+  padding: var(--space-4);
+  background: var(--card);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--foreground);
+  text-align: center;
+  text-decoration: none;
+}
+.xifra {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: lining-nums;
+  line-height: var(--leading-tight);
+}
+.etiqueta {
+  font-size: var(--text-sm);
+}
+.enllac .etiqueta {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+@media (min-width: 48rem) {
+  .graella {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
