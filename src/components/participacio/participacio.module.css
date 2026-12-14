@@ -1,0 +1,92 @@
+.aporta {
+  margin-top: var(--space-4);
+}
+.botoObre,
+.botoEnvia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-6);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-md);
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.botoObre {
+  background: var(--card);
+  color: var(--primary);
+}
+.botoEnvia {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.botoEnvia:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.formulari {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  min-width: 0;
+}
+.formulari[hidden] {
+  display: none;
+}
+.etiqueta {
+  font-weight: var(--weight-bold);
+}
+.text {
+  width: 100%;
+  min-height: calc(var(--control-height) * 2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--marca-filet-gruix) solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  resize: vertical;
+}
+.text[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+.ajuda {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.casella {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+}
+.casella input {
+  width: var(--space-6);
+  height: var(--space-6);
+  accent-color: var(--primary);
+}
+.error {
+  color: var(--destructive);
+  font-weight: var(--weight-bold);
+}
+.estat:empty {
+  display: none;
+}
+.antibots {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.gracies {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-left: var(--space-1) solid var(--success);
+  background: var(--success-muted);
+  color: var(--foreground);
+  font-weight: var(--weight-bold);
+}

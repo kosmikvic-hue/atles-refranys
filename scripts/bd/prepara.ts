@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
@@ -22,6 +23,13 @@ await clientAdmin.query(`drop database if exists ${nom} with (force)`);
 await clientAdmin.query(`create database ${nom}`);
 await clientAdmin.end();
 
+const clientAuth = new pg.Client({ connectionString: url });
+await clientAuth.connect();
+await clientAuth.query("create schema if not exists auth");
+await clientAuth.end();
+execFileSync("./scripts/local/gotrue.sh", ["migra"], { stdio: "inherit" });
+console.log("Aplicat: esquema auth de Supabase Auth (GoTrue)");
+
 const fitxers = [
   "supabase/local/emula-supabase.sql",
   ...readdirSync("supabase/migrations")
@@ -36,6 +44,10 @@ try {
     await client.query(readFileSync(fitxer, "utf8"));
     console.log(`Aplicat: ${fitxer}`);
   }
+  await client.query("alter role atles_participacio login");
+  console.log(
+    "Rol atles_participacio amb accés local (sense contrasenya: el Postgres local és de confiança).",
+  );
 } finally {
   await client.end();
 }

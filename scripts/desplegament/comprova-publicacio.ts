@@ -1,6 +1,12 @@
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { errorsUrlPublicacio, errorsRegistreSupabase, fitxersFontPublicats } from "./publicacio";
+import {
+  VARIABLES_SECRETES,
+  errorsRegistreSupabase,
+  errorsUrlPublicacio,
+  fitxersFontPublicats,
+  secretsAlContingut,
+} from "./publicacio";
 
 function fitxers(carpeta: string): string[] {
   return readdirSync(carpeta).flatMap((nom) => {
@@ -16,7 +22,7 @@ const senseRegistreSupabase = process.argv.includes(OPCIO_SENSE_REGISTRE);
 const arguments_ = process.argv.slice(2).filter((a) => a !== OPCIO_EMULADOR && a !== OPCIO_SENSE_REGISTRE);
 if (arguments_.length === 0) {
   console.error(
-    `Ús: pnpm comprova:publicacio [${OPCIO_EMULADOR}] [${OPCIO_SENSE_REGISTRE}] <URL> | <carpeta>…\n${OPCIO_EMULADOR}: només contra \`netlify serve\` en local.\n${OPCIO_SENSE_REGISTRE}: només a la CI, que fa servir el Supabase local (sense Auth) (vegeu docs/desplegament.md).`,
+    `Ús: pnpm comprova:publicacio [${OPCIO_EMULADOR}] [${OPCIO_SENSE_REGISTRE}] <URL> | <carpeta>…\n${OPCIO_EMULADOR}: només contra \`netlify serve\` en local.\n${OPCIO_SENSE_REGISTRE}: només a la CI i en local, sense el Supabase Auth remot (vegeu docs/desplegament.md).`,
   );
   process.exit(2);
 }
@@ -34,6 +40,12 @@ for (const desti of arguments_) {
       )),
     );
   } else {
+    const secrets = Object.fromEntries(VARIABLES_SECRETES.map((nom) => [nom, process.env[nom]]));
+    for (const f of fitxers(desti))
+      for (const secret of secretsAlContingut(readFileSync(f, "latin1"), secrets))
+        errors.push(
+          `${f}: la carpeta publicada conté ${secret}. Els secrets només poden viure a les variables d'entorn del servidor.`,
+        );
     errors.push(
       ...fitxersFontPublicats(fitxers(desti).map((f) => relative(desti, f))).map(
         (f) =>

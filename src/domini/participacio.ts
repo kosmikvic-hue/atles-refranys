@@ -6,5 +6,161 @@ export interface ResultatAntibots {
 }
 
 export interface VerificadorAntibots {
-  verifica(token: string, ip?: string): Promise<ResultatAntibots>;
+  verifica(token: string, accio: AccioAntibots): Promise<ResultatAntibots>;
+}
+
+export type AccioAntibots = "significat";
+
+export type Entorn = "local" | "proves" | "produccio";
+
+export const REF_PRODUCCIO = "ekzvwdvgasyuhdtmtahn";
+
+export const HOSTS_PROPIS: readonly string[] = [
+  "atlesderefranys.cat",
+  "www.atlesderefranys.cat",
+  "atles-refranys.netlify.app",
+];
+
+export type ProjecteDeLaConnexio = "sense" | "produccio" | "altre";
+
+export interface ConfiguracioParticipacio {
+  activa: string | undefined;
+  entorn: string | undefined;
+  supabaseUrl: string | undefined;
+  connexio: ProjecteDeLaConnexio;
+}
+
+export function projecteDeLaUrl(url: string | undefined): ProjecteDeLaConnexio {
+  if (!url) return "sense";
+  return url.includes(REF_PRODUCCIO) ? "produccio" : "altre";
+}
+
+export type EstatParticipacio = { oberta: true; entorn: Entorn } | { oberta: false; motiu: string };
+
+const ENTORNS: readonly Entorn[] = ["local", "proves", "produccio"];
+
+function esEntorn(valor: string | undefined): valor is Entorn {
+  return ENTORNS.some((e) => e === valor);
+}
+
+/** Falla en tancat: només s'obre amb tota la configuració coherent amb l'entorn. */
+export function estatParticipacio(c: ConfiguracioParticipacio): EstatParticipacio {
+  if (c.activa !== "si") return { oberta: false, motiu: "PARTICIPACIO_ACTIVA no és «si»" };
+  if (!esEntorn(c.entorn))
+    return { oberta: false, motiu: "ATLES_ENTORN ha de ser local, proves o produccio" };
+  const supabase = projecteDeLaUrl(c.supabaseUrl);
+  if (supabase === "sense" || c.connexio === "sense")
+    return { oberta: false, motiu: "falten SUPABASE_URL o DATABASE_URL_PARTICIPACIO" };
+  const apuntaAProduccio = [supabase, c.connexio].map((p) => p === "produccio");
+  if (c.entorn === "produccio" && !apuntaAProduccio.every(Boolean))
+    return {
+      oberta: false,
+      motiu: "a producció, Supabase i la connexió han de ser del projecte de producció",
+    };
+  if (c.entorn !== "produccio" && apuntaAProduccio.some(Boolean))
+    return { oberta: false, motiu: "un entorn que no és de producció apunta al projecte de producció" };
+  return { oberta: true, entorn: c.entorn };
+}
+
+export const MIDA_SIGNIFICAT = { minim: 15, maxim: 600, bytesMaxims: 2400 } as const;
+
+export type MotiuTextInvalid = "curt" | "llarg" | "sense-lletres" | "caracters" | "dades-personals";
+
+export type TextValidat = { valid: true; text: string } | { valid: false; motiu: MotiuTextInvalid };
+
+const CONTROL_O_FORMAT = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}]/u;
+const LLETRA = /\p{L}/u;
+const DADES_PERSONALS: readonly RegExp[] = [
+  /[^\s@]@[^\s@]+\.[^\s@]/u,
+  /(?:^|\s)@[\p{L}\d_]{2}/u,
+  /\bhttps?:\/\/|\bwww\./iu,
+  /\b[a-z\d-]+\.(?:cat|com|es|org|net|eu|info|io|me|ly)\b/iu,
+  /(?:\d[\s.-]?){8}\d/u,
+  /\b[xyz]?\d{7,8}[a-z]\b/iu,
+];
+
+/** NFC, salts de línia unificats, mida en caràcters i bytes abans de cap expressió regular. */
+export function validaTextLliure(cru: string, mida: typeof MIDA_SIGNIFICAT = MIDA_SIGNIFICAT): TextValidat {
+  if (new TextEncoder().encode(cru).length > mida.bytesMaxims * 2) return { valid: false, motiu: "llarg" };
+  const text = cru.normalize("NFC").replace(/\r\n?/g, "\n").trim();
+  const sensesalts = text.replaceAll("\n", " ");
+  if (CONTROL_O_FORMAT.test(sensesalts)) return { valid: false, motiu: "caracters" };
+  const caracters = Array.from(text).length;
+  if (caracters < mida.minim) return { valid: false, motiu: "curt" };
+  if (caracters > mida.maxim || new TextEncoder().encode(text).length > mida.bytesMaxims)
+    return { valid: false, motiu: "llarg" };
+  if (!LLETRA.test(text)) return { valid: false, motiu: "sense-lletres" };
+  if (DADES_PERSONALS.some((re) => re.test(text))) return { valid: false, motiu: "dades-personals" };
+  return { valid: true, text };
+}
+
+export type ResultatEnviament =
+  { estat: "rebut" } | { estat: "error"; camp?: "text" | "edat"; missatge: string };
+
+export const MISSATGES_ENVIAMENT = {
+  rebut: "Gràcies! Hem rebut el significat. El revisarem abans de publicar-lo.",
+  edat: "Has de tenir 14 anys o més. Si en tens menys, demana al teu mestre o a la teva mestra que ho enviï per tu.",
+  robot: "No hem pogut comprovar que no ets un robot. Torna-hi.",
+  limit: "Avui ja s'han enviat molts significats des d'aquesta connexió. Torna-hi demà.",
+  tancat: "Ara mateix no es poden enviar aportacions. Torna-hi més tard.",
+  noTrobada: "Aquest refrany ja no està disponible.",
+  jaTeSignificat: "Aquest refrany ja té un significat publicat.",
+  error: "No hem pogut enviar el significat. Torna-hi d'aquí a una estona.",
+  text: {
+    curt: `El significat ha de tenir com a mínim ${String(MIDA_SIGNIFICAT.minim)} caràcters.`,
+    llarg: `El significat pot tenir com a màxim ${String(MIDA_SIGNIFICAT.maxim)} caràcters.`,
+    "sense-lletres": "Escriu el significat amb paraules.",
+    caracters: "El text porta caràcters invisibles o de control. Escriu-lo de nou sense enganxar-lo.",
+    "dades-personals":
+      "No hi posis correus, telèfons, enllaços, noms d'usuari ni documents d'identitat: només el significat.",
+  } satisfies Record<MotiuTextInvalid, string>,
+} as const;
+
+/** IPv4 sencera; IPv6 reduïda al prefix /64 (la unitat d'un abonat). Res més surt d'aquí. */
+export function xarxaDeLaIp(ip: string): string | null {
+  const neta = ip.trim().toLowerCase();
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(neta);
+  if (v4)
+    return v4.slice(1).every((o) => Number(o) <= 255) ? `v4:${v4.slice(1).map(Number).join(".")}` : null;
+  const mapejada = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(neta);
+  if (mapejada?.[1]) return xarxaDeLaIp(mapejada[1]);
+  if (!/^[0-9a-f:]+$/.test(neta) || !neta.includes(":") || neta.split("::").length > 2) return null;
+  const meitats = neta.split("::");
+  const grupsDe = (tros: string | undefined) => (tros ?? "").split(":").filter((g) => g !== "");
+  const inici = grupsDe(meitats[0]);
+  const final = grupsDe(meitats[1]);
+  const cua = meitats[1];
+  const falten = 8 - inici.length - final.length;
+  if (falten < 0 || (cua === undefined && falten !== 0)) return null;
+  const grups = [...inici, ...Array<string>(falten).fill("0"), ...final];
+  if (grups.length !== 8 || grups.some((g) => g.length > 4)) return null;
+  return `v6:${grups
+    .slice(0, 4)
+    .map((g) => g.padStart(4, "0"))
+    .join(":")}::/64`;
+}
+
+export interface RespostaTurnstile {
+  success: boolean;
+  "error-codes": readonly string[];
+  hostname?: string | undefined;
+  action?: string | undefined;
+  metadata?: { result_with_testing_key?: boolean | undefined } | undefined;
+}
+
+/** Clau de prova de Cloudflare: només fora de producció, i llavors no porta ni host ni acció reals. */
+export function avaluaTurnstile(
+  r: RespostaTurnstile,
+  esperat: { accio: AccioAntibots; entorn: Entorn; hosts: readonly string[] },
+): ResultatAntibots {
+  if (!r.success) return { correcte: false, motiu: r["error-codes"].join(",") || "rebutjat" };
+  const deProva = r.metadata?.result_with_testing_key === true;
+  if (deProva) {
+    return esperat.entorn === "produccio"
+      ? { correcte: false, motiu: "clau-de-prova-a-produccio" }
+      : { correcte: true };
+  }
+  if (!r.hostname || !esperat.hosts.includes(r.hostname)) return { correcte: false, motiu: "host" };
+  if (r.action !== esperat.accio) return { correcte: false, motiu: "accio" };
+  return { correcte: true };
 }

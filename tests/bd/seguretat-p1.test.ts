@@ -136,7 +136,7 @@ describe("A1: explicacions (anon i authenticated, mateix criteri de columnes)", 
           [publica.id, noPublica.id, GESTORA],
         );
         const vistes = await s.consulta<{ significat: string }>(
-          `select significat from public.explicacions order by significat`,
+          `select significat from public.explicacions where significat in ('Visible.', 'Amagada.') order by significat`,
         );
         expect(
           vistes.map((v) => v.significat),
@@ -161,13 +161,14 @@ describe("A1: explicacions (anon i authenticated, mateix criteri de columnes)", 
         );
         if (!publica || !noPublica) throw new Error("Calen dades importades.");
         await s.comAdmin(
-          `insert into public.explicacions (dita_id, significat, origen, estat, autor_id)
-           values ($1, 'Pendent d''una dita pública.', 'usuari', 'pendent', $3),
-                  ($2, 'Pendent d''una dita no pública.', 'usuari', 'pendent', $3)`,
+          `insert into public.explicacions (dita_id, significat, origen, estat, autor_id, declara_14_anys)
+           values ($1, 'Pendent d''una dita pública.', 'usuari', 'pendent', $3, true),
+                  ($2, 'Pendent d''una dita no pública.', 'usuari', 'pendent', $3, true)`,
           [publica.id, noPublica.id, USUARI],
         );
         const vistes = await s.consulta<{ significat: string }>(
-          `select significat from public.explicacions order by significat`,
+          `select significat from public.explicacions
+            where significat in ('Pendent d''una dita pública.', 'Pendent d''una dita no pública.') order by significat`,
         );
         expect(
           vistes.map((v) => v.significat),

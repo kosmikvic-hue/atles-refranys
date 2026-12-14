@@ -65,9 +65,11 @@ jobs:
         run: |
           set -a; . ./.env.local; set +a
           pnpm test:bd
-      - name: API local (PostgREST)
+      - name: API local (PostgREST, Supabase Auth i bústia de correu per a l'enllaç del panell)
         run: |
           set -a; . ./.env.local; set +a
+          pnpm exec tsx scripts/local/bustia-correu.ts > bustia.log 2>&1 &
+          ./scripts/local/gotrue.sh arrenca
           ./scripts/local/postgrest.sh
       - run: pnpm exec playwright install --with-deps chromium
       - name: Build i e2e

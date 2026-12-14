@@ -50,6 +50,28 @@ export async function errorsFitxersFont(obte: Obtenidor): Promise<string[]> {
 const HSTS = "strict-transport-security";
 const HSTS_MINIM_NETLIFY_APP = 31_536_000;
 
+export const VARIABLES_SECRETES: readonly string[] = [
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "TURNSTILE_SECRET_KEY",
+  "DATABASE_URL",
+  "DATABASE_URL_PARTICIPACIO",
+];
+
+const URL_POSTGRES_AMB_CONTRASENYA = /postgres(?:ql)?:\/\/[^\s"'`/@:]+:[^\s"'`/@]+@/;
+
+/** Cerca dins el contingut publicat una connexió amb contrasenya o el valor d'una variable secreta. */
+export function secretsAlContingut(
+  contingut: string,
+  secrets: Readonly<Record<string, string | undefined>>,
+): string[] {
+  const trobats = Object.entries(secrets)
+    .filter(([, valor]) => valor !== undefined && valor.length >= 12 && contingut.includes(valor))
+    .map(([nom]) => nom);
+  return URL_POSTGRES_AMB_CONTRASENYA.test(contingut)
+    ? [...trobats, "connexió postgres:// amb contrasenya"]
+    : trobats;
+}
+
 export const esHostNetlifyApp = (hostname: string): boolean => hostname.endsWith(".netlify.app");
 
 export const DOMINI_PROPI = "atlesderefranys.cat";

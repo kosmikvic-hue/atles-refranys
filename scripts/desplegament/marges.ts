@@ -15,6 +15,8 @@ export const RUTES_PUBLIQUES: readonly RutaPublica[] = [
   { nom: "privacitat", patro: "/privacitat", cami: "/privacitat" },
   { nom: "donacions", patro: "/donacions", cami: "/donacions" },
   { nom: "mapa", patro: "/mapa", cami: "/mapa" },
+  { nom: "panell-entrada", patro: "/panell/entra", cami: "/panell/entra" },
+  { nom: "panell", patro: "/panell", cami: "/panell" },
   { nom: "404", patro: null, cami: "/aquesta-ruta-no-existeix" },
 ];
 

@@ -36,8 +36,8 @@ ll-valldaneu,Vall d'Àneu,no resolt,,,,,False,Vall d'Àneu,,0,1,0
 ll-valldelavansa,Vall de la Vansa,no resolt,,,,,False,Vall de la Vansa,,0,1,0
 ll-catalaantic,català antic,registre no geogràfic,,,,valor del paràmetre registre,True,català antic,,53,0,0
 ll-catalaarcaic,català arcaic,registre no geogràfic,,,,valor del paràmetre registre,True,català arcaic,,25,0,0
-ll-catalaoccidental,català occidental,àrea dialectal,,,,Viquidites:Abreviacions (basada en el DCVB),True,oc.; occ.,,0,11,0
-ll-catalaoriental,català oriental,àrea dialectal,,,,Viquidites:Abreviacions (basada en el DCVB),True,or.,,0,15,0
+ll-catalaoccidental,Català occidental,àrea dialectal,,,,Viquidites:Abreviacions (basada en el DCVB),True,oc.; occ.,,0,11,0
+ll-catalaoriental,Català oriental,àrea dialectal,,,,Viquidites:Abreviacions (basada en el DCVB),True,or.,,0,15,0
 ll-catalaprenormatiu,català prenormatiu,registre no geogràfic,,,,valor del paràmetre registre,True,català prenormatiu,,2,0,0
 ll-santjuliadeloria,Sant Julià de Lòria,municipi,,Andorra,Sant Julià de Lòria,categories de la pàgina de Viquidites,True,Sant Julià de Lòria,,0,0,1
 ll-saragossa,Saragossa,municipi,,Aragó (fora de la Franja),Saragossa,categories de la pàgina de Viquidites,True,Saragossa,,0,0,5
@@ -548,7 +548,7 @@ ll-portvendres,Portvendres,municipi,Rosselló,Catalunya del Nord,Portvendres,cat
 ll-prada,Prada,municipi,Conflent,Catalunya del Nord,Prada,categories de la pàgina de Viquidites,True,Prada,,0,0,1
 ll-rigarda,Rigardà,municipi,Conflent,Catalunya del Nord,Rigardà,categories de la pàgina de Viquidites,True,Rigardà,,0,0,1
 ll-rossello,Rosselló,comarca (abreviatura DCVB),,Catalunya del Nord,,Viquidites:Abreviacions (basada en el DCVB),True,Ross.; Rosselló,,0,9,0
-ll-rossellones,rossellonès,àrea dialectal,,Catalunya del Nord,,Viquidites:Abreviacions (basada en el DCVB),True,rossellonès,,0,1,0
+ll-rossellones,Rossellonès,àrea dialectal,,Catalunya del Nord,,Viquidites:Abreviacions (basada en el DCVB),True,rossellonès,,0,1,0
 ll-baells,Baells,municipi,,Franja de Ponent,Baells,categories de la pàgina de Viquidites,True,Baells,,0,0,2
 ll-faio,Faió,municipi,,Franja de Ponent,Faió,categories de la pàgina de Viquidites,True,Faió,,0,0,12
 ll-favaradematarranya,Favara de Matarranya,municipi,,Franja de Ponent,Favara de Matarranya,categories de la pàgina de Viquidites,True,Favara de Matarranya,,0,0,4
@@ -587,9 +587,9 @@ ll-petra,Petra,municipi,Mallorca,Illes Balears,Petra (Mallorca),categories de la
 ll-pollenca,Pollença,municipi,Mallorca,Illes Balears,Pollença,categories de la pàgina de Viquidites,True,Poll.; Pollença,,0,1,6
 ll-soller,Sóller,municipi,Mallorca,Illes Balears,Sóller,categories de la pàgina de Viquidites,True,Sóller,,0,0,16
 ll-valldemossa,Valldemossa,municipi,Mallorca,Illes Balears,Valldemossa,categories de la pàgina de Viquidites,True,Valldemossa,,0,0,5
-ll-balearic,baleàric,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,bal; bal.,,0,22,0
-ll-mallorqui,mallorquí,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,mall.,,0,8,0
-ll-menorqui,menorquí,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,men.,,0,4,0
+ll-balearic,Baleàric,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,bal; bal.,,0,22,0
+ll-mallorqui,Mallorquí,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,mall.,,0,8,0
+ll-menorqui,Menorquí,àrea dialectal,,Illes Balears,,Viquidites:Abreviacions (basada en el DCVB),True,men.,,0,4,0
 ll-agres,Agres,municipi,Comtat,País Valencià,Agres,categories de la pàgina de Viquidites,True,Agres,,0,0,4
 ll-agullent,Agullent,municipi,Vall d'Albaida,País Valencià,Agullent,categories de la pàgina de Viquidites,True,Agullent,,0,0,5
 ll-aielodemalferit,Aielo de Malferit,municipi,Vall d'Albaida,País Valencià,Aielo de Malferit,categories de la pàgina de Viquidites,True,Aielo de Malferit,,0,0,3

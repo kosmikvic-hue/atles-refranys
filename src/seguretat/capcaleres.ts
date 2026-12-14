@@ -2,9 +2,11 @@
   Capçaleres de seguretat (revisió P1 del Director de Seguretat, B2). El proxy (src/proxy.ts) posa un
   nonce nou a cada petició i aplica aquestes capçaleres a totes les respostes de pàgina.
   OpenFreeMap (https://tiles.openfreemap.org) serveix l'estil, les teseles, les fonts i els sprites del mapa.
+  Cloudflare Turnstile (https://challenges.cloudflare.com) dibuixa el seu iframe dins els formularis de participació.
 */
 
 export const ORIGEN_OPENFREEMAP = "https://tiles.openfreemap.org";
+export const ORIGEN_TURNSTILE = "https://challenges.cloudflare.com";
 
 export function creaNonce(): string {
   return Buffer.from(crypto.randomUUID()).toString("base64");
@@ -29,6 +31,7 @@ export function politicaCsp(nonce: string, desenvolupament: boolean): string {
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ORIGEN_OPENFREEMAP],
     "connect-src": ["'self'", ORIGEN_OPENFREEMAP],
+    "frame-src": [ORIGEN_TURNSTILE],
     "worker-src": ["blob:"],
     "font-src": ["'self'"],
     "object-src": ["'none'"],

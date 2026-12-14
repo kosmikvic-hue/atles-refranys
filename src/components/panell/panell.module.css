@@ -1,0 +1,107 @@
+.entrada,
+.panell {
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+}
+.formulari {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.formulari input {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--marca-filet-gruix) solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  min-width: 0;
+}
+.boto,
+.botoSecundari {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-6);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-md);
+  font-family: var(--marca-font-rotul);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.boto {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.botoSecundari {
+  background: var(--card);
+  color: var(--primary);
+}
+.avis,
+.alerta {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--space-1) solid var(--success);
+  background: var(--success-muted);
+}
+.alerta {
+  border-left-color: var(--destructive);
+  background: var(--card);
+}
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.cua {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.element {
+  padding: var(--space-4);
+  border: var(--marca-filet-gruix) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.etiqueta {
+  font-family: var(--marca-font-rotul);
+  font-size: var(--text-sm);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.dita {
+  font-style: italic;
+  margin: var(--space-2) 0;
+}
+.significat {
+  font-size: var(--text-lg);
+}
+.data {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.accions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.buida {
+  font-style: italic;
+  color: var(--muted-foreground);
+}

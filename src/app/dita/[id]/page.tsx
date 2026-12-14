@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { Molla, TitolRotul, Xips } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { SeccioMapa } from "@/components/mapa/SeccioMapa";
+import { AportaSignificat } from "@/components/participacio/AportaSignificat";
 import { formatNombre } from "@/domini/text";
 import { fitxaDita } from "@/servidor/consultes";
+import { clauDeLlocTurnstile } from "@/servidor/participacio/config";
 import { capaDelsParametres } from "../../capa";
 import estils from "../../pagines.module.css";
+import { aportaSignificat } from "./accions";
 
 export const revalidate = 3600;
 
@@ -40,6 +43,7 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
   const fitxa = await carrega(id);
   const llocsViquidites = fitxa.llocs.on_es_diu.length;
   const primeraCategoria = fitxa.categories[0];
+  const clauLloc = fitxa.explicacio ? null : clauDeLlocTurnstile();
   return (
     <Pagina>
       <article className={estils.fitxa} data-pagina="fitxa">
@@ -85,9 +89,17 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
               {fitxa.explicacio.exempleUs ? (
                 <p className={estils.nota}>Exemple: {fitxa.explicacio.exempleUs}</p>
               ) : null}
+              {fitxa.explicacio.deLaComunitat ? (
+                <p className={estils.nota}>Significat aportat per la comunitat i revisat per l’Atles.</p>
+              ) : null}
             </>
           ) : (
-            <p className={estils.buida}>Encara no tenim l’explicació. Saps què vol dir?</p>
+            <>
+              <p className={estils.buida}>Encara no tenim l’explicació. Saps què vol dir?</p>
+              {clauLloc ? (
+                <AportaSignificat ditaId={fitxa.id} accio={aportaSignificat} clauLloc={clauLloc} />
+              ) : null}
+            </>
           )}
           {fitxa.notaFont ? <p className={estils.nota}>Nota de Viquidites: {fitxa.notaFont}</p> : null}
         </section>

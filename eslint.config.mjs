@@ -17,7 +17,35 @@ const REACT_SENSE_EFECTES = {
   message: EFECTES,
 };
 
-const importsProhibits = (patrons) => ["error", { paths: [REACT_SENSE_EFECTES], patterns: capa(patrons) }];
+const importsProhibits = (patrons, camins = []) => [
+  "error",
+  { paths: [REACT_SENSE_EFECTES, ...camins], patterns: capa(patrons) },
+];
+
+const PROPIETATS_PROHIBIDES = [
+  { object: "window", property: "setTimeout", message: EFECTES },
+  { object: "window", property: "setInterval", message: EFECTES },
+  { object: "window", property: "requestAnimationFrame", message: EFECTES },
+  { object: "React", property: "useEffect", message: EFECTES },
+  { object: "React", property: "useLayoutEffect", message: EFECTES },
+];
+
+const REGISTRE =
+  "Al servidor no es fa servir console: crida registra() de src/servidor/registre.ts, que només deixa passar els camps de la llista blanca (mai IP, galetes, hashos ni tokens).";
+
+const PG_NOMES_BD = {
+  name: "pg",
+  message:
+    "Només src/servidor/participacio/bd.ts parla amb Postgres (rol limitat atles_participacio, criteri de seguretat 1). Afegeix-hi una funció i crida-la des d'aquí.",
+};
+
+const IMPORTS_SERVIDOR = [
+  ["@/components/*", "servidor/ no pot importar la interfície."],
+  ["@/app/*", "servidor/ no pot importar rutes d'app/."],
+  ["@/importacio/*", "servidor/ no pot importar importacio/ (és només per als scripts)."],
+  ["react", "servidor/ no renderitza: retorna dades."],
+  ["maplibre-gl", "servidor/ no dibuixa mapes."],
+];
 
 export default tseslint.config(
   {
@@ -52,14 +80,7 @@ export default tseslint.config(
         { name: "setInterval", message: EFECTES },
         { name: "requestAnimationFrame", message: EFECTES },
       ],
-      "no-restricted-properties": [
-        "error",
-        { object: "window", property: "setTimeout", message: EFECTES },
-        { object: "window", property: "setInterval", message: EFECTES },
-        { object: "window", property: "requestAnimationFrame", message: EFECTES },
-        { object: "React", property: "useEffect", message: EFECTES },
-        { object: "React", property: "useLayoutEffect", message: EFECTES },
-      ],
+      "no-restricted-properties": ["error", ...PROPIETATS_PROHIBIDES],
       "no-restricted-syntax": [
         "error",
         {
@@ -116,14 +137,31 @@ export default tseslint.config(
   {
     files: ["src/servidor/**"],
     rules: {
-      "no-restricted-imports": importsProhibits([
-        ["@/components/*", "servidor/ no pot importar la interfície."],
-        ["@/app/*", "servidor/ no pot importar rutes d'app/."],
-        ["@/importacio/*", "servidor/ no pot importar importacio/ (és només per als scripts)."],
-        ["react", "servidor/ no renderitza: retorna dades."],
-        ["maplibre-gl", "servidor/ no dibuixa mapes."],
-      ]),
+      "no-restricted-imports": importsProhibits(IMPORTS_SERVIDOR, [PG_NOMES_BD]),
+      "no-restricted-properties": [
+        "error",
+        ...PROPIETATS_PROHIBIDES,
+        ...["log", "info", "debug", "warn", "error", "dir", "table"].map((property) => ({
+          object: "console",
+          property,
+          message: REGISTRE,
+        })),
+        {
+          object: "Math",
+          property: "random",
+          message:
+            "Math.random no és aleatori de debò: fes servir randomBytes o randomUUID de node:crypto (criteri de seguretat, forat 10).",
+        },
+      ],
     },
+  },
+  {
+    files: ["src/servidor/participacio/bd.ts"],
+    rules: { "no-restricted-imports": importsProhibits(IMPORTS_SERVIDOR) },
+  },
+  {
+    files: ["src/servidor/registre.ts"],
+    rules: { "no-restricted-properties": ["error", ...PROPIETATS_PROHIBIDES] },
   },
   {
     files: ["src/app/**"],

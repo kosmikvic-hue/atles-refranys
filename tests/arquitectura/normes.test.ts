@@ -74,6 +74,34 @@ describe("capes del codi", () => {
     ).toEqual([]);
   });
 
+  it("només src/servidor/participacio/bd.ts llegeix la connexió del rol limitat", () => {
+    const amb = fitxers("src", [".ts", ".tsx"]).filter((f) =>
+      /env(?:\.|\[\s*["'`])DATABASE_URL_PARTICIPACIO/.test(llegeix(f)),
+    );
+    expect(
+      amb,
+      "La connexió atles_participacio només es llegeix a src/servidor/participacio/bd.ts (criteri de seguretat 1). Exporta-hi una funció i crida-la.",
+    ).toEqual(["src/servidor/participacio/bd.ts"]);
+  });
+
+  it("l'aplicació no fa servir mai la clau service_role", () => {
+    const amb = fitxers("src", [".ts", ".tsx"]).filter((f) => llegeix(f).includes("SERVICE_ROLE"));
+    expect(
+      amb,
+      "La web no pot tenir la clau service_role (salta l'RLS). Fes servir l'RPC del rol limitat o la sessió del moderador.",
+    ).toEqual([]);
+  });
+
+  it('"use server" només viu als fitxers accions.ts de src/app', () => {
+    const amb = fitxers("src", [".ts", ".tsx"]).filter(
+      (f) => /^["']use server["']/m.test(llegeix(f)) && !/^src\/app\/.*\/accions\.ts$/.test(f),
+    );
+    expect(
+      amb,
+      "Cada funció \"use server\" és un punt d'entrada públic. Posa-les a src/app/<ruta>/accions.ts i valida-hi l'entrada amb zod.",
+    ).toEqual([]);
+  });
+
   it('el document declara lang="ca" (la l·l de Cinzel en depèn)', () => {
     expect(llegeix("src/app/layout.tsx")).toContain('<html lang="ca"');
   });
@@ -142,6 +170,27 @@ describe("ESLint explica com corregir els patrons prohibits", () => {
       "src/components/dites/LlistaDites.tsx",
     );
     expect(m.join("\n")).toMatch(/servidor/);
+  });
+
+  it("console al servidor", async () => {
+    const m = await missatges('import "server-only";\nconsole.error("x");\n', "src/servidor/consultes.ts");
+    expect(m.join("\n")).toMatch(/registra\(\)/);
+  });
+
+  it("Math.random al servidor", async () => {
+    const m = await missatges(
+      'import "server-only";\nexport const n = Math.random();\n',
+      "src/servidor/consultes.ts",
+    );
+    expect(m.join("\n")).toMatch(/node:crypto/);
+  });
+
+  it("Postgres fora del mòdul del rol limitat", async () => {
+    const m = await missatges(
+      'import "server-only";\nimport { Pool } from "pg";\nexport const p = Pool;\n',
+      "src/servidor/consultes.ts",
+    );
+    expect(m.join("\n")).toMatch(/participacio\/bd\.ts/);
   });
 
   it("color fix en un component", async () => {

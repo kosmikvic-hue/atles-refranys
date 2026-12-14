@@ -71,6 +71,17 @@ Netlify injecta a l'edge `<script async src="/.netlify/scripts/hud?variant=publi
 - **Comportament de producció:** `pnpm comprova:funcio-netlify` invoca el paquet des del seu directori, com Lambda: el proxy no s'executa i l'HTML porta el nonce de l'edge. Si es copia el manifest de l'arrel dins el paquet (prova de mutació del 8-12-2026), falla amb cinc errors: manifest actiu, CSP pròpia a `/` i `/privacitat`, i 10 de 10 `<script>` amb un altre nonce.
 - `src/proxy.ts` no s'ha canviat per l'emulador. Contra la URL real, `pnpm comprova:publicacio` exigeix la coincidència.
 
+## Participació: què cal abans d'activar-la en un entorn remot (14-12-2026, no fet)
+
+Res d'això s'ha fet: cal el sí de Daniel i la revisió del Director de Seguretat.
+
+1. Aplicar les migracions `20261214200000_participacio_base` i `20261214200100_noms_arees_dialectals` (primer al projecte de proves `eolahlzsdvwaoodiknch`).
+2. Donar contrasenya i `LOGIN` al rol `atles_participacio` (la migració el crea `NOLOGIN`) i posar `DATABASE_URL_PARTICIPACIO` (pooler en mode transacció, `sslmode=require`) a les variables de Netlify, només per a l'entorn que toqui.
+3. Claus reals de Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) amb els hosts de `HOSTS_PROPIS`; les de prova de Cloudflare es rebutgen a producció.
+4. `ATLES_ENTORN=produccio` i `PARTICIPACIO_ACTIVA=si` (interruptor d'emergència: treure'l o canviar-lo tanca la participació).
+5. Supabase Auth: afegir `https://<host>/panell/entra/confirma` a les URL de redirecció permeses (canvi de configuració d'Auth remota), crear l'usuari de Daniel i posar `perfils.rol = 'admin'`.
+6. Comprovar a Netlify que `x-nf-client-connection-ip` arriba a la funció (sense aquesta capçalera, a producció no s'accepta cap enviament).
+
 ## Situació actual
 
 - Hi ha un projecte de Netlify, `atles-refranys` (id `97473be6-f0ed-41bf-9e13-d4fcc10fb616`), a l’equip «Team Kosmik», **sense repositori enllaçat**; els desplegaments són manuals amb el connector (vegeu l’estat de dalt).

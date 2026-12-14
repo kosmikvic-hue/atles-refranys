@@ -6,7 +6,7 @@ if (!URL_BD)
 
 export const pool = new pg.Pool({ connectionString: URL_BD, max: 2 });
 
-export type Rol = "anon" | "authenticated" | "service_role";
+export type Rol = "anon" | "authenticated" | "service_role" | "atles_participacio";
 
 export interface Sessio {
   consulta<T extends pg.QueryResultRow = Record<string, unknown>>(
@@ -14,6 +14,11 @@ export interface Sessio {
     params?: unknown[],
   ): Promise<T[]>;
   comAdmin<T extends pg.QueryResultRow = Record<string, unknown>>(
+    sql: string,
+    params?: unknown[],
+  ): Promise<T[]>;
+  comARol<T extends pg.QueryResultRow = Record<string, unknown>>(
+    altre: Rol,
     sql: string,
     params?: unknown[],
   ): Promise<T[]>;
@@ -39,6 +44,17 @@ export async function enTransaccio(
         (await client.query<T>(sql, params)).rows,
       comAdmin: async <T extends pg.QueryResultRow>(sql: string, params?: unknown[]) => {
         await client.query("reset role");
+        try {
+          return (await client.query<T>(sql, params)).rows;
+        } finally {
+          await posaRol();
+        }
+      },
+      comARol: async <T extends pg.QueryResultRow>(altre: Rol, sql: string, params?: unknown[]) => {
+        await client.query(`set local role ${altre}`);
+        await client.query("select set_config('request.jwt.claims', $1, true)", [
+          JSON.stringify({ role: altre }),
+        ]);
         try {
           return (await client.query<T>(sql, params)).rows;
         } finally {

@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const poblacio = await carrega((await params).slug);
   return {
     title: poblacio.nom_ca,
-    description: `Dites i refranys que es diuen a ${poblacio.nom_ca} i que en parlen.`,
+    description: `Dites i refranys que es diuen a ${poblacio.nom_ca} i que hi fan referència.`,
   };
 }
 

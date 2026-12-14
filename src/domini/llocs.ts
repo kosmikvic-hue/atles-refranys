@@ -8,6 +8,12 @@ export const ETIQUETA_CAPA: Record<Capa, string> = {
   sobre_lloc: "Dites sobre aquest lloc",
 };
 
+export function resumDelLloc(onEsDiu: string, sobreLloc: string | null): string {
+  return sobreLloc === null
+    ? `${onEsDiu} es diuen aquí`
+    : `${onEsDiu} es diuen aquí · ${sobreLloc} hi fan referència`;
+}
+
 export function esCapa(valor: string): valor is Capa {
   return valor === "on_es_diu" || valor === "sobre_lloc";
 }

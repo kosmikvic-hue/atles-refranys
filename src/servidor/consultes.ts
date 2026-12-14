@@ -141,7 +141,13 @@ const Fitxa = z.object({
       poblacions: PoblacioEmbegida,
     }),
   ),
-  explicacions: z.array(z.object({ significat: z.string(), exemple_us: z.string().nullable() })),
+  explicacions: z.array(
+    z.object({
+      significat: z.string(),
+      exemple_us: z.string().nullable(),
+      origen: z.enum(["ia", "usuari", "moderacio"]),
+    }),
+  ),
 });
 
 export interface LlocDeLaFitxa extends LlocDelMapa {
@@ -153,7 +159,7 @@ export interface FitxaDita {
   text: string;
   tipus: "principal" | "variant";
   notaFont: string | null;
-  explicacio: { significat: string; exempleUs: string | null } | null;
+  explicacio: { significat: string; exempleUs: string | null; deLaComunitat: boolean } | null;
   categories: { slug: string; nom: string }[];
   atribucions: { pagina: string | null; url: string; oldid: number | null }[];
   llocs: Record<Capa, LlocDeLaFitxa[]>;
@@ -175,7 +181,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
          dites_categories(categories(slug, nom)),
          dites_atribucions(pagina, url, oldid),
          dites_llocs(capa, lloc_text_font, poblacions(slug, nom_ca:nom_public, tipus, comarca, lat, lon)),
-         explicacions(significat, exemple_us)`,
+         explicacions(significat, exemple_us, origen)`,
       )
       .eq("id", id)
       .limit(1),
@@ -234,7 +240,13 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
     text: d.text,
     tipus: d.tipus,
     notaFont: d.nota_font,
-    explicacio: explicacio ? { significat: explicacio.significat, exempleUs: explicacio.exemple_us } : null,
+    explicacio: explicacio
+      ? {
+          significat: explicacio.significat,
+          exempleUs: explicacio.exemple_us,
+          deLaComunitat: explicacio.origen === "usuari",
+        }
+      : null,
     categories: d.dites_categories.map((c) => c.categories).sort((a, b) => a.nom.localeCompare(b.nom, "ca")),
     atribucions: d.dites_atribucions,
     llocs: { on_es_diu: llocsDe("on_es_diu"), sobre_lloc: llocsDe("sobre_lloc") },

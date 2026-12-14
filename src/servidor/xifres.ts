@@ -2,9 +2,11 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { XifresPortada } from "@/domini/xifres";
+import { descriuError, registra } from "./registre";
 import { supabasePublic } from "./supabase-public";
 
 const SEGONS_DE_REVALIDACIO = 3600;
+export const ETIQUETA_XIFRES = "xifres-portada";
 const RECOMPTE = { count: "exact", head: true } as const;
 
 async function recompta(
@@ -42,8 +44,9 @@ export async function comptaXifres(client: SupabaseClient): Promise<XifresPortad
   return { dites, localitzades, ambSignificat };
 }
 
-const xifresEnCache = unstable_cache(() => comptaXifres(supabasePublic()), ["xifres-portada"], {
+const xifresEnCache = unstable_cache(() => comptaXifres(supabasePublic()), [ETIQUETA_XIFRES], {
   revalidate: SEGONS_DE_REVALIDACIO,
+  tags: [ETIQUETA_XIFRES],
 });
 
 export async function xifresPortada(
@@ -52,7 +55,7 @@ export async function xifresPortada(
   try {
     return await llegeix();
   } catch (error) {
-    console.error("Les xifres de la portada no s'han pogut llegir:", error);
+    registra("error", { esdeveniment: "xifres-portada", error: descriuError(error) });
     return null;
   }
 }

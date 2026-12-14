@@ -29,12 +29,14 @@
     "comprova:funcio-netlify": "tsx scripts/desplegament/comprova-funcio-netlify.ts",
     "verifica": "pnpm lint && pnpm typecheck && pnpm test",
     "pujar": "tsx scripts/seguretat/pujar.ts",
-    "ganxos": "git config core.hooksPath .githooks"
+    "ganxos": "git config core.hooksPath .githooks",
+    "local:atura": "bash scripts/local/atura.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
     "maplibre-gl": "^5.24.1",
     "next": "16.5.1",
+    "pg": "^8.23.1",
     "react": "~19.2.9",
     "react-dom": "~19.2.9",
     "server-only": "^0.0.1",
@@ -57,7 +59,6 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "netlify-cli": "27.23.1",
-    "pg": "^8.23.1",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript": "5.9.3",

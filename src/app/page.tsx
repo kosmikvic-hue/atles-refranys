@@ -5,6 +5,7 @@ import { EnllacBoto } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { TargetesXifres } from "@/components/xifres/TargetesXifres";
 import { PARAGRAF_BENVINGUDA, TITOL_BENVINGUDA } from "@/domini/benvinguda";
+import { resumDelLloc } from "@/domini/llocs";
 import { formatNombre } from "@/domini/text";
 import { targetesXifres } from "@/domini/xifres";
 import { categoriesPrincipals, ditaDelDia, llocsAmbMesDites } from "@/servidor/consultes";
@@ -88,7 +89,7 @@ export default async function Inici() {
 
         <section aria-labelledby="titol-llocs">
           <h2 id="titol-llocs" className={estils.titolSeccio}>
-            Què es diu al teu poble?
+            Llocs amb més dites
           </h2>
           <ul className={estils.graellaTemes}>
             {llocs.map((l) => (
@@ -96,7 +97,10 @@ export default async function Inici() {
                 <Link className={estils.tema} href={`/lloc/${l.slug}`}>
                   <strong>{l.nom_ca}</strong>
                   <span>
-                    {formatNombre(l.n_on_es_diu)} es diuen aquí · {formatNombre(l.n_sobre_lloc)} en parlen
+                    {resumDelLloc(
+                      formatNombre(l.n_on_es_diu),
+                      l.n_sobre_lloc > 0 ? formatNombre(l.n_sobre_lloc) : null,
+                    )}
                   </span>
                 </Link>
               </li>

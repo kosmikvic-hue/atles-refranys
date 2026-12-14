@@ -9,6 +9,7 @@ import {
   esHostDominiPropi,
   errorsHstsNetlifyApp,
   esHostNetlifyApp,
+  secretsAlContingut,
   esScriptHudNetlify,
   fitxersFontPublicats,
   errorsRegistreSupabase,
@@ -422,5 +423,20 @@ describe("domini propi atlesderefranys.cat", () => {
     expect(
       (await errorsUrlPublicacio(new URL("https://www.atlesderefranys.cat/"), xarxa(true, true))).join("\n"),
     ).toMatch(/bucle de redireccions/);
+  });
+});
+
+describe("secrets dins la carpeta publicada", () => {
+  it("troba el valor d'una variable secreta i les connexions postgres amb contrasenya", () => {
+    const secrets = { TURNSTILE_SECRET_KEY: "0x4AAAAsecretllarg", DATABASE_URL: undefined };
+    expect(secretsAlContingut('var a="0x4AAAAsecretllarg"', secrets)).toEqual(["TURNSTILE_SECRET_KEY"]);
+    expect(secretsAlContingut(["postgres://atles", "clau@db.exemple:5432/x"].join(":"), {})).toEqual([
+      "connexió postgres:// amb contrasenya",
+    ]);
+  });
+  it("no s'equivoca amb text normal ni amb valors buits o curts", () => {
+    expect(
+      secretsAlContingut("postgres://localhost/atles i un text qualsevol", { A: "", B: "curt" }),
+    ).toEqual([]);
   });
 });

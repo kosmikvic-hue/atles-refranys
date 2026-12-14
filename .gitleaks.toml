@@ -1,0 +1,10 @@
+title = "Atles de refranys"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "postgres-amb-contrasenya"
+description = "Cadena de connexió de Postgres amb contrasenya: va a les variables d'entorn, mai al repositori."
+regex = '''postgres(?:ql)?://[^\s:@/'"`]+:[^\s@/'"`]+@'''
+keywords = ["postgres://", "postgresql://"]
