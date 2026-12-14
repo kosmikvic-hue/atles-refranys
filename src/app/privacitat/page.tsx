@@ -4,6 +4,7 @@ import { Pagina } from "@/components/marc/Marc";
 import {
   CONSERVACIO,
   DARRERA_ACTUALITZACIO,
+  FRASE_PURGA_HORARIA,
   PER_CONFIRMAR,
   RESPONSABLE,
   TURNSTILE_AL_NAVEGADOR,
@@ -130,7 +131,16 @@ const INTERVENEN: readonly Fila[] = [
     titol: "OpenFreeMap",
     camps: [
       ["Què fa", "teseles del mapa; rep la IP directament del teu navegador"],
-      ["On", PER_CONFIRMAR.openFreeMap],
+      [
+        "On",
+        <>
+          servidors de Hetzner Online GmbH a Alemanya i Finlàndia; l’operador és Hyperknot Software Kft.
+          (Hongria). Segons la seva <a href="https://openfreemap.org/privacy/">política de privacitat</a>, els
+          registres d’accés no contenen l’adreça IP per defecte; els registres d’error poden incloure-la i
+          s’esborren als 7 dies, i en incidents de seguretat es pot registrar la IP fins a 30 dies. Pot fer
+          servir Cloudflare com a xarxa de distribució.
+        </>,
+      ],
       ["Garanties", "no és encarregada de l’Associació"],
     ],
   },
@@ -193,14 +203,16 @@ export default function Privacitat() {
           <p>
             El mapa de les fitxes i dels pobles carrega l’estil i les teseles d’
             <a href="https://openfreemap.org">OpenFreeMap</a> (tiles.openfreemap.org) directament des del teu
-            navegador; per això OpenFreeMap rep la teva adreça IP.
+            navegador; per això OpenFreeMap rep la teva adreça IP. Segons la seva política de privacitat, no
+            la desa als registres d’accés per defecte.
           </p>
           <p>
             Les fonts tipogràfiques es serveixen des del mateix lloc. Les pàgines que consultes no fan servir
             galetes ni desen res a l’emmagatzematge del navegador (<code>localStorage</code>,{" "}
             <code>sessionStorage</code> o IndexedDB). Les úniques excepcions són la verificació antirobots
             (apartat 6), que només es carrega si la demanes amb el botó «Carrega la verificació» del formulari
-            per enviar un significat, i les galetes de sessió de les persones moderadores (apartat 9).
+            per enviar un significat o del formulari d’accés al panell de les persones moderadores, i les
+            galetes de sessió d’aquestes persones (apartat 9).
           </p>
         </Seccio>
 
@@ -225,17 +237,18 @@ export default function Privacitat() {
             Per evitar que algú enviï centenars de textos, comptem els enviaments per dia. Per fer-ho,
             calculem un codi tècnic (un HMAC-SHA-256) a partir de la teva adreça IP (IPv4 sencera; en IPv6, el
             prefix /64, que correspon a una sola connexió) i d’una clau secreta diària (la «sal»). La sal es
-            genera cada dia i s’esborra, junt amb els comptadors, al cap de 2 dies, amb una tasca programada
-            que s’executa cada hora encara que ningú no enviï res. Aquest codi no es desa junt amb el text del
-            significat ni et fa identificable per a ningú que no tingui accés a la base de dades, però, mentre
-            existeix la sal, el considerem una dada personal pseudonimitzada i el protegim com a tal. Un cop
-            esborrada la sal, ja no es pot tornar a lligar amb cap adreça.
+            genera cada dia i s’esborra, junt amb els comptadors, al cap de 2 dies, {FRASE_PURGA_HORARIA}.
+            Aquest codi no es desa junt amb el text del significat ni et fa identificable per a ningú que no
+            tingui accés a la base de dades, però, mentre existeix la sal, el considerem una dada personal
+            pseudonimitzada i el protegim com a tal. Un cop esborrada la sal, ja no es pot tornar a lligar amb
+            cap adreça.
           </p>
         </Seccio>
 
         <Seccio titol="6. Verificació antirobots: Cloudflare Turnstile">
           <p>
-            Quan prems «Carrega la verificació» al formulari, el teu navegador carrega el servei{" "}
+            Quan prems «Carrega la verificació» al formulari d’enviament (o al d’accés al panell, apartat 9),
+            el teu navegador carrega el servei{" "}
             <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a>, de
             Cloudflare, Inc. (EUA). Abans de prémer-lo, el lloc no fa cap petició a Cloudflare. Segons
             Cloudflare, Turnstile tracta senyals com l’adreça IP, l’empremta TLS, la capçalera User-Agent i la
@@ -311,6 +324,11 @@ export default function Privacitat() {
             <code>__Host-atles-panell</code> i <code>__Host-atles-panell-pkce</code>) que només s’envien a les
             persones moderadores i són imprescindibles per a l’accés. No hi ha galeta de refresc: la sessió
             caduca i cal tornar a demanar un enllaç. Les persones que només consulten el lloc no en reben cap.
+          </p>
+          <p>
+            Per demanar l’enllaç d’accés, el panell també fa servir Cloudflare Turnstile (apartat 6, amb el
+            mateix botó «Carrega la verificació») i un límit de peticions per codi tècnic derivat de la IP
+            (apartat 5): es desa el mateix codi, amb la mateixa sal diària, i s’esborra en dos dies.
           </p>
         </Seccio>
 

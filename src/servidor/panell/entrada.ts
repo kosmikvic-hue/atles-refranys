@@ -1,11 +1,10 @@
 import "server-only";
 import { z } from "zod";
-import { tornadaDelPanell } from "@/domini/panell";
-import type { EstatParticipacio, VerificadorAntibots } from "@/domini/participacio";
+import type { Entorn, EstatParticipacio, VerificadorAntibots } from "@/domini/participacio";
 import { descriuError, registra } from "../registre";
 import { bdParticipacio } from "../participacio/bd";
 import type { BdParticipacio } from "../participacio/bd";
-import { estatPanell, verificadorTurnstile } from "../participacio/config";
+import { estatPanell, tornadaActualDelPanell, verificadorTurnstile } from "../participacio/config";
 import { hashDeXarxa, ipDeLaPeticio } from "../participacio/xarxa";
 import { demanaEnllac } from "./auth";
 
@@ -16,6 +15,7 @@ const Entrada = z.strictObject({ correu: z.email().max(254), token: z.string().m
 export interface DependenciesEntrada {
   estat: () => EstatParticipacio;
   verificador: (estat: Extract<EstatParticipacio, { oberta: true }>) => VerificadorAntibots;
+  tornada: (entorn: Entorn, host: string | null) => string | null;
   bd: Pick<BdParticipacio, "salDeXarxa" | "consumeixEnllacPanell">;
   enviaEnllac: (correu: string, tornada: string) => Promise<string | null>;
 }
@@ -23,6 +23,7 @@ export interface DependenciesEntrada {
 const PER_DEFECTE: DependenciesEntrada = {
   estat: estatPanell,
   verificador: verificadorTurnstile,
+  tornada: tornadaActualDelPanell,
   bd: bdParticipacio,
   enviaEnllac: demanaEnllac,
 };
@@ -37,7 +38,7 @@ export async function demanaEnllacDelPanell(
   deps: DependenciesEntrada = PER_DEFECTE,
 ): Promise<{ resultat: ResultatEntrada; verificador: string | null }> {
   const estat = deps.estat();
-  const tornada = estat.oberta ? tornadaDelPanell(estat.entorn, capcaleres.get("host")) : null;
+  const tornada = estat.oberta ? deps.tornada(estat.entorn, capcaleres.get("host")) : null;
   if (!estat.oberta || tornada === null) return { resultat: "tancat", verificador: null };
   const entrada = Entrada.safeParse(dades);
   if (!entrada.success) return { resultat: "enviat", verificador: null };

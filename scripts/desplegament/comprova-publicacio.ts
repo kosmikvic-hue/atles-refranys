@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { comprovaRetencioBd, errorsPortaRetencio } from "./retencio";
 import {
   VARIABLES_SECRETES,
   errorsMarquesPendents,
@@ -22,11 +23,13 @@ const OPCIO_SENSE_REGISTRE = "--sense-registre-supabase";
 const senseRegistreSupabase = process.argv.includes(OPCIO_SENSE_REGISTRE);
 const OPCIO_PENDENTS = "--amb-pendents-legals";
 const ambPendentsLegals = process.argv.includes(OPCIO_PENDENTS);
-const OPCIONS = [OPCIO_EMULADOR, OPCIO_SENSE_REGISTRE, OPCIO_PENDENTS];
+const OPCIO_SENSE_RETENCIO = "--sense-retencio";
+const senseRetencio = process.argv.includes(OPCIO_SENSE_RETENCIO);
+const OPCIONS = [OPCIO_EMULADOR, OPCIO_SENSE_REGISTRE, OPCIO_PENDENTS, OPCIO_SENSE_RETENCIO];
 const arguments_ = process.argv.slice(2).filter((a) => !OPCIONS.includes(a));
 if (arguments_.length === 0) {
   console.error(
-    `Ús: pnpm comprova:publicacio [${OPCIO_EMULADOR}] [${OPCIO_SENSE_REGISTRE}] [${OPCIO_PENDENTS}] <URL> | <carpeta>…\n${OPCIO_EMULADOR}: només contra \`netlify serve\` en local.\n${OPCIO_SENSE_REGISTRE}: només a la CI i en local, sense el Supabase Auth remot (vegeu docs/desplegament.md).\n${OPCIO_PENDENTS}: només a la CI i en local, mentre falten les dades legals de src/domini/privacitat.ts.`,
+    `Ús: pnpm comprova:publicacio [${OPCIO_EMULADOR}] [${OPCIO_SENSE_REGISTRE}] [${OPCIO_PENDENTS}] [${OPCIO_SENSE_RETENCIO}] <URL> | <carpeta>…\n${OPCIO_EMULADOR}: només contra \`netlify serve\` en local.\n${OPCIO_SENSE_REGISTRE}: només a la CI i en local, sense el Supabase Auth remot (vegeu docs/desplegament.md).\n${OPCIO_PENDENTS}: només a la CI i en local, mentre falten les dades legals de src/domini/privacitat.ts.\n${OPCIO_SENSE_RETENCIO}: només a la CI i en local: /privacitat afirma una purga cada hora, i sense aquesta opció cal que pnpm comprova:retencio passi contra la BD de l'entorn (DATABASE_URL_RETENCIO).`,
   );
   process.exit(2);
 }
@@ -60,6 +63,12 @@ for (const desti of arguments_) {
   }
 }
 
+errors.push(
+  ...(await errorsPortaRetencio({ senseRetencio }, () =>
+    comprovaRetencioBd(process.env, { senseCron: false }),
+  )),
+);
+
 if (!senseRegistreSupabase)
   errors.push(
     ...(await errorsRegistreSupabase(
@@ -74,5 +83,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Publicació correcta: ${arguments_.join(", ")}${emuladorNetlifyServe ? ` (${OPCIO_EMULADOR}: sense comprovar la coincidència del nonce)` : ""}${senseRegistreSupabase ? ` (${OPCIO_SENSE_REGISTRE}: registre de Supabase Auth no comprovat)` : ""}${ambPendentsLegals ? ` (${OPCIO_PENDENTS}: NO publicable, queden dades legals pendents)` : ""}`,
+  `Publicació correcta: ${arguments_.join(", ")}${emuladorNetlifyServe ? ` (${OPCIO_EMULADOR}: sense comprovar la coincidència del nonce)` : ""}${senseRegistreSupabase ? ` (${OPCIO_SENSE_REGISTRE}: registre de Supabase Auth no comprovat)` : ""}${ambPendentsLegals ? ` (${OPCIO_PENDENTS}: NO publicable, queden dades legals pendents)` : ""}${senseRetencio ? ` (${OPCIO_SENSE_RETENCIO}: NO publicable, la purga programada no s'ha comprovat)` : ""}`,
 );

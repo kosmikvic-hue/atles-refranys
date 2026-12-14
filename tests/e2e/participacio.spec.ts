@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { z } from "zod";
 import type { BrowserContext, Page } from "@playwright/test";
 import { ambBd, senseErrorsDAccessibilitat } from "./suport";
 
@@ -127,22 +128,50 @@ function vigilaCloudflare(page: Page): string[] {
 
 /** Observat el 14-12-2026 (claus de prova de Cloudflare): es diu a /privacitat (TURNSTILE_AL_NAVEGADOR). */
 const EMMAGATZEMATGE_DE_TURNSTILE = [
-  { origen: "https://challenges.cloudflare.com", claus: ["cf.turnstile.u"] },
+  { origen: "https://challenges.cloudflare.com", localStorage: ["cf.turnstile.u"], indexedDB: [] },
 ];
 
-async function emmagatzematge(context: BrowserContext) {
-  const estat = await context.storageState();
+/** Els tipus de Playwright no declaren indexedDB al resultat de storageState({ indexedDB: true }), però hi és en execució. */
+const EstatDelNavegador = z.object({
+  cookies: z.array(z.object({ domain: z.string(), name: z.string() })),
+  origins: z.array(
+    z.object({
+      origin: z.string(),
+      localStorage: z.array(z.object({ name: z.string() })),
+      indexedDB: z.array(z.object({ name: z.string() })).default([]),
+    }),
+  ),
+});
+
+interface EmmagatzematgeDeMarc {
+  marc: string;
+  sessionStorage: string[];
+  indexedDB: string[];
+}
+
+async function emmagatzematgeDelsMarcs(page: Page): Promise<EmmagatzematgeDeMarc[]> {
+  return Promise.all(
+    page.frames().map(async (marc) => ({
+      marc: new URL(marc.url() || "about:blank").origin,
+      ...(await marc.evaluate(async () => ({
+        sessionStorage: Object.keys(sessionStorage),
+        indexedDB: (await indexedDB.databases()).map((bd) => bd.name ?? ""),
+      }))),
+    })),
+  );
+}
+
+async function emmagatzematge(context: BrowserContext, page: Page) {
+  const estat = EstatDelNavegador.parse(await context.storageState({ indexedDB: true }));
   return {
     origens: estat.origins.map((o) => ({
       origen: o.origin,
-      claus: o.localStorage.map((e) => e.name).sort(),
+      localStorage: o.localStorage.map((e) => e.name).sort(),
+      indexedDB: o.indexedDB.map((bd) => bd.name).sort(),
     })),
     galetes: estat.cookies.map((g) => `${g.domain} ${g.name}`),
+    marcs: await emmagatzematgeDelsMarcs(page),
   };
-}
-
-async function sessionStoragePropi(page: Page): Promise<string[]> {
-  return page.evaluate(() => Object.keys(sessionStorage));
 }
 
 async function enviaSignificatAmbTeclat(page: Page, dita: string, significat: string): Promise<void> {
@@ -256,7 +285,7 @@ test.describe("aportar el significat d'una dita", () => {
     expect(desades).toBe(0);
   });
 
-  test("Turnstile: res abans del clic; després d'enviar només queda l'entrada pròpia de Cloudflare (evidència a .local/)", async ({
+  test("Turnstile: res abans del clic; després d'enviar només queda l'entrada pròpia de Cloudflare, mirant localStorage, sessionStorage, IndexedDB i galetes de tots els orígens (evidència a .local/)", async ({
     page,
     context,
   }, info) => {
@@ -266,29 +295,48 @@ test.describe("aportar el significat d'una dita", () => {
     try {
       await page.goto(`/dita/${dita}`);
       await page.getByRole("button", { name: "Aporta el significat" }).click();
-      const abans = await emmagatzematge(context);
+      const abans = await emmagatzematge(context, page);
       await page
         .getByRole("textbox", { name: "Què vol dir?" })
         .fill("Vol dir que cal anar a poc a poc per arribar.");
       await page.getByLabel("Tinc 14 anys o més").check();
       await page.getByLabel(/He escrit aquest significat jo/).check();
       await carregaVerificacio(page);
-      const ambGiny = await emmagatzematge(context);
+      const ambGiny = await emmagatzematge(context, page);
       await page.getByRole("button", { name: "Envia", exact: true }).click();
       await expect(page.getByRole("status").filter({ hasText: "Hem rebut el significat" })).toBeVisible();
-      const despres = await emmagatzematge(context);
+      const despres = await emmagatzematge(context, page);
       await page.goto("/");
-      const portada = await emmagatzematge(context);
-      const sessio = await sessionStoragePropi(page);
+      const portada = await emmagatzematge(context, page);
       mkdirSync(join(EVIDENCIA_TURNSTILE, ".."), { recursive: true });
       writeFileSync(
         EVIDENCIA_TURNSTILE,
-        JSON.stringify({ data: new Date().toISOString(), abans, ambGiny, despres, portada, sessio }, null, 2),
+        JSON.stringify(
+          {
+            data: new Date().toISOString(),
+            claus: "de prova de Cloudflare",
+            abans,
+            ambGiny,
+            despres,
+            portada,
+          },
+          null,
+          2,
+        ),
       );
-      expect(abans, "Abans del clic no hi pot haver res.").toEqual({ origens: [], galetes: [] });
-      expect(sessio).toEqual([]);
+      expect(abans.origens, "Abans del clic no hi pot haver res.").toEqual([]);
+      expect(abans.galetes).toEqual([]);
+      const sensePropi = (marcs: EmmagatzematgeDeMarc[]) => marcs.filter((m) => m.marc !== "null");
+      for (const moment of [abans, ambGiny, despres, portada]) {
+        expect(moment.galetes, `Galetes: vegeu ${EVIDENCIA_TURNSTILE}`).toEqual([]);
+        for (const marc of sensePropi(moment.marcs)) {
+          expect(marc.sessionStorage, `sessionStorage de ${marc.marc}: vegeu ${EVIDENCIA_TURNSTILE}`).toEqual(
+            [],
+          );
+          expect(marc.indexedDB, `IndexedDB de ${marc.marc}: vegeu ${EVIDENCIA_TURNSTILE}`).toEqual([]);
+        }
+      }
       for (const moment of [despres, portada]) {
-        expect(moment.galetes, `Galetes després d'enviar: vegeu ${EVIDENCIA_TURNSTILE}`).toEqual([]);
         expect(
           moment.origens,
           `Emmagatzematge després d'enviar diferent del que diu /privacitat: vegeu ${EVIDENCIA_TURNSTILE}`,

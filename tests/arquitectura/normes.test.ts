@@ -224,6 +224,12 @@ describe("documents mínims de seguretat (revisió P1, B4)", () => {
     expect(pagina).toContain("El lloc s’allotja a Netlify");
   });
 
+  it("la frase de la purga horària de /privacitat és una constant lligada a comprova:retencio i a la llista de llançament", () => {
+    expect(llegeix("src/app/privacitat/page.tsx")).toContain("{FRASE_PURGA_HORARIA}");
+    expect(llegeix("scripts/desplegament/comprova-publicacio.ts")).toContain("errorsPortaRetencio");
+    expect(llegeix("docs/desplegament.md")).toContain("pnpm comprova:retencio");
+  });
+
   it("les dades legals que falten són constants de src/domini/privacitat.ts, no text inventat a la pàgina", () => {
     const pagina = llegeix("src/app/privacitat/page.tsx");
     expect(pagina, "Fes servir RESPONSABLE, CONSERVACIO o PER_CONFIRMAR de @/domini/privacitat.").not.toMatch(

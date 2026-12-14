@@ -230,8 +230,8 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
         MODERADORA,
       ]);
       await s.comAdmin(
-        `insert into public.explicacions (dita_id, significat, origen, estat, revisat_per, declara_14_anys, cedeix_llicencia, versio_avis)
-         values ($1, 'Significat aprovat de prova.', 'usuari', 'aprovada', $2, true, true, '2026-12-14')`,
+        `insert into public.explicacions (dita_id, significat, origen, estat, revisat_per, revisat_el, declara_14_anys, cedeix_llicencia, versio_avis)
+         values ($1, 'Significat aprovat de prova.', 'usuari', 'aprovada', $2, now(), true, true, '2026-12-14')`,
         [ditaPublica, MODERADORA],
       );
       expect(await proposa(s, ditaPublica, "Un altre significat de prova.")).toBe("ja-te-significat");
@@ -367,9 +367,17 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
       const [velPendent, velRebutjada, velAprovada, recent] = dites.map((d) => d.id);
       const insereix = (dita: string | undefined, estat: string, mesos: number, text: string) =>
         s.comAdmin(
-          `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis, revisat_per, creat_el)
-           values ($1, $2, 'usuari', $3, true, true, $4, $5, now() - make_interval(months => $6))`,
-          [dita, text, estat, VERSIO, estat === "pendent" ? null : MODERADORA, mesos],
+          `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis, revisat_per, revisat_el, creat_el)
+           values ($1, $2, 'usuari', $3, true, true, $4, $5, $7, now() - make_interval(months => $6))`,
+          [
+            dita,
+            text,
+            estat,
+            VERSIO,
+            estat === "pendent" ? null : MODERADORA,
+            mesos,
+            estat === "pendent" ? null : new Date(),
+          ],
         );
       await insereix(velPendent, "pendent", 13, "Proposta pendent de fa tretze mesos.");
       await insereix(velRebutjada, "rebutjada", 13, "Proposta rebutjada de fa tretze mesos.");
@@ -405,14 +413,14 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
     });
   });
 
-  it("quota dels enllaços del panell: per xarxa i global, sense escriure res més", async () => {
+  it("quota dels enllaços del panell: només per xarxa, sense cap topall global", async () => {
     await comRol(async (s) => {
       await s.comAdmin(
         "update public.config_participacio set valor = 2 where clau = 'limit_panell_xarxa_dia'",
       );
-      await s.comAdmin(
-        "update public.config_participacio set valor = 3 where clau = 'limit_panell_global_dia'",
-      );
+      expect(
+        await s.comAdmin("select clau from public.config_participacio where clau like 'limit_panell%'"),
+      ).toEqual([{ clau: "limit_panell_xarxa_dia" }]);
       const consumeix = async (xarxa: string) =>
         (await s.consulta<{ r: boolean }>("select participacio.consumeix_enllac_panell($1) as r", [xarxa]))[0]
           ?.r;
@@ -421,7 +429,16 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
         true,
         false,
       ]);
-      expect([await consumeix(XARXA_B), await consumeix(XARXA_B)]).toEqual([true, false]);
+      expect([await consumeix(XARXA_B), await consumeix(XARXA_B), await consumeix(XARXA_B)]).toEqual([
+        true,
+        true,
+        false,
+      ]);
+      expect(
+        await s.comAdmin(
+          "select count(*)::int as n from participacio.comptadors where tipus = 'panell' and ambit = 'global'",
+        ),
+      ).toEqual([{ n: 0 }]);
     });
     await enTransaccio(ROL, null, async (s) => {
       expect(await s.esperaError("select participacio.consumeix_enllac_panell('no-hash')")).toMatch(
@@ -574,6 +591,150 @@ describe("moderació (explicacions_pendents i modera_explicacio)", () => {
       ).toMatch(/Decisió desconeguda/);
       expect(await s.consulta("select id from public.explicacions_pendents()")).toEqual([
         { id: pendents[0] },
+      ]);
+    });
+  });
+});
+
+describe("esborrament a petició i baixa de persones moderadores (tercera tanda)", () => {
+  const TEXT_APROVAT = "Vol dir que no cal córrer massa.";
+  const TEXT_PENDENT = "Primera proposta de significat.";
+
+  async function prepara(s: Sessio): Promise<{ aprovada: string; pendent: string }> {
+    await s.comAdmin(
+      `insert into auth.users (id, email) values ($1, 'mod@exemple.cat'), ($2, 'usu@exemple.cat')`,
+      [MODERADORA, USUARIA],
+    );
+    await s.comAdmin(
+      `insert into public.perfils (id, rol, declara_14_anys) values ($1, 'moderador', true), ($2, 'usuari', true)`,
+      [MODERADORA, USUARIA],
+    );
+    const [aprovada] = await s.comAdmin<{ id: string }>(
+      `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis, revisat_per, revisat_el)
+       values ($1, $2, 'usuari', 'aprovada', true, true, '2026-12-14', $3, now()) returning id`,
+      [ditaPublica, TEXT_APROVAT, MODERADORA],
+    );
+    const [pendent] = await s.comAdmin<{ id: string }>(
+      `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis)
+       values ($1, $2, 'usuari', 'pendent', true, true, '2026-12-14') returning id`,
+      [ditaPublica, TEXT_PENDENT],
+    );
+    return { aprovada: aprovada?.id ?? "", pendent: pendent?.id ?? "" };
+  }
+
+  const esborra = (s: Sessio, text: string, dita = ditaPublica) =>
+    s
+      .consulta<{ n: number }>("select public.esborra_explicacio_a_peticio($1, $2) as n", [dita, text])
+      .then((files) => files[0]?.n);
+
+  it("anon, el rol limitat i una persona sense rol de moderació no hi poden", async () => {
+    await enTransaccio("anon", null, async (s) => {
+      expect(await s.esperaError("select public.esborra_explicacio_a_peticio('x', 'y')")).toMatch(PERMIS);
+    });
+    await enTransaccio(ROL, null, async (s) => {
+      expect(await s.esperaError("select public.esborra_explicacio_a_peticio('x', 'y')")).toMatch(PERMIS);
+    });
+    await enTransaccio("authenticated", USUARIA, async (s) => {
+      const { pendent } = await prepara(s);
+      expect(
+        await s.esperaError("select public.esborra_explicacio_a_peticio($1, $2)", [
+          ditaPublica,
+          TEXT_PENDENT,
+        ]),
+      ).toMatch(/Només les persones moderadores/);
+      expect(await s.comAdmin("select id from public.explicacions where id = $1", [pendent])).toHaveLength(1);
+    });
+  });
+
+  it("la moderadora esborra la proposta pel text exacte (sense accents ni majúscules) i al registre no en queda el text", async () => {
+    await enTransaccio("authenticated", MODERADORA, async (s) => {
+      const { aprovada, pendent } = await prepara(s);
+      expect(await esborra(s, "  VOL DIR QUE NO CAL CORRER MASSA. ")).toBe(1);
+      expect(
+        await s.comAdmin("select id from public.explicacions where id in ($1, $2)", [aprovada, pendent]),
+      ).toEqual([{ id: pendent }]);
+      const registre = await s.comAdmin<{
+        accio: string;
+        fila_id: string;
+        usuari_id: string;
+        detall: unknown;
+      }>(
+        "select accio, fila_id, usuari_id, detall from public.registre_moderacio where accio = 'esborra_a_peticio'",
+      );
+      expect(registre).toEqual([
+        {
+          accio: "esborra_a_peticio",
+          fila_id: aprovada,
+          usuari_id: MODERADORA,
+          detall: { dita_id: ditaPublica },
+        },
+      ]);
+      expect(JSON.stringify(registre)).not.toMatch(/córrer|correr/i);
+    });
+  });
+
+  it("un text que no coincideix no esborra res, i un text massa curt o buit falla", async () => {
+    await enTransaccio("authenticated", MODERADORA, async (s) => {
+      const { pendent } = await prepara(s);
+      expect(await esborra(s, "Aquest text no existeix a cap proposta.")).toBe(0);
+      expect(await esborra(s, TEXT_PENDENT, ditaNoPublica)).toBe(0);
+      expect(
+        await s.esperaError("select public.esborra_explicacio_a_peticio($1, 'curt')", [ditaPublica]),
+      ).toMatch(/refrany i el text exacte/);
+      expect(
+        await s.esperaError("select public.esborra_explicacio_a_peticio($1, null)", [ditaPublica]),
+      ).toMatch(/refrany i el text exacte/);
+      expect(await s.comAdmin("select id from public.explicacions where id = $1", [pendent])).toHaveLength(1);
+    });
+  });
+
+  it("l'administració de la base de dades (SQL editor: sessió de postgres, sense rol ni claims) també pot, i queda al registre sense persona", async () => {
+    const client = await pool.connect();
+    try {
+      await client.query("begin");
+      const { rows } = await client.query<{ id: string }>(
+        `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis)
+         values ($1, $2, 'usuari', 'pendent', true, true, '2026-12-14') returning id`,
+        [ditaPublica, TEXT_PENDENT],
+      );
+      const id = rows[0]?.id ?? "";
+      const esborrades = await client.query<{ n: number }>(
+        "select public.esborra_explicacio_a_peticio($1, $2) as n",
+        [ditaPublica, TEXT_PENDENT],
+      );
+      expect(esborrades.rows).toEqual([{ n: 1 }]);
+      const registre = await client.query(
+        "select usuari_id, detall from public.registre_moderacio where accio = 'esborra_a_peticio' and fila_id = $1",
+        [id],
+      );
+      expect(registre.rows).toEqual([{ usuari_id: null, detall: { dita_id: ditaPublica } }]);
+    } finally {
+      await client.query("rollback");
+      client.release();
+    }
+  });
+
+  it("donar de baixa una persona moderadora conserva la decisió i el registre, i anonimitza l'identificador", async () => {
+    await enTransaccio("authenticated", MODERADORA, async (s) => {
+      const { aprovada, pendent } = await prepara(s);
+      await s.consulta("select resultat from public.modera_explicacio($1, 'rebutja')", [pendent]);
+      expect(await s.comAdmin("select usuari_id from public.registre_moderacio")).toEqual([
+        { usuari_id: MODERADORA },
+      ]);
+      await s.comAdmin("delete from auth.users where id = $1", [MODERADORA]);
+      expect(
+        await s.comAdmin(
+          "select id, estat::text as estat, revisat_per, revisat_el is not null as revisada from public.explicacions where id in ($1, $2) order by id",
+          [aprovada, pendent],
+        ),
+      ).toEqual(
+        [
+          { id: aprovada, estat: "aprovada", revisat_per: null, revisada: true },
+          { id: pendent, estat: "rebutjada", revisat_per: null, revisada: true },
+        ].sort((a, b) => Number(a.id) - Number(b.id)),
+      );
+      expect(await s.comAdmin("select accio, usuari_id from public.registre_moderacio")).toEqual([
+        { accio: "rebutja", usuari_id: null },
       ]);
     });
   });

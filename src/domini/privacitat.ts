@@ -23,11 +23,14 @@ export const CONSERVACIO = {
 
 export const PER_CONFIRMAR = {
   regioNetlify: pendent("regió de les funcions de Netlify"),
-  openFreeMap: pendent("ubicació i política de privacitat d'OpenFreeMap"),
 } as const;
 
-/** Comprovat amb navegador (tests/e2e/participacio.spec.ts, EMMAGATZEMATGE_DE_TURNSTILE). */
-export const TURNSTILE_AL_NAVEGADOR = `En una prova amb navegador (14 de desembre de 2026), Turnstile va desar una entrada tècnica, «cf.turnstile.u», a l’emmagatzematge local del navegador per a challenges.cloudflare.com, que s’hi queda després d’enviar el formulari. Segons Cloudflare, serveix només per distingir persones de robots, no per a publicitat ni per fer-te un seguiment. La pots esborrar esborrant les dades de llocs del teu navegador. ${pendent("confirmar-ho amb la clau real de Cloudflare i que l'Advocat Tecnològic en validi la base jurídica (art. 22.2 LSSI)")}`;
+/** Frase de /privacitat (apartat 5) que només és certa si pnpm comprova:retencio passa contra la BD de l'entorn. */
+export const FRASE_PURGA_HORARIA =
+  "amb una tasca programada que s’executa cada hora encara que ningú no enviï res";
+
+/** Redacció de l'Advocat Tecnològic (seguiment 1, 14-12-2026, punt 1.4); evidència a .local/evidencia-turnstile.json. */
+export const TURNSTILE_AL_NAVEGADOR = `En una prova amb navegador (14 de desembre de 2026), feta amb les claus de prova de Cloudflare, Turnstile va desar una entrada tècnica anomenada «cf.turnstile.u» a l’emmagatzematge local del navegador per a l’origen challenges.cloudflare.com, i s’hi quedava després d’enviar el formulari. Aquesta entrada la desa Cloudflare dins el seu propi marc incrustat; l’Atles no hi desa res al seu origen. S’activa només quan prems «Carrega la verificació» per enviar el formulari, i serveix per comprovar que no ets un robot, no per a publicitat ni per fer-te un seguiment. La pots esborrar amb les dades de llocs del teu navegador. ${pendent("repetir la prova amb la clau real de Cloudflare (amb les claus de prova, el 14-12-2026, sessionStorage i IndexedDB de tots els orígens, també el marc de challenges.cloudflare.com, van sortir buits)")}`;
 
 const PATRO_PENDENT = /\[PENDENT:[^\]]*\]/g;
 

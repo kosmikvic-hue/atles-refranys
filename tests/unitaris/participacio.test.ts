@@ -8,13 +8,13 @@ import {
 } from "@/domini/participacio";
 import type { EstatParticipacio } from "@/domini/participacio";
 import { nomPresentat, resumDelLloc } from "@/domini/llocs";
-import { tornadaDelPanell } from "@/domini/panell";
+import { tornadaDelPanell, urlPublicaDelPanell } from "@/domini/panell";
 import { VERSIO_AVIS, marquesPendents } from "@/domini/privacitat";
 import { filtraCamps, registra } from "@/servidor/registre";
 import { proposaSignificat } from "@/servidor/participacio/significat";
 import type { DependenciesSignificat } from "@/servidor/participacio/significat";
 import { hashDeXarxa, ipDeLaPeticio } from "@/servidor/participacio/xarxa";
-import { configuracioConnexio } from "@/servidor/participacio/bd";
+import { configuracioConnexio } from "@/domini/connexio";
 import type { BdParticipacio, PropostaSignificat } from "@/servidor/participacio/bd";
 import { demanaEnllacDelPanell } from "@/servidor/panell/entrada";
 import type { DependenciesEntrada } from "@/servidor/panell/entrada";
@@ -315,16 +315,63 @@ describe("connexió a Postgres de la participació (TLS fora de local)", () => {
 });
 
 describe("tornada de l'enllaç del panell (emailRedirectTo)", () => {
-  it("als entorns remots és una constant, no la capçalera Host", () => {
-    expect(tornadaDelPanell("produccio", "atacant.example")).toBe(
+  it("als entorns remots és una constant per entorn, no la capçalera Host", () => {
+    expect(tornadaDelPanell("produccio", "atacant.example", undefined)).toBe(
       "https://atlesderefranys.cat/panell/entra/confirma",
     );
-    expect(tornadaDelPanell("proves", "atles-proves.netlify.app")).toBeNull();
+    expect(tornadaDelPanell("proves", "atles-proves.netlify.app", undefined)).toBeNull();
+    expect(tornadaDelPanell("proves", "atacant.example", "https://atles-proves.example.org")).toBe(
+      "https://atles-proves.example.org/panell/entra/confirma",
+    );
   });
-  it("en local, només un host de bucle local amb port", () => {
-    expect(tornadaDelPanell("local", "127.0.0.1:3107")).toBe("http://127.0.0.1:3107/panell/entra/confirma");
-    expect(tornadaDelPanell("local", "atacant.example:3107")).toBeNull();
-    expect(tornadaDelPanell("local", null)).toBeNull();
+  it("en local, només un host de bucle local amb port, i la variable no hi compta", () => {
+    expect(tornadaDelPanell("local", "127.0.0.1:3107", undefined)).toBe(
+      "http://127.0.0.1:3107/panell/entra/confirma",
+    );
+    expect(tornadaDelPanell("local", "127.0.0.1:3107", "https://atacant.example")).toBe(
+      "http://127.0.0.1:3107/panell/entra/confirma",
+    );
+    expect(tornadaDelPanell("local", "atacant.example:3107", undefined)).toBeNull();
+    expect(tornadaDelPanell("local", null, undefined)).toBeNull();
+  });
+
+  describe("PANELL_URL_PUBLICA validada (N4)", () => {
+    it("proves: s'hi pot configurar un domini https que no sigui de producció", () => {
+      expect(urlPublicaDelPanell("proves", "https://atles-proves.netlify.app")).toBe(
+        "https://atles-proves.netlify.app",
+      );
+      expect(urlPublicaDelPanell("proves", "https://proves.exemple.cat/")).toBe("https://proves.exemple.cat");
+      expect(urlPublicaDelPanell("proves", undefined)).toBeNull();
+      expect(urlPublicaDelPanell("proves", "")).toBeNull();
+    });
+    it("proves: mai un domini de producció", () => {
+      for (const host of ["atlesderefranys.cat", "www.atlesderefranys.cat", "atles-refranys.netlify.app"])
+        expect(urlPublicaDelPanell("proves", `https://${host}`), host).toBeNull();
+    });
+    it("producció: per defecte el domini propi, i només es pot canviar a un altre domini propi", () => {
+      expect(urlPublicaDelPanell("produccio", undefined)).toBe("https://atlesderefranys.cat");
+      expect(urlPublicaDelPanell("produccio", "https://www.atlesderefranys.cat")).toBe(
+        "https://www.atlesderefranys.cat",
+      );
+      expect(urlPublicaDelPanell("produccio", "https://atles-proves.netlify.app")).toBeNull();
+      expect(urlPublicaDelPanell("produccio", "https://atacant.example")).toBeNull();
+    });
+    it.each([
+      "http://proves.exemple.cat",
+      "https://proves.exemple.cat/panell",
+      "https://proves.exemple.cat/?a=1",
+      "https://proves.exemple.cat/#x",
+      "https://proves.exemple.cat:8443",
+      "https://usuari:clau@proves.exemple.cat",
+      "https://127.0.0.1",
+      "https://localhost",
+      "https://10.0.0.1",
+      "javascript:alert(1)",
+      "no és una url",
+    ])("falla en tancat amb %s", (valor) => {
+      expect(urlPublicaDelPanell("proves", valor)).toBeNull();
+      expect(urlPublicaDelPanell("produccio", valor)).toBeNull();
+    });
   });
 });
 
@@ -366,6 +413,7 @@ describe("demanar l'enllaç del panell (Turnstile i quota)", () => {
           return Promise.resolve(quota);
         },
       },
+      tornada: (entorn, host) => tornadaDelPanell(entorn, host, undefined),
       enviaEnllac: (correu, tornada) => {
         enviats.push({ correu, tornada });
         return Promise.resolve("verificador-pkce");

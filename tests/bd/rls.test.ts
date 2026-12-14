@@ -322,7 +322,6 @@ describe("gestor (moderador o admin)", () => {
         { clau: "limit_explicacions_dia", valor: 5 },
         { clau: "limit_global_dia", valor: 300 },
         { clau: "limit_jo_tambe_dia", valor: 10 },
-        { clau: "limit_panell_global_dia", valor: 30 },
         { clau: "limit_panell_xarxa_dia", valor: 5 },
         { clau: "limit_refranys_nous_dia", valor: 5 },
         { clau: "limit_xarxa_dia", valor: 20 },

@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { FormulariEntrada } from "@/components/panell/Panell";
-import { tornadaDelPanell } from "@/domini/panell";
-import { clauDeLlocTurnstile, estatPanell } from "@/servidor/participacio/config";
+import { clauDeLlocTurnstile, estatPanell, tornadaActualDelPanell } from "@/servidor/participacio/config";
 import { moderadorActual } from "@/servidor/panell/sessio";
 import { headers } from "next/headers";
 import { demanaEnllacAccio } from "./accions";
@@ -25,7 +24,8 @@ export default async function EntraAlPanell({ searchParams }: Props) {
   const parametres = await searchParams;
   const error = parametres["error"];
   const estat = estatPanell();
-  const configurat = estat.oberta && tornadaDelPanell(estat.entorn, (await headers()).get("host")) !== null;
+  const configurat =
+    estat.oberta && tornadaActualDelPanell(estat.entorn, (await headers()).get("host")) !== null;
   return (
     <FormulariEntrada
       accio={demanaEnllacAccio}

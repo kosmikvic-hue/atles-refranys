@@ -34,10 +34,13 @@ Font: tercera passada de la revisió P1 del Director de Seguretat (8-12-2026), d
 
 ## B. Altres condicions de llançament (de la tercera revisió)
 
-| Condició                                                                                               | Estat                                                                      |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Registre d'Auth obert: recomanat tancar-lo al tauler fins a la fita 2, o anotar-lo com a risc acceptat | Pendent de decisió de Daniel o de l'Estrateg. No s'ha tocat.               |
-| Protecció de `main` (A4)                                                                               | Pendent de la decisió de Daniel. No s'ha tocat.                            |
-| HTTP Observatory (mínim B) i ZAP baseline (cap alerta alta) a la previsualització                      | Pendent: no hi ha cap desplegament.                                        |
-| Comprovació del catàleg del remot just abans de publicar                                               | Feta el 8-12-2026 (taula de dalt); s'ha de repetir just abans de publicar. |
-| Text de `/privacitat`                                                                                  | Esborrany; l'aprova Daniel.                                                |
+| Condició                                                                                                                    | Estat                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Registre d'Auth obert: recomanat tancar-lo al tauler fins a la fita 2, o anotar-lo com a risc acceptat                      | Pendent de decisió de Daniel o de l'Estrateg. No s'ha tocat.                                                                |
+| Protecció de `main` (A4)                                                                                                    | Pendent de la decisió de Daniel. No s'ha tocat.                                                                             |
+| HTTP Observatory (mínim B) i ZAP baseline (cap alerta alta) a la previsualització                                           | Pendent: no hi ha cap desplegament.                                                                                         |
+| `pnpm comprova:retencio` a l'entorn que es publica (pg_cron amb les dues tasques, logs del rol, `estat_retencio()` a zeros) | Pendent: només s'ha provat en local (`--sense-cron`). `comprova:publicacio` l'exigeix sense `--sense-retencio`.             |
+| Procediment d'esborrament a petició (`esborrament-a-peticio.md`) provat al projecte de proves                               | Pendent: provat en local (`tests/bd/participacio.test.ts`).                                                                 |
+| Alerta de pausa del projecte (un projecte gratuït en pausa no executa `pg_cron`)                                            | Pendent de decisió de Daniel.                                                                                               |
+| Comprovació del catàleg del remot just abans de publicar                                                                    | Feta el 8-12-2026 (taula de dalt); s'ha de repetir just abans de publicar.                                                  |
+| Text de `/privacitat`                                                                                                       | Text de l'Advocat integrat (14-12-2026); l'aprova Daniel. `comprova:publicacio` falla mentre hi hagi cap marca `[PENDENT]`. |

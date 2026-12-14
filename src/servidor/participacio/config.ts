@@ -1,6 +1,7 @@
 import "server-only";
+import { tornadaDelPanell } from "@/domini/panell";
 import { estatParticipacio, HOSTS_PROPIS } from "@/domini/participacio";
-import type { EstatParticipacio } from "@/domini/participacio";
+import type { Entorn, EstatParticipacio } from "@/domini/participacio";
 import { VerificadorTurnstile } from "../antibots/turnstile";
 import { projecteDeLaConnexio } from "./bd";
 
@@ -11,6 +12,11 @@ export function estatActual(): EstatParticipacio {
 /** El panell no depèn de l'interruptor de participació, però sí de la mateixa configuració coherent. */
 export function estatPanell(): EstatParticipacio {
   return estatAmbInterruptor("si");
+}
+
+/** L'enllaç d'accés torna a l'URL de PANELL_URL_PUBLICA (validada a domini/panell.ts) o a la de l'entorn. */
+export function tornadaActualDelPanell(entorn: Entorn, host: string | null): string | null {
+  return tornadaDelPanell(entorn, host, process.env["PANELL_URL_PUBLICA"]);
 }
 
 function estatAmbInterruptor(activa: string | undefined): EstatParticipacio {

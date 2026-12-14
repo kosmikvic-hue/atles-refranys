@@ -11,7 +11,7 @@ const PORT_WEB = process.env["PORT"] ?? "3000";
 
 const TURNSTILE_PROVA = {
   lloc: "1x00000000000000000000AA",
-  secret: "1x0000000000000000000000000000000AA", // nosemgrep: clau de prova pública de Cloudflare (docs/seguretat/excepcions-semgrep.md)
+  secret: "1x0000000000000000000000000000000AA", // nosemgrep: generic.secrets.security.detected-generic-secret.detected-generic-secret
 };
 
 mkdirSync(".local", { recursive: true });
