@@ -73,14 +73,20 @@ Netlify injecta a l'edge `<script async src="/.netlify/scripts/hud?variant=publi
 
 ## Participació: què cal abans d'activar-la en un entorn remot (14-12-2026, no fet)
 
-Res d'això s'ha fet: cal el sí de Daniel i la revisió del Director de Seguretat.
+Cap pas d'aquesta llista no s'ha fet a producció: cal el sí de Daniel i la revisió del Director de Seguretat.
 
-1. Aplicar les migracions `20261214200000_participacio_base` i `20261214200100_noms_arees_dialectals` (primer al projecte de proves `eolahlzsdvwaoodiknch`).
-2. Donar contrasenya i `LOGIN` al rol `atles_participacio` (la migració el crea `NOLOGIN`) i posar `DATABASE_URL_PARTICIPACIO` (pooler en mode transacció, `sslmode=require`) a les variables de Netlify, només per a l'entorn que toqui.
-3. Claus reals de Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) amb els hosts de `HOSTS_PROPIS`; les de prova de Cloudflare es rebutgen a producció.
-4. `ATLES_ENTORN=produccio` i `PARTICIPACIO_ACTIVA=si` (interruptor d'emergència: treure'l o canviar-lo tanca la participació).
-5. Supabase Auth: afegir `https://<host>/panell/entra/confirma` a les URL de redirecció permeses (canvi de configuració d'Auth remota), crear l'usuari de Daniel i posar `perfils.rol = 'admin'`.
-6. Comprovar a Netlify que `x-nf-client-connection-ip` arriba a la funció (sense aquesta capçalera, a producció no s'accepta cap enviament).
+1. Aplicar les migracions `20261214200000_participacio_base` i `20261214220000_participacio_retencio_i_curacio` (primer al projecte de proves `eolahlzsdvwaoodiknch`). La migració `20261214200100_noms_arees_dialectals` es va retirar sense aplicar-la enlloc: els noms de les àrees dialectals es desen en minúscula i la majúscula és només de presentació (`nomPresentat`, `src/domini/llocs.ts`).
+2. **Purga programada:** `select jobname, schedule, command from cron.job where jobname like 'atles-%'` ha de tornar `atles-purga-xarxa` (`7 * * * *`) i `atles-purga-propostes` (`17 3 * * *`). Si l'extensió `pg_cron` no hi és, la migració no programa res: atura't.
+3. **Retenció:** `select * from participacio.estat_retencio()` ha de tornar **zeros** a les tres columnes (`comptadors_antics`, `sals_antigues`, `propostes_caducades`). El termini de les propostes pendents o rebutjades és `config_participacio.termini_propostes_mesos` = 12, **PROVISIONAL** fins que el decideixi Daniel; si canvia, cal canviar també `CONSERVACIO` a `src/domini/privacitat.ts`.
+4. **Registres de Postgres:** `select setconfig from pg_db_role_setting where setrole = 'atles_participacio'::regrole` ha d'incloure `log_parameter_max_length_on_error=0`, i `show log_parameter_max_length` i `show log_min_duration_statement` s'han de revisar al projecte (si `log_min_duration_statement` és ≥ 0, els paràmetres de les consultes lentes poden sortir als registres: demana-ho a l'Estrateg abans de tocar res).
+5. Donar contrasenya i `LOGIN` al rol `atles_participacio` (la migració el crea `NOLOGIN`) i posar `DATABASE_URL_PARTICIPACIO` (pooler en mode transacció) i `DATABASE_CA_PARTICIPACIO` (el certificat de l'autoritat de Supabase, en PEM, del tauler: «Database settings», «SSL Configuration») a les variables de Netlify, només per a l'entorn que toqui. Fora de local, la connexió exigeix TLS amb verificació del certificat i rebutja `sslmode=disable` (`src/servidor/participacio/bd.ts`).
+6. **Interruptor d'emergència a la base de dades** (no depèn de cap desplegament): `alter role atles_participacio nologin;` i, si cal, `select pg_terminate_backend(pid) from pg_stat_activity where usename = 'atles_participacio';`. Per tornar a obrir: `alter role atles_participacio login;`. Provar-lo al projecte de proves abans d'obrir a producció.
+7. **Dades legals pendents:** `pnpm comprova:publicacio` falla mentre a la publicació hi hagi una marca `[PENDENT: …]` (`src/domini/privacitat.ts`: NIF, adreça i correu de KOSMIK, terminis de conservació, regió de Netlify, OpenFreeMap i el resultat de la prova de Turnstile). L'opció `--amb-pendents-legals` és només per a la CI i per a proves locals, mai abans d'un desplegament.
+8. **URL pública del panell:** `URL_PUBLICA` de `src/domini/panell.ts` (`emailRedirectTo` de l'enllaç d'accés). L'entorn de proves encara no en té (`null`): fins que no n'hi hagi, el panell no envia enllaços en aquell entorn.
+9. Claus reals de Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) amb els hosts de `HOSTS_PROPIS`; les de prova de Cloudflare es rebutgen a producció.
+10. `ATLES_ENTORN=produccio` i `PARTICIPACIO_ACTIVA=si` (interruptor d'emergència: treure'l o canviar-lo tanca la participació).
+11. Supabase Auth: afegir `https://<host>/panell/entra/confirma` a les URL de redirecció permeses (canvi de configuració d'Auth remota), crear l'usuari de Daniel i posar `perfils.rol = 'admin'`.
+12. Comprovar a Netlify que `x-nf-client-connection-ip` arriba a la funció (sense aquesta capçalera, a producció no s'accepta cap enviament).
 
 ## Situació actual
 

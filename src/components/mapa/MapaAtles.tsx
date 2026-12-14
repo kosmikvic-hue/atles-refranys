@@ -3,6 +3,7 @@
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useState } from "react";
+import { nomPresentat } from "@/domini/llocs";
 import type { Capa } from "@/domini/llocs";
 import { limitsDelsPunts, llegeixLimits } from "@/domini/mapa";
 import type { PuntDelMapa } from "@/domini/mapa";
@@ -70,7 +71,7 @@ function pintaCapes(
       features: punts.map((p) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-        properties: { nom: p.nom, forma: p.forma },
+        properties: { nom: nomPresentat(p.nom), forma: p.forma },
       })),
     },
   });

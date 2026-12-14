@@ -5,7 +5,7 @@ import { EnllacBoto } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { TargetesXifres } from "@/components/xifres/TargetesXifres";
 import { PARAGRAF_BENVINGUDA, TITOL_BENVINGUDA } from "@/domini/benvinguda";
-import { resumDelLloc } from "@/domini/llocs";
+import { nomPresentat, resumDelLloc } from "@/domini/llocs";
 import { formatNombre } from "@/domini/text";
 import { targetesXifres } from "@/domini/xifres";
 import { categoriesPrincipals, ditaDelDia, llocsAmbMesDites } from "@/servidor/consultes";
@@ -95,7 +95,7 @@ export default async function Inici() {
             {llocs.map((l) => (
               <li key={l.slug}>
                 <Link className={estils.tema} href={`/lloc/${l.slug}`}>
-                  <strong>{l.nom_ca}</strong>
+                  <strong>{nomPresentat(l.nom_ca)}</strong>
                   <span>
                     {resumDelLloc(
                       formatNombre(l.n_on_es_diu),

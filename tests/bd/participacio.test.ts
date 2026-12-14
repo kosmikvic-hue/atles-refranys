@@ -15,9 +15,11 @@ const USUARIA = "00000000-0000-4000-8000-0000000000a2";
 const PERMIS = /permission denied/;
 const NOMES_MODERADORS = /Només els moderadors/;
 
+const VERSIO = "2026-12-14";
 const FUNCIONS_DEL_ROL = [
+  "participacio.consumeix_enllac_panell(text)",
   "participacio.estat_retencio()",
-  "participacio.proposa_significat(text,text,boolean,text)",
+  "participacio.proposa_significat(text,text,boolean,boolean,text,text)",
   "participacio.purga_xarxa()",
   "participacio.sal_xarxa()",
 ];
@@ -39,12 +41,20 @@ afterAll(async () => {
   await pool.end();
 });
 
-const proposa = (s: Sessio, dita: string, text: string, xarxa = XARXA_A, edat = true) =>
+interface Declaracions {
+  edat?: boolean;
+  llicencia?: boolean;
+  versio?: string | null;
+}
+
+const proposa = (s: Sessio, dita: string, text: string, xarxa = XARXA_A, d: Declaracions = {}) =>
   s
-    .consulta<{ r: string }>("select participacio.proposa_significat($1, $2, $3, $4) as r", [
+    .consulta<{ r: string }>("select participacio.proposa_significat($1, $2, $3, $4, $5, $6) as r", [
       dita,
       text,
-      edat,
+      d.edat ?? true,
+      d.llicencia ?? true,
+      d.versio === undefined ? VERSIO : d.versio,
       xarxa,
     ])
     .then((files) => files[0]?.r);
@@ -159,7 +169,9 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
     for (const rol of ["anon", "authenticated"] as const) {
       await enTransaccio(rol, null, async (s) => {
         expect(
-          await s.esperaError(`select participacio.proposa_significat('x', 'y', true, '${XARXA_A}')`),
+          await s.esperaError(
+            `select participacio.proposa_significat('x', 'y', true, true, '${VERSIO}', '${XARXA_A}')`,
+          ),
         ).toMatch(PERMIS);
       });
     }
@@ -169,11 +181,20 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
     await comRol(async (s) => {
       expect(await proposa(s, ditaPublica, "Vol dir que cal tenir paciència amb tot.")).toBe("rebut");
       const files = await s.comAdmin(
-        `select estat, origen, autor_id, dispositiu_hash, declara_14_anys from public.explicacions where dita_id = $1`,
+        `select estat, origen, autor_id, dispositiu_hash, declara_14_anys, cedeix_llicencia, versio_avis
+           from public.explicacions where dita_id = $1`,
         [ditaPublica],
       );
       expect(files).toEqual([
-        { estat: "pendent", origen: "usuari", autor_id: null, dispositiu_hash: null, declara_14_anys: true },
+        {
+          estat: "pendent",
+          origen: "usuari",
+          autor_id: null,
+          dispositiu_hash: null,
+          declara_14_anys: true,
+          cedeix_llicencia: true,
+          versio_avis: VERSIO,
+        },
       ]);
       expect(
         await s.comARol("anon", `select id from public.explicacions where dita_id = $1`, [ditaPublica]),
@@ -197,9 +218,11 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
   it("rebutja dites no públiques, dites amb significat aprovat, l'edat no declarada i textos fora de mida", async () => {
     await comRol(async (s) => {
       expect(await proposa(s, ditaNoPublica, "Un significat qualsevol de prova.")).toBe("no-trobada");
-      expect(await proposa(s, ditaPublica, "Un significat qualsevol de prova.", XARXA_A, false)).toBe(
-        "invalid",
-      );
+      for (const d of [{ edat: false }, { llicencia: false }, { versio: null }, { versio: "14-12-2026" }])
+        expect(
+          await proposa(s, ditaPublica, "Un significat qualsevol de prova.", XARXA_A, d),
+          JSON.stringify(d),
+        ).toBe("invalid");
       expect(await proposa(s, ditaPublica, "Curt.")).toBe("invalid");
       expect(await proposa(s, ditaPublica, "x".repeat(601))).toBe("invalid");
       await s.comAdmin(`insert into auth.users (id, email) values ($1, 'mod@exemple.cat')`, [MODERADORA]);
@@ -207,22 +230,75 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
         MODERADORA,
       ]);
       await s.comAdmin(
-        `insert into public.explicacions (dita_id, significat, origen, estat, revisat_per, declara_14_anys)
-         values ($1, 'Significat aprovat de prova.', 'usuari', 'aprovada', $2, true)`,
+        `insert into public.explicacions (dita_id, significat, origen, estat, revisat_per, declara_14_anys, cedeix_llicencia, versio_avis)
+         values ($1, 'Significat aprovat de prova.', 'usuari', 'aprovada', $2, true, true, '2026-12-14')`,
         [ditaPublica, MODERADORA],
       );
       expect(await proposa(s, ditaPublica, "Un altre significat de prova.")).toBe("ja-te-significat");
     });
   });
 
-  it("la base de dades també impedeix desar-ne una de la comunitat sense els 14 anys", async () => {
+  it("la base de dades també impedeix desar-ne una de la comunitat sense els 14 anys o sense la cessió", async () => {
     await enTransaccio("service_role", null, async (s) => {
-      expect(
-        await s.esperaError(
-          `insert into public.explicacions (dita_id, significat, origen, estat) values ($1, 'Significat sense edat declarada.', 'usuari', 'pendent')`,
-          [ditaPublica],
-        ),
-      ).toMatch(/explicacions_usuari_valida/);
+      for (const [edat, llicencia, versio] of [
+        [false, true, VERSIO],
+        [true, false, VERSIO],
+        [true, true, null],
+      ] as const)
+        expect(
+          await s.esperaError(
+            `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis)
+             values ($1, 'Significat sense declaracions.', 'usuari', 'pendent', $2, $3, $4)`,
+            [ditaPublica, edat, llicencia, versio],
+          ),
+        ).toMatch(/explicacions_usuari_valida/);
+    });
+  });
+
+  const INVISIBLES = [
+    "\u0001",
+    "\u0009",
+    "\u000b",
+    "\u001f",
+    "\u007f",
+    "\u200b",
+    "\u200c",
+    "\u200d",
+    "\u200e",
+    "\u200f",
+    "\u202a",
+    "\u202b",
+    "\u202c",
+    "\u202d",
+    "\u202e",
+    "\u2066",
+    "\u2067",
+    "\u2068",
+    "\u2069",
+    "\ufeff",
+  ];
+
+  it.each(INVISIBLES.map((c) => [c.codePointAt(0)?.toString(16).padStart(4, "0") ?? "", c]))(
+    "U+%s: ni la funció ni la taula accepten el caràcter invisible o bidireccional",
+    async (_codi, caracter) => {
+      await comRol(async (s) => {
+        expect(await proposa(s, ditaPublica, `Vol dir que cal${caracter} paciència sempre.`)).toBe("invalid");
+      });
+      await enTransaccio("service_role", null, async (s) => {
+        expect(
+          await s.esperaError(
+            `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis)
+             values ($1, $2, 'usuari', 'pendent', true, true, $3)`,
+            [ditaPublica, `Vol dir que cal${caracter} paciència sempre.`, VERSIO],
+          ),
+        ).toMatch(/explicacions_usuari_sense_invisibles/);
+      });
+    },
+  );
+
+  it("el salt de línia sí que s'accepta", async () => {
+    await comRol(async (s) => {
+      expect(await proposa(s, ditaPublica, "Vol dir que cal paciència.\nI constància.")).toBe("rebut");
     });
   });
 
@@ -265,13 +341,118 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
         [XARXA_A],
       );
       expect(await s.consulta("select * from participacio.estat_retencio()")).toEqual([
-        { comptadors_antics: 1, sals_antigues: 1 },
+        { comptadors_antics: 1, sals_antigues: 1, propostes_caducades: 0 },
       ]);
       await s.consulta("select participacio.purga_xarxa()");
       expect(await s.consulta("select * from participacio.estat_retencio()")).toEqual([
-        { comptadors_antics: 0, sals_antigues: 0 },
+        { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0 },
       ]);
     });
+  });
+
+  it("retenció: les propostes pendents o rebutjades més antigues que el termini (12 mesos, PROVISIONAL) s'esborren", async () => {
+    await comRol(async (s) => {
+      const [termini] = await s.comAdmin<{ valor: number; descripcio: string }>(
+        "select valor, descripcio from public.config_participacio where clau = 'termini_propostes_mesos'",
+      );
+      expect(termini?.valor).toBe(12);
+      expect(termini?.descripcio).toMatch(/^PROVISIONAL/);
+      await s.comAdmin(`insert into auth.users (id, email) values ($1, 'mod@exemple.cat')`, [MODERADORA]);
+      await s.comAdmin(`insert into public.perfils (id, rol, declara_14_anys) values ($1, 'admin', true)`, [
+        MODERADORA,
+      ]);
+      const dites = await s.comAdmin<{ id: string }>(
+        `select id from public.dites d where publica and not exists (select 1 from public.explicacions e where e.dita_id = d.id) order by id limit 4`,
+      );
+      const [velPendent, velRebutjada, velAprovada, recent] = dites.map((d) => d.id);
+      const insereix = (dita: string | undefined, estat: string, mesos: number, text: string) =>
+        s.comAdmin(
+          `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis, revisat_per, creat_el)
+           values ($1, $2, 'usuari', $3, true, true, $4, $5, now() - make_interval(months => $6))`,
+          [dita, text, estat, VERSIO, estat === "pendent" ? null : MODERADORA, mesos],
+        );
+      await insereix(velPendent, "pendent", 13, "Proposta pendent de fa tretze mesos.");
+      await insereix(velRebutjada, "rebutjada", 13, "Proposta rebutjada de fa tretze mesos.");
+      await insereix(velAprovada, "aprovada", 13, "Proposta aprovada de fa tretze mesos.");
+      await insereix(recent, "pendent", 11, "Proposta pendent de fa onze mesos.");
+      expect(await s.consulta("select propostes_caducades from participacio.estat_retencio()")).toEqual([
+        { propostes_caducades: 2 },
+      ]);
+      expect(await s.comAdmin("select participacio.purga_propostes() as n")).toEqual([{ n: 2 }]);
+      const quedan = await s.comAdmin<{ dita_id: string }>(
+        "select dita_id from public.explicacions where dita_id = any($1) order by dita_id",
+        [dites.map((d) => d.id)],
+      );
+      expect(quedan.map((q) => q.dita_id)).toEqual([velAprovada, recent].sort());
+      await s.comAdmin(
+        "update public.config_participacio set valor = 10 where clau = 'termini_propostes_mesos'",
+      );
+      expect(await s.comAdmin("select participacio.purga_propostes() as n")).toEqual([{ n: 1 }]);
+      expect(await s.consulta("select * from participacio.estat_retencio()")).toEqual([
+        { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0 },
+      ]);
+    });
+  });
+
+  it("el rol limitat no pot purgar propostes ni canviar el termini", async () => {
+    await enTransaccio(ROL, null, async (s) => {
+      expect(await s.esperaError("select participacio.purga_propostes()")).toMatch(PERMIS);
+      expect(
+        await s.esperaError(
+          "update public.config_participacio set valor = 1 where clau = 'termini_propostes_mesos'",
+        ),
+      ).toMatch(PERMIS);
+    });
+  });
+
+  it("quota dels enllaços del panell: per xarxa i global, sense escriure res més", async () => {
+    await comRol(async (s) => {
+      await s.comAdmin(
+        "update public.config_participacio set valor = 2 where clau = 'limit_panell_xarxa_dia'",
+      );
+      await s.comAdmin(
+        "update public.config_participacio set valor = 3 where clau = 'limit_panell_global_dia'",
+      );
+      const consumeix = async (xarxa: string) =>
+        (await s.consulta<{ r: boolean }>("select participacio.consumeix_enllac_panell($1) as r", [xarxa]))[0]
+          ?.r;
+      expect([await consumeix(XARXA_A), await consumeix(XARXA_A), await consumeix(XARXA_A)]).toEqual([
+        true,
+        true,
+        false,
+      ]);
+      expect([await consumeix(XARXA_B), await consumeix(XARXA_B)]).toEqual([true, false]);
+    });
+    await enTransaccio(ROL, null, async (s) => {
+      expect(await s.esperaError("select participacio.consumeix_enllac_panell('no-hash')")).toMatch(
+        /hash de xarxa/,
+      );
+    });
+  });
+
+  it("els registres d'error no copien els paràmetres del rol limitat", async () => {
+    const [fila] = await pool
+      .query<{ setconfig: string[] }>(
+        "select setconfig from pg_db_role_setting where setrole = 'atles_participacio'::regrole and setdatabase = 0",
+      )
+      .then((r) => r.rows);
+    expect(fila?.setconfig).toContain("log_parameter_max_length_on_error=0");
+  });
+
+  it("si hi ha pg_cron, la purga és programada cada hora i cada dia", async () => {
+    const { rows } = await pool.query("select 1 from pg_extension where extname = 'pg_cron'");
+    if (rows.length === 0) return;
+    const feines = await pool.query<{ jobname: string; schedule: string; command: string }>(
+      "select jobname, schedule, command from cron.job where jobname like 'atles-%' order by jobname",
+    );
+    expect(feines.rows).toEqual([
+      {
+        jobname: "atles-purga-propostes",
+        schedule: "17 3 * * *",
+        command: "select participacio.purga_propostes()",
+      },
+      { jobname: "atles-purga-xarxa", schedule: "7 * * * *", command: "select participacio.purga_xarxa()" },
+    ]);
   });
 });
 
@@ -287,7 +468,7 @@ describe("concurrència (connexions reals del rol limitat)", () => {
         rows.map((d, i) =>
           comRolDirecte(async (c) => {
             const r = await c.query<{ r: string }>(
-              "select participacio.proposa_significat($1, $2, true, $3) as r",
+              "select participacio.proposa_significat($1, $2, true, true, '2026-12-14', $3) as r",
               [d.id, `Significat concurrent número ${String(i)} de prova.`, xarxa],
             );
             return r.rows[0]?.r;
@@ -317,9 +498,9 @@ describe("moderació (explicacions_pendents i modera_explicacio)", () => {
       [MODERADORA, USUARIA],
     );
     const files = await s.comAdmin<{ id: string }>(
-      `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys)
-       values ($1, 'Primera proposta de significat.', 'usuari', 'pendent', true),
-              ($1, 'Segona proposta de significat.', 'usuari', 'pendent', true)
+      `insert into public.explicacions (dita_id, significat, origen, estat, declara_14_anys, cedeix_llicencia, versio_avis)
+       values ($1, 'Primera proposta de significat.', 'usuari', 'pendent', true, true, '2026-12-14'),
+              ($1, 'Segona proposta de significat.', 'usuari', 'pendent', true, true, '2026-12-14')
        returning id`,
       [ditaPublica],
     );
@@ -398,32 +579,54 @@ describe("moderació (explicacions_pendents i modera_explicacio)", () => {
   });
 });
 
-describe("noms públics dels llocs", () => {
+describe("noms públics dels llocs (criteri del Curador, 14-12-2026)", () => {
   const ARTICLE_INICIAL = /^(?:(?:el|la|els|les|es|sa|ses|so|lo|los|las|na|en) |[lsn]['’])/;
-  const NOMS_OFICIALS_PENDENTS_DEL_CURADOR: Readonly<Record<string, string>> = {
-    andorrans: "nucli de Wikidata sense dites; nom de la font",
-    càmping: "nucli de l'ICV sense dites; nom de la font",
-  };
 
-  it("cap nom públic de lloc no comença amb minúscula (llevat de l'article)", async () => {
+  it("els llocs comencen amb majúscula o amb article; les àrees dialectals es desen en minúscula", async () => {
     const { rows } = await pool.query<{ nom: string; slug: string; tipus: string }>(
-      `select nom_public as nom, slug, tipus::text from public.poblacions where nom_public ~ '^[[:lower:]]' order by 1`,
+      `select nom_public as nom, slug, tipus::text from public.poblacions
+        where classificacio = 'lloc' and tipus <> 'area_dialectal' and nom_public ~ '^[[:lower:]]' order by 1`,
     );
     const errors = rows
       .filter((r) => !ARTICLE_INICIAL.test(r.nom))
-      .filter((r) => !(r.nom in NOMS_OFICIALS_PENDENTS_DEL_CURADOR))
       .map((r) => `${r.nom} (${r.tipus}, /lloc/${r.slug})`);
     expect(
       errors,
-      "Aquests llocs surten amb minúscula inicial. Corregeix el nom al CSV de dades/font (i SHA256SUMS) i fes una migració de dades com supabase/migrations/20261214200100_noms_arees_dialectals.sql; el Curador de Continguts ho ha de validar.",
+      "Aquests llocs comencen amb minúscula. Si és un error de la font, corregeix-lo al CSV de dades/font (i SHA256SUMS); si no és un lloc o cal verificar-lo, classifica'l a dades/font/poblacions_classificacio.csv. Ho decideix el Curador de Continguts.",
     ).toEqual([]);
   });
 
-  it("les excepcions encara existeixen i encara comencen amb minúscula (si no, treu-les de la llista)", async () => {
+  it("les àrees dialectals es desen en minúscula: la majúscula és de presentació (nomPresentat)", async () => {
     const { rows } = await pool.query<{ nom: string }>(
-      "select nom_public as nom from public.poblacions where nom_public = any($1)",
-      [Object.keys(NOMS_OFICIALS_PENDENTS_DEL_CURADOR)],
+      "select nom_public as nom from public.poblacions where tipus = 'area_dialectal' and nom_public !~ '^[[:lower:]]'",
     );
-    expect(rows.map((r) => r.nom).sort()).toEqual(Object.keys(NOMS_OFICIALS_PENDENTS_DEL_CURADOR).sort());
+    expect(
+      rows.map((r) => r.nom),
+      "No posis majúscula a la BD: fes servir nomPresentat (src/domini/llocs.ts).",
+    ).toEqual([]);
+  });
+
+  it("«andorrans» no és un lloc i «càmping» està per verificar: cap dels dos surt a l'autocompletat; el gentilici tampoc al mapa", async () => {
+    const { rows: classificats } = await pool.query<{ id_font: string; nom: string; classificacio: string }>(
+      "select id_font, nom_public as nom, classificacio from public.poblacions where classificacio <> 'lloc' order by id_font",
+    );
+    expect(classificats).toEqual([
+      { id_font: "pob-3e8d6f80f6", nom: "andorrans", classificacio: "no_es_lloc" },
+      { id_font: "pob-67352990b3", nom: "càmping", classificacio: "per_verificar" },
+    ]);
+    await enTransaccio("anon", null, async (s) => {
+      expect(
+        await s.consulta(
+          "select nom_ca from public.v_poblacions_autocompletat where nom_ca in ('andorrans', 'càmping')",
+        ),
+      ).toEqual([]);
+      expect(
+        await s.consulta("select nom_ca from public.v_poblacions_resum where nom_ca = 'andorrans'"),
+      ).toEqual([]);
+      const [n] = await s.consulta<{ n: number }>(
+        "select count(*)::int as n from public.v_poblacions_autocompletat",
+      );
+      expect(n?.n).toBeGreaterThan(100);
+    });
   });
 });

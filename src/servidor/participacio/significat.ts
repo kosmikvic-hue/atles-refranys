@@ -1,7 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { MISSATGES_ENVIAMENT, validaTextLliure } from "@/domini/participacio";
+import type { CampFormulari } from "@/domini/participacio";
 import type { EstatParticipacio, ResultatEnviament, VerificadorAntibots } from "@/domini/participacio";
+import { VERSIO_AVIS } from "@/domini/privacitat";
 import { descriuError, registra } from "../registre";
 import { bdParticipacio } from "./bd";
 import type { BdParticipacio } from "./bd";
@@ -14,6 +16,7 @@ const Entrada = z.strictObject({
   dita: z.string().regex(ID_DITA),
   significat: z.string().max(4800),
   edat: z.literal("si").nullable(),
+  llicencia: z.literal("si").nullable(),
   token: z.string().max(4096),
 });
 
@@ -29,7 +32,7 @@ const PER_DEFECTE: DependenciesSignificat = {
   bd: bdParticipacio,
 };
 
-const error = (missatge: string, camp?: "text" | "edat"): ResultatEnviament =>
+const error = (missatge: string, camp?: CampFormulari): ResultatEnviament =>
   camp ? { estat: "error", camp, missatge } : { estat: "error", missatge };
 
 export async function proposaSignificat(
@@ -45,6 +48,7 @@ export async function proposaSignificat(
   const entrada = Entrada.safeParse(dades);
   if (!entrada.success) return error(MISSATGES_ENVIAMENT.error);
   if (entrada.data.edat !== "si") return error(MISSATGES_ENVIAMENT.edat, "edat");
+  if (entrada.data.llicencia !== "si") return error(MISSATGES_ENVIAMENT.llicencia, "llicencia");
   const text = validaTextLliure(entrada.data.significat);
   if (!text.valid) return error(MISSATGES_ENVIAMENT.text[text.motiu], "text");
 
@@ -59,7 +63,12 @@ export async function proposaSignificat(
       registra("error", { esdeveniment: "sense-ip", tipus: "explicacio", entorn: estat.entorn });
       return error(MISSATGES_ENVIAMENT.error);
     }
-    const resultat = await deps.bd.proposaSignificat(entrada.data.dita, text.text, xarxa);
+    const resultat = await deps.bd.proposaSignificat({
+      dita: entrada.data.dita,
+      significat: text.text,
+      versioAvis: VERSIO_AVIS,
+      xarxa,
+    });
     registra("avis", { esdeveniment: "enviament", tipus: "explicacio", resultat });
     switch (resultat) {
       case "rebut":

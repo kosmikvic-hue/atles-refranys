@@ -5,8 +5,17 @@ import { VerificadorTurnstile } from "../antibots/turnstile";
 import { projecteDeLaConnexio } from "./bd";
 
 export function estatActual(): EstatParticipacio {
+  return estatAmbInterruptor(process.env["PARTICIPACIO_ACTIVA"]);
+}
+
+/** El panell no depèn de l'interruptor de participació, però sí de la mateixa configuració coherent. */
+export function estatPanell(): EstatParticipacio {
+  return estatAmbInterruptor("si");
+}
+
+function estatAmbInterruptor(activa: string | undefined): EstatParticipacio {
   return estatParticipacio({
-    activa: process.env["PARTICIPACIO_ACTIVA"],
+    activa,
     entorn: process.env["ATLES_ENTORN"],
     supabaseUrl: process.env["SUPABASE_URL"],
     connexio: projecteDeLaConnexio(),
@@ -14,9 +23,9 @@ export function estatActual(): EstatParticipacio {
 }
 
 /** La clau de lloc és pública; es llegeix al servidor perquè cada entorn tingui la seva sense recompilar. */
-export function clauDeLlocTurnstile(): string | null {
+export function clauDeLlocTurnstile(estat: EstatParticipacio = estatActual()): string | null {
   const clau = process.env["TURNSTILE_SITE_KEY"] ?? "";
-  return estatActual().oberta && clau !== "" ? clau : null;
+  return estat.oberta && clau !== "" ? clau : null;
 }
 
 export function verificadorTurnstile(

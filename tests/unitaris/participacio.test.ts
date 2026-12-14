@@ -7,12 +7,17 @@ import {
   xarxaDeLaIp,
 } from "@/domini/participacio";
 import type { EstatParticipacio } from "@/domini/participacio";
-import { resumDelLloc } from "@/domini/llocs";
+import { nomPresentat, resumDelLloc } from "@/domini/llocs";
+import { tornadaDelPanell } from "@/domini/panell";
+import { VERSIO_AVIS, marquesPendents } from "@/domini/privacitat";
 import { filtraCamps, registra } from "@/servidor/registre";
 import { proposaSignificat } from "@/servidor/participacio/significat";
 import type { DependenciesSignificat } from "@/servidor/participacio/significat";
 import { hashDeXarxa, ipDeLaPeticio } from "@/servidor/participacio/xarxa";
-import type { BdParticipacio } from "@/servidor/participacio/bd";
+import { configuracioConnexio } from "@/servidor/participacio/bd";
+import type { BdParticipacio, PropostaSignificat } from "@/servidor/participacio/bd";
+import { demanaEnllacDelPanell } from "@/servidor/panell/entrada";
+import type { DependenciesEntrada } from "@/servidor/panell/entrada";
 import { VerificadorAntibotsDeProva } from "../suport/antibots-de-prova";
 
 const PROD = "https://ekzvwdvgasyuhdtmtahn.supabase.co";
@@ -152,6 +157,7 @@ describe("enviament d'un significat (servidor)", () => {
     dita: "vq-dfa9caad92",
     significat: "Vol dir que cal tenir paciència.",
     edat: "si",
+    llicencia: "si",
     token: "bo",
   };
 
@@ -159,13 +165,14 @@ describe("enviament d'un significat (servidor)", () => {
     estat: EstatParticipacio = OBERTA,
     resultat: Awaited<ReturnType<BdParticipacio["proposaSignificat"]>> = "rebut",
   ) {
-    const crides: { dita: string; text: string; xarxa: string }[] = [];
+    const crides: PropostaSignificat[] = [];
     const bd: BdParticipacio = {
       salDeXarxa: () => Promise.resolve(Buffer.alloc(32, 7)),
-      proposaSignificat: (dita, text, xarxa) => {
-        crides.push({ dita, text, xarxa });
+      proposaSignificat: (proposta) => {
+        crides.push(proposta);
         return Promise.resolve(resultat);
       },
+      consumeixEnllacPanell: () => Promise.reject(new Error("no s'ha de cridar")),
     };
     const verificador = new VerificadorAntibotsDeProva(new Set(["bo"]));
     const deps: DependenciesSignificat = { estat: () => estat, verificador: () => verificador, bd };
@@ -183,6 +190,7 @@ describe("enviament d'un significat (servidor)", () => {
     expect(await proposaSignificat(valides, capcaleres, deps)).toEqual({ estat: "rebut" });
     expect(crides).toHaveLength(1);
     expect(crides[0]?.xarxa).toMatch(/^[0-9a-f]{64}$/);
+    expect(crides[0]?.versioAvis).toBe(VERSIO_AVIS);
     expect(JSON.stringify(crides)).not.toContain("81.0.12.200");
     expect(verificador.accionsRebudes).toEqual(["significat"]);
   });
@@ -205,6 +213,19 @@ describe("enviament d'un significat (servidor)", () => {
       camp: "edat",
       missatge: MISSATGES_ENVIAMENT.edat,
     });
+    expect(crides).toHaveLength(0);
+    expect(verificador.tokensRebuts).toHaveLength(0);
+  });
+
+  it("sense cedir la llicència CC BY-SA 4.0, el servidor no desa res ni passa per Turnstile", async () => {
+    const { deps, crides, verificador } = preparat();
+    expect(await proposaSignificat({ ...valides, llicencia: null }, new Headers(), deps)).toEqual({
+      estat: "error",
+      camp: "llicencia",
+      missatge: MISSATGES_ENVIAMENT.llicencia,
+    });
+    for (const llicencia of ["no", "on", undefined])
+      expect((await proposaSignificat({ ...valides, llicencia }, new Headers(), deps)).estat).toBe("error");
     expect(crides).toHaveLength(0);
     expect(verificador.tokensRebuts).toHaveLength(0);
   });
@@ -256,5 +277,149 @@ describe("enviament d'un significat (servidor)", () => {
       missatge: MISSATGES_ENVIAMENT.error,
     });
     expect(JSON.stringify(errors.mock.calls)).not.toContain("postgres://");
+  });
+});
+
+describe("connexió a Postgres de la participació (TLS fora de local)", () => {
+  const CA = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----";
+  const REMOT = "postgres://atles_participacio.ref@aws-0-eu-central-1.pooler.supabase.com:6543/postgres";
+
+  it("en local, només el Postgres de la mateixa màquina i sense TLS", () => {
+    expect(configuracioConnexio("postgres://u@127.0.0.1:54322/postgres", "local", undefined).ssl).toBe(false);
+    expect(() => configuracioConnexio(REMOT, "local", CA)).toThrow(/Postgres local/);
+  });
+
+  it.each(["proves", "produccio"] as const)("a %s exigeix la CA i verifica el certificat", (entorn) => {
+    expect(() => configuracioConnexio(REMOT, entorn, undefined)).toThrow(/DATABASE_CA_PARTICIPACIO/);
+    expect(() => configuracioConnexio(REMOT, entorn, "no és un certificat")).toThrow(
+      /DATABASE_CA_PARTICIPACIO/,
+    );
+    expect(configuracioConnexio(REMOT, entorn, CA).ssl).toEqual({ rejectUnauthorized: true, ca: CA });
+  });
+
+  it("no es pot rebaixar amb paràmetres de la URL", () => {
+    expect(() => configuracioConnexio(`${REMOT}?sslmode=disable`, "proves", CA)).toThrow(/sslmode=disable/);
+    const { connectionString } = configuracioConnexio(
+      `${REMOT}?sslmode=no-verify&sslrootcert=/tmp/x&ssl=0&application_name=atles`,
+      "proves",
+      CA,
+    );
+    expect(connectionString).not.toMatch(/ssl/);
+    expect(connectionString).toContain("application_name=atles");
+  });
+
+  it("rebutja el que no és una URL de Postgres", () => {
+    expect(() => configuracioConnexio("no és una url", "proves", CA)).toThrow(/URL/);
+    expect(() => configuracioConnexio("https://exemple.cat", "proves", CA)).toThrow(/postgres:/);
+  });
+});
+
+describe("tornada de l'enllaç del panell (emailRedirectTo)", () => {
+  it("als entorns remots és una constant, no la capçalera Host", () => {
+    expect(tornadaDelPanell("produccio", "atacant.example")).toBe(
+      "https://atlesderefranys.cat/panell/entra/confirma",
+    );
+    expect(tornadaDelPanell("proves", "atles-proves.netlify.app")).toBeNull();
+  });
+  it("en local, només un host de bucle local amb port", () => {
+    expect(tornadaDelPanell("local", "127.0.0.1:3107")).toBe("http://127.0.0.1:3107/panell/entra/confirma");
+    expect(tornadaDelPanell("local", "atacant.example:3107")).toBeNull();
+    expect(tornadaDelPanell("local", null)).toBeNull();
+  });
+});
+
+describe("noms dels llocs a les etiquetes", () => {
+  it("posa majúscula inicial només en presentar-los, sense tocar la resta", () => {
+    expect(nomPresentat("català central")).toBe("Català central");
+    expect(nomPresentat("Girona")).toBe("Girona");
+    expect(nomPresentat("ègara")).toBe("Ègara");
+    expect(nomPresentat("")).toBe("");
+  });
+});
+
+describe("dades legals pendents", () => {
+  it("troba cada marca [PENDENT: …] una sola vegada", () => {
+    expect(marquesPendents("NIF: [PENDENT: NIF] i [PENDENT: NIF] i [PENDENT: correu]")).toEqual([
+      "[PENDENT: NIF]",
+      "[PENDENT: correu]",
+    ]);
+    expect(marquesPendents("Associació KOSMIK")).toEqual([]);
+  });
+});
+
+describe("demanar l'enllaç del panell (Turnstile i quota)", () => {
+  const OBERTA: EstatParticipacio = { oberta: true, entorn: "local" };
+  const HOST = new Headers({ host: "127.0.0.1:3107", "x-nf-client-connection-ip": "81.0.12.200" });
+  const DADES = { correu: "moderacio@atles.test", token: "bo" };
+
+  function preparat(quota = true, estat: EstatParticipacio = OBERTA) {
+    const enviats: { correu: string; tornada: string }[] = [];
+    const xarxes: string[] = [];
+    const verificador = new VerificadorAntibotsDeProva(new Set(["bo"]));
+    const deps: DependenciesEntrada = {
+      estat: () => estat,
+      verificador: () => verificador,
+      bd: {
+        salDeXarxa: () => Promise.resolve(Buffer.alloc(32, 7)),
+        consumeixEnllacPanell: (xarxa) => {
+          xarxes.push(xarxa);
+          return Promise.resolve(quota);
+        },
+      },
+      enviaEnllac: (correu, tornada) => {
+        enviats.push({ correu, tornada });
+        return Promise.resolve("verificador-pkce");
+      },
+    };
+    return { deps, enviats, xarxes, verificador };
+  }
+
+  it("amb Turnstile i quota, envia l'enllaç a la tornada constant", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { deps, enviats, xarxes, verificador } = preparat();
+    expect(await demanaEnllacDelPanell(DADES, HOST, deps)).toEqual({
+      resultat: "enviat",
+      verificador: "verificador-pkce",
+    });
+    expect(enviats).toEqual([
+      { correu: DADES.correu, tornada: "http://127.0.0.1:3107/panell/entra/confirma" },
+    ]);
+    expect(xarxes[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(verificador.accionsRebudes).toEqual(["panell"]);
+  });
+
+  it("Turnstile fallit: no compta ni envia", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { deps, enviats, xarxes } = preparat();
+    expect((await demanaEnllacDelPanell({ ...DADES, token: "dolent" }, HOST, deps)).resultat).toBe("robot");
+    expect(enviats).toHaveLength(0);
+    expect(xarxes).toHaveLength(0);
+  });
+
+  it("quota exhaurida: no envia", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { deps, enviats } = preparat(false);
+    expect((await demanaEnllacDelPanell(DADES, HOST, deps)).resultat).toBe("limit");
+    expect(enviats).toHaveLength(0);
+  });
+
+  it("un correu no vàlid respon igual que un d'enviat i no gasta res", async () => {
+    const { deps, enviats, verificador } = preparat();
+    expect(await demanaEnllacDelPanell({ ...DADES, correu: "no" }, HOST, deps)).toEqual({
+      resultat: "enviat",
+      verificador: null,
+    });
+    expect(enviats).toHaveLength(0);
+    expect(verificador.tokensRebuts).toHaveLength(0);
+  });
+
+  it("sense URL pública (proves) o amb un Host estrany en local, no envia res", async () => {
+    const proves = preparat(true, { oberta: true, entorn: "proves" });
+    expect((await demanaEnllacDelPanell(DADES, HOST, proves.deps)).resultat).toBe("tancat");
+    const estrany = preparat();
+    expect(
+      (await demanaEnllacDelPanell(DADES, new Headers({ host: "atacant.example" }), estrany.deps)).resultat,
+    ).toBe("tancat");
+    expect([...proves.enviats, ...estrany.enviats]).toHaveLength(0);
   });
 });

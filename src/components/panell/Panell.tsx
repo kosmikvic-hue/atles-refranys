@@ -1,3 +1,4 @@
+import { VerificacioAntirobots } from "../participacio/VerificacioAntirobots";
 import estils from "./panell.module.css";
 
 type AccioFormulari = (dades: FormData) => Promise<void>;
@@ -5,11 +6,13 @@ type AccioFormulari = (dades: FormData) => Promise<void>;
 export function FormulariEntrada({
   accio,
   enviat,
-  enllacCaducat,
+  error,
+  clauLloc,
 }: {
   accio: AccioFormulari;
   enviat: boolean;
-  enllacCaducat: boolean;
+  error: string | null;
+  clauLloc: string | null;
 }) {
   return (
     <div className={estils.entrada}>
@@ -20,18 +23,25 @@ export function FormulariEntrada({
           Si l’adreça és de l’equip, t’hem enviat un enllaç. Mira el correu (i la carpeta de correu brossa).
         </p>
       ) : null}
-      {enllacCaducat ? (
+      {error ? (
         <p className={estils.alerta} role="alert">
-          Aquest enllaç ja no funciona: ha caducat o ja s’ha fet servir. Demana’n un de nou.
+          {error}
         </p>
       ) : null}
-      <form action={accio} className={estils.formulari}>
-        <label htmlFor="correu">El teu correu electrònic</label>
-        <input id="correu" name="correu" type="email" autoComplete="email" inputMode="email" required />
-        <button type="submit" className={estils.boto}>
-          Envia’m l’enllaç
-        </button>
-      </form>
+      {clauLloc ? (
+        <form action={accio} className={estils.formulari}>
+          <label htmlFor="correu">El teu correu electrònic</label>
+          <input id="correu" name="correu" type="email" autoComplete="email" inputMode="email" required />
+          <VerificacioAntirobots clauLloc={clauLloc} accio="panell" />
+          <button type="submit" className={estils.boto}>
+            Envia’m l’enllaç
+          </button>
+        </form>
+      ) : (
+        <p className={estils.alerta} role="alert">
+          L’accés al panell encara no està configurat en aquest entorn.
+        </p>
+      )}
     </div>
   );
 }

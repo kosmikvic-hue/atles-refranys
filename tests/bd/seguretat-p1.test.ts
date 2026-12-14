@@ -161,9 +161,9 @@ describe("A1: explicacions (anon i authenticated, mateix criteri de columnes)", 
         );
         if (!publica || !noPublica) throw new Error("Calen dades importades.");
         await s.comAdmin(
-          `insert into public.explicacions (dita_id, significat, origen, estat, autor_id, declara_14_anys)
-           values ($1, 'Pendent d''una dita pública.', 'usuari', 'pendent', $3, true),
-                  ($2, 'Pendent d''una dita no pública.', 'usuari', 'pendent', $3, true)`,
+          `insert into public.explicacions (dita_id, significat, origen, estat, autor_id, declara_14_anys, cedeix_llicencia, versio_avis)
+           values ($1, 'Pendent d''una dita pública.', 'usuari', 'pendent', $3, true, true, '2026-12-14'),
+                  ($2, 'Pendent d''una dita no pública.', 'usuari', 'pendent', $3, true, true, '2026-12-14')`,
           [publica.id, noPublica.id, USUARI],
         );
         const vistes = await s.consulta<{ significat: string }>(
@@ -212,10 +212,16 @@ describe("Poblacions sense nom català (Estrateg, 7-12-2026, 22.36)", () => {
     const csv = llegeixCsv(resolve("dades/font"), "poblacions_taula_v3.csv");
     const buides = csv.filter((f) => (f["nom_ca"] ?? "").trim() === "");
     const ambOficial = buides.filter((f) => (f["nom_font"] ?? "").trim() !== "").length;
-    const { rows } = await pool.query<{ buides: string; amb_oficial: string; sense_nom: string }>(
+    const { rows } = await pool.query<{
+      buides: string;
+      amb_oficial: string;
+      sense_nom: string;
+      no_es_lloc: string;
+    }>(
       `select count(*) filter (where nom_ca = '') as buides,
               count(*) filter (where nom_ca = '' and nom_font is not null) as amb_oficial,
-              count(*) filter (where nom_public is null) as sense_nom
+              count(*) filter (where nom_public is null) as sense_nom,
+              count(*) filter (where nom_public is not null and classificacio = 'no_es_lloc') as no_es_lloc
        from public.poblacions`,
     );
     expect(Number(rows[0]?.buides)).toBe(buides.length);
@@ -226,7 +232,9 @@ describe("Poblacions sense nom català (Estrateg, 7-12-2026, 22.36)", () => {
     );
     expect(Number(vista.rows[0]?.buits), "La vista pública no ha de mostrar cap població sense nom.").toBe(0);
     const total = await pool.query<{ n: string }>(`select count(*) as n from public.poblacions`);
-    expect(Number(vista.rows[0]?.n)).toBe(Number(total.rows[0]?.n) - Number(rows[0]?.sense_nom));
+    expect(Number(vista.rows[0]?.n)).toBe(
+      Number(total.rows[0]?.n) - Number(rows[0]?.sense_nom) - Number(rows[0]?.no_es_lloc),
+    );
   });
 
   it("cap població no té un nom públic diferent del català o, si falta, de l'oficial de la font", async () => {

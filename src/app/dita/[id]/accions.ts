@@ -13,6 +13,7 @@ export async function aportaSignificat(
       dita: dades.get("dita"),
       significat: dades.get("significat"),
       edat: dades.get("edat"),
+      llicencia: dades.get("llicencia"),
       token: dades.get("cf-turnstile-response") ?? "",
     },
     await headers(),

@@ -32,12 +32,14 @@ export default async function Panell({ searchParams }: Props) {
   const sessio = await moderadorActual();
   if (!sessio) redirect("/panell/entra");
   const resultat = (await searchParams)["resultat"];
-  const avis = typeof resultat === "string" ? AVISOS[resultat] : undefined;
+  const avis = typeof resultat === "string" && Object.hasOwn(AVISOS, resultat) ? AVISOS[resultat] : undefined;
   const pendents = await explicacionsPendents(sessio.acces);
   return (
     <div>
       <BarraPanell correu={sessio.moderador.correu} surt={surtAccio} />
-      <h1>Significats pendents ({pendents.length})</h1>
+      <h1>
+        Significats pendents{"\u00a0"}({pendents.length})
+      </h1>
       {avis ? <AvisDecisio text={avis.text} error={avis.error} /> : null}
       <LlistaPendents
         decideix={decideixAccio}

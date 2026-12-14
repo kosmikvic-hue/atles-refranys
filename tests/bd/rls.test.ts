@@ -322,8 +322,11 @@ describe("gestor (moderador o admin)", () => {
         { clau: "limit_explicacions_dia", valor: 5 },
         { clau: "limit_global_dia", valor: 300 },
         { clau: "limit_jo_tambe_dia", valor: 10 },
+        { clau: "limit_panell_global_dia", valor: 30 },
+        { clau: "limit_panell_xarxa_dia", valor: 5 },
         { clau: "limit_refranys_nous_dia", valor: 5 },
         { clau: "limit_xarxa_dia", valor: 20 },
+        { clau: "termini_propostes_mesos", valor: 12 },
       ]);
       expect(
         await s.esperaError(
@@ -383,7 +386,7 @@ describe("service_role (servidor) i límits per dispositiu i dia", () => {
         `insert into public.aportacions (tipus, text_proposat, dispositiu_hash, turnstile_ok, accepta_llicencia) values ('nova_dita', 'Nova.', 'disp-3', true, true)`,
       );
       await s.consulta(
-        `insert into public.explicacions (dita_id, significat, origen, dispositiu_hash, estat, declara_14_anys) values ($1, 'Significat de prova prou llarg.', 'usuari', 'disp-3', 'pendent', true)`,
+        `insert into public.explicacions (dita_id, significat, origen, dispositiu_hash, estat, declara_14_anys, cedeix_llicencia, versio_avis) values ($1, 'Significat de prova prou llarg.', 'usuari', 'disp-3', 'pendent', true, true, '2026-12-14')`,
         [dita],
       );
       const fila = await s.consulta<{ refranys: boolean; explicacions: boolean }>(

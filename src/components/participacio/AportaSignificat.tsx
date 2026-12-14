@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { MIDA_SIGNIFICAT, MISSATGES_ENVIAMENT } from "@/domini/participacio";
-import type { ResultatEnviament } from "@/domini/participacio";
-import { WidgetTurnstile } from "./WidgetTurnstile";
+import type { CampFormulari, ResultatEnviament } from "@/domini/participacio";
+import { RESPONSABLE } from "@/domini/privacitat";
+import { VerificacioAntirobots } from "./VerificacioAntirobots";
 import estils from "./participacio.module.css";
 
 export type AccioSignificat = (
@@ -14,6 +16,7 @@ export type AccioSignificat = (
 type Estat = (ResultatEnviament & { intent: number }) | null;
 
 const ID_FORMULARI = "formulari-significat";
+const LLICENCIA = "https://creativecommons.org/licenses/by-sa/4.0/deed.ca";
 
 export function AportaSignificat({
   ditaId,
@@ -27,6 +30,7 @@ export function AportaSignificat({
   const [obert, setObert] = useState(false);
   const [text, setText] = useState("");
   const [edat, setEdat] = useState(false);
+  const [llicencia, setLlicencia] = useState(false);
   const [resultat, envia, enviant] = useActionState<Estat, FormData>(
     async (previ, dades) => ({ ...(await accio(previ, dades)), intent: (previ?.intent ?? 0) + 1 }),
     null,
@@ -47,6 +51,7 @@ export function AportaSignificat({
   }
 
   const error = resultat?.estat === "error" ? resultat : null;
+  const errorDe = (camp: CampFormulari) => (error?.camp === camp ? error.missatge : null);
   return (
     <div className={estils.aporta}>
       <button
@@ -87,7 +92,8 @@ export function AportaSignificat({
           aria-invalid={error?.camp === "text" ? true : undefined}
         />
         <p id="significat-ajuda" className={estils.ajuda}>
-          Amb una o dues frases n’hi ha prou. No hi posis dades personals (correus, telèfons ni enllaços).
+          Amb una o dues frases n’hi ha prou. No hi posis dades personals teves ni d’altres persones (correus,
+          telèfons, enllaços ni noms).
         </p>
         {error?.camp === "text" ? (
           <p id="significat-error" className={estils.error}>
@@ -108,19 +114,47 @@ export function AportaSignificat({
             aria-describedby={error?.camp === "edat" ? "significat-error-edat" : undefined}
             aria-invalid={error?.camp === "edat" ? true : undefined}
           />
-          <label htmlFor="significat-edat">Tinc 14 anys o més</label>
+          <label htmlFor="significat-edat">Tinc 14 anys o més.</label>
         </div>
-        {error?.camp === "edat" ? (
+        {errorDe("edat") ? (
           <p id="significat-error-edat" className={estils.error}>
-            {error.missatge}
+            {errorDe("edat")}
           </p>
         ) : null}
-        <p className={estils.ajuda}>
-          El significat es revisa abans de publicar-se i, si s’accepta, es publica amb la llicència CC BY-SA
-          4.0.
+        <div className={estils.casella}>
+          <input
+            id="significat-llicencia"
+            type="checkbox"
+            name="llicencia"
+            value="si"
+            required
+            checked={llicencia}
+            onChange={(e) => {
+              setLlicencia(e.target.checked);
+            }}
+            aria-describedby={errorDe("llicencia") ? "significat-error-llicencia" : undefined}
+            aria-invalid={errorDe("llicencia") ? true : undefined}
+          />
+          <label htmlFor="significat-llicencia">
+            He escrit aquest significat jo i el cedeixo amb la llicència <a href={LLICENCIA}>CC BY-SA 4.0</a>:
+            qualsevol persona el podrà fer servir, també amb finalitats comercials, citant l’Atles i
+            compartint amb la mateixa llicència. No es podrà revocar un cop publicat.
+          </label>
+        </div>
+        {errorDe("llicencia") ? (
+          <p id="significat-error-llicencia" className={estils.error}>
+            {errorDe("llicencia")}
+          </p>
+        ) : null}
+        <p className={estils.avis}>
+          <strong>Protecció de dades.</strong> Responsable: {RESPONSABLE.nom}. Finalitat: revisar el
+          significat i, si s’accepta, publicar-lo de manera anònima; i evitar abusos amb un límit d’enviaments
+          (un codi tècnic derivat de la IP, que s’esborra en 2 dies) i la verificació antirobots Cloudflare
+          Turnstile. No et demanem el nom ni el correu i no desem la teva IP. Pots exercir els teus drets a{" "}
+          {RESPONSABLE.correu}. <Link href="/privacitat">Més informació a la política de privacitat</Link>.
         </p>
         {obert ? (
-          <WidgetTurnstile key={resultat?.intent ?? 0} clauLloc={clauLloc} accio="significat" />
+          <VerificacioAntirobots key={resultat?.intent ?? 0} clauLloc={clauLloc} accio="significat" />
         ) : null}
         <div aria-live="polite" className={estils.estat}>
           {enviant ? <p>Enviant…</p> : null}

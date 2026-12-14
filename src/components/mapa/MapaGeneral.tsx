@@ -5,6 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useState } from "react";
 import { RADI_MAXIM_PX, RADI_MINIM_PX } from "@/domini/mapa-general";
 import type { PuntGeneral } from "@/domini/mapa-general";
+import { nomPresentat } from "@/domini/llocs";
 import { llegeixLimits } from "@/domini/mapa";
 import { enPixels, llegeixToken } from "./tokens";
 import estils from "./mapa.module.css";
@@ -26,7 +27,7 @@ function finestraDelPunt(punt: PuntGeneral): HTMLElement {
   const contingut = document.createElement("div");
   contingut.className = estils.finestra ?? "";
   const titol = document.createElement("strong");
-  titol.textContent = punt.nom;
+  titol.textContent = nomPresentat(punt.nom);
   const recompte = document.createElement("p");
   recompte.textContent = `${String(punt.nDites)} ${punt.nDites === 1 ? "dita" : "dites"}`;
   const enllac = document.createElement("a");

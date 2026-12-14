@@ -2,6 +2,7 @@
   margin-top: var(--space-4);
 }
 .botoObre,
+.botoSecundari,
 .botoEnvia {
   display: inline-flex;
   align-items: center;
@@ -17,7 +18,8 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.botoObre {
+.botoObre,
+.botoSecundari {
   background: var(--card);
   color: var(--primary);
 }
@@ -61,11 +63,12 @@
 }
 .casella {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   min-height: var(--target-min);
 }
 .casella input {
+  flex-shrink: 0;
   width: var(--space-6);
   height: var(--space-6);
   accent-color: var(--primary);
@@ -76,6 +79,17 @@
 }
 .estat:empty {
   display: none;
+}
+.portaAntibots {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.avis {
+  padding: var(--space-3);
+  border-left: var(--space-1) solid var(--primary);
+  background: var(--card);
+  font-size: var(--text-sm);
 }
 .antibots {
   min-width: 0;

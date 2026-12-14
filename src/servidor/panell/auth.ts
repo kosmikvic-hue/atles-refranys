@@ -8,7 +8,6 @@ const CLAU_VERIFICADOR = `${CLAU}-code-verifier`;
 
 export interface SessioAuth {
   acces: string;
-  refresc: string;
   caducaEnSegons: number;
 }
 
@@ -63,7 +62,6 @@ export async function intercanviaCodi(codi: string, verificador: string): Promis
   }
   return {
     acces: data.session.access_token,
-    refresc: data.session.refresh_token,
     caducaEnSegons: data.session.expires_in,
   };
 }

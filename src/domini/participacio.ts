@@ -9,7 +9,7 @@ export interface VerificadorAntibots {
   verifica(token: string, accio: AccioAntibots): Promise<ResultatAntibots>;
 }
 
-export type AccioAntibots = "significat";
+export type AccioAntibots = "significat" | "panell";
 
 export type Entorn = "local" | "proves" | "produccio";
 
@@ -94,12 +94,16 @@ export function validaTextLliure(cru: string, mida: typeof MIDA_SIGNIFICAT = MID
   return { valid: true, text };
 }
 
+export type CampFormulari = "text" | "edat" | "llicencia";
+
 export type ResultatEnviament =
-  { estat: "rebut" } | { estat: "error"; camp?: "text" | "edat"; missatge: string };
+  { estat: "rebut" } | { estat: "error"; camp?: CampFormulari; missatge: string };
 
 export const MISSATGES_ENVIAMENT = {
-  rebut: "Gràcies! Hem rebut el significat. El revisarem abans de publicar-lo.",
-  edat: "Has de tenir 14 anys o més. Si en tens menys, demana al teu mestre o a la teva mestra que ho enviï per tu.",
+  rebut:
+    "Gràcies! Hem rebut el significat. El revisarem abans de publicar-lo. Si més endavant vols que l’esborrem, escriu-nos amb el refrany i el text exacte.",
+  edat: "Has de tenir 14 anys o més. Si en tens menys, demana a una persona adulta que enviï el significat per tu.",
+  llicencia: "Per enviar-lo, has de declarar que l’has escrit tu i cedir-lo amb la llicència CC BY-SA 4.0.",
   robot: "No hem pogut comprovar que no ets un robot. Torna-hi.",
   limit: "Avui ja s'han enviat molts significats des d'aquesta connexió. Torna-hi demà.",
   tancat: "Ara mateix no es poden enviar aportacions. Torna-hi més tard.",

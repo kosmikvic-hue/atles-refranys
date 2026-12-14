@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CAPCALERES_SEGURETAT } from "@/seguretat/capcaleres";
 import {
   errorsCapcaleres,
+  errorsMarquesPendents,
   errorsEnllacPaypal,
   errorsHostDominiPropi,
   errorsPublicacio,
@@ -33,6 +34,8 @@ interface OpcionsLloc {
   scriptsExtra?: string;
   nonceHtmlAltre?: string;
   senseScripts?: boolean;
+  /** Text de /privacitat (per provar les dades legals pendents). */
+  privacitat?: string;
   /** Enllaç de /donacions; `null` = només el marcador. Per defecte, un enllaç vàlid de PayPal. */
   paypal?: string | null;
 }
@@ -61,7 +64,7 @@ function lloc(opcions: OpcionsLloc = {}): Obtenidor {
           : `<script src="/_next/static/chunks/a.js" nonce="${opcions.nonceHtmlAltre ?? nonce}"></script>${opcions.scriptsExtra ?? ""}`;
       return Promise.resolve(
         new Response(
-          `<html><link href="/_next/static/css/a.css">${scripts}${ruta === "/donacions" ? enllacPaypalHtml(opcions.paypal) : ""}</html>`,
+          `<html><link href="/_next/static/css/a.css">${scripts}${ruta === "/donacions" ? enllacPaypalHtml(opcions.paypal) : ""}${ruta === "/privacitat" ? (opcions.privacitat ?? "") : ""}</html>`,
           { headers: h },
         ),
       );
@@ -71,6 +74,27 @@ function lloc(opcions: OpcionsLloc = {}): Obtenidor {
     return Promise.resolve(new Response("no", { status: 404 }));
   };
 }
+
+describe("dades legals pendents (lliurament de l'Advocat, 14-12-2026)", () => {
+  const ambPendent = "<li>NIF: [PENDENT: NIF de l&#x27;Associació KOSMIK]</li>";
+
+  it("la publicació falla si /privacitat encara té una marca [PENDENT: …]", async () => {
+    const errors = (await errorsPublicacio(lloc({ privacitat: ambPendent }))).join("\n");
+    expect(errors).toMatch(/\/privacitat: queda la dada pendent «\[PENDENT: NIF/);
+    expect(errors).toMatch(/src\/domini\/privacitat\.ts/);
+    expect(errors, "L'HTML i la càrrega de React no han de repetir la mateixa marca.").not.toMatch(/&#x27;/);
+  });
+
+  it("sense marques no hi ha cap error, i l'opció local les deixa passar", async () => {
+    expect(await errorsPublicacio(lloc({ privacitat: "<li>NIF: G00000000</li>" }))).toEqual([]);
+    expect(await errorsPublicacio(lloc({ privacitat: ambPendent }), { ambPendentsLegals: true })).toEqual([]);
+  });
+
+  it("també es detecten als fitxers d'una carpeta publicada", () => {
+    expect(errorsMarquesPendents('{"t":"[PENDENT: correu]"}', "out/privacitat.rsc")).toHaveLength(1);
+    expect(errorsMarquesPendents("sense marques", "out/index.html")).toEqual([]);
+  });
+});
 
 describe("comprovació de la publicació", () => {
   it("un lloc correcte no té cap error", async () => {

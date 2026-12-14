@@ -1,4 +1,5 @@
 import { COM_CONFIGURAR_PAYPAL, enllacPaypalValid } from "../../src/domini/donacions";
+import { marquesPendents } from "../../src/domini/privacitat";
 import { CAPCALERES_SEGURETAT } from "../../src/seguretat/capcaleres";
 
 export type Obtenidor = (ruta: string) => Promise<Response>;
@@ -246,11 +247,29 @@ export function errorsNonceScripts(
   return errors;
 }
 
+const COM_OMPLIR_PENDENTS =
+  "Omple la dada a src/domini/privacitat.ts (decisió de Daniel o de l'Advocat Tecnològic) abans de publicar; no l'inventis.";
+
+const ENTITATS: Readonly<Record<string, string>> = {
+  "&#x27;": "'",
+  "&#39;": "'",
+  "&quot;": '"',
+  "&amp;": "&",
+};
+
+export function errorsMarquesPendents(text: string, on: string): string[] {
+  return marquesPendents(text.replace(/&(?:#x27|#39|quot|amp);/g, (e) => ENTITATS[e] ?? e)).map(
+    (m) => `${on}: queda la dada pendent «${m}». ${COM_OMPLIR_PENDENTS}`,
+  );
+}
+
 export interface OpcionsPublicacio {
   /** Només contra `netlify serve`: vegeu docs/desplegament.md, «Llista obligatòria», pas 5. */
   readonly emuladorNetlifyServe?: boolean;
   /** Host *.netlify.app: l'HSTS és el de Netlify (vegeu docs/desplegament.md, «HSTS»). */
   readonly hostNetlifyApp?: boolean;
+  /** Només en local i a la CI: deixa passar les dades legals pendents (vegeu docs/desplegament.md). */
+  readonly ambPendentsLegals?: boolean;
 }
 
 async function errorsFitxersFontEmulador(obte: Obtenidor): Promise<string[]> {
@@ -273,6 +292,7 @@ async function errorsPagina(obte: Obtenidor, ruta: string, opcions: OpcionsPubli
   const html = await resposta.text();
   if (nonce !== null && opcions.emuladorNetlifyServe !== true)
     errors.push(...errorsNonceScripts(html, nonce, ruta, opcions.hostNetlifyApp === true));
+  if (opcions.ambPendentsLegals !== true) errors.push(...errorsMarquesPendents(html, ruta));
   return errors;
 }
 

@@ -4,7 +4,6 @@ import { moderadorDeLaSessio } from "./auth";
 import type { Moderador, SessioAuth } from "./auth";
 
 const GALETA_ACCES = "__Host-atles-panell";
-const GALETA_REFRESC = "__Host-atles-panell-refresc";
 const GALETA_VERIFICADOR = "__Host-atles-panell-pkce";
 const DEU_MINUTS = 600;
 const OPCIONS = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
@@ -26,7 +25,6 @@ export async function treuVerificador(): Promise<string | null> {
 export async function desaSessio(sessio: SessioAuth): Promise<void> {
   const galetes = await cookies();
   galetes.set(GALETA_ACCES, sessio.acces, { ...OPCIONS, maxAge: sessio.caducaEnSegons });
-  galetes.set(GALETA_REFRESC, sessio.refresc, { ...OPCIONS, maxAge: sessio.caducaEnSegons });
 }
 
 export async function accesDeLaSessio(): Promise<string | null> {
@@ -36,7 +34,6 @@ export async function accesDeLaSessio(): Promise<string | null> {
 export async function esborraSessio(): Promise<void> {
   const galetes = await cookies();
   galetes.delete({ name: GALETA_ACCES, ...OPCIONS });
-  galetes.delete({ name: GALETA_REFRESC, ...OPCIONS });
 }
 
 export async function moderadorActual(): Promise<{ moderador: Moderador; acces: string } | null> {

@@ -1,13 +1,15 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { ambBd, senseErrorsDAccessibilitat } from "./suport";
 
 const CORREU_MODERADOR = "moderacio-e2e@atles.test";
 const CARPETA_CORREU = join(import.meta.dirname, "..", "..", ".local", "correu");
 const AUTH_LOCAL = "http://127.0.0.1:54321/auth/v1";
 const NOMES_A = "ordinador-1440";
+const CLOUDFLARE = "challenges.cloudflare.com";
+const EVIDENCIA_TURNSTILE = join(import.meta.dirname, "..", "..", ".local", "evidencia-turnstile.json");
 
 function variable(nom: string): string {
   const valor = process.env[nom];
@@ -110,6 +112,39 @@ async function senseDesbordament(page: Page): Promise<void> {
   expect(desborda, "La pàgina no pot tenir desplaçament horitzontal.").toBe(false);
 }
 
+async function carregaVerificacio(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Carrega la verificació" }).click();
+  await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 20_000 });
+}
+
+function vigilaCloudflare(page: Page): string[] {
+  const peticions: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).hostname === CLOUDFLARE) peticions.push(r.url());
+  });
+  return peticions;
+}
+
+/** Observat el 14-12-2026 (claus de prova de Cloudflare): es diu a /privacitat (TURNSTILE_AL_NAVEGADOR). */
+const EMMAGATZEMATGE_DE_TURNSTILE = [
+  { origen: "https://challenges.cloudflare.com", claus: ["cf.turnstile.u"] },
+];
+
+async function emmagatzematge(context: BrowserContext) {
+  const estat = await context.storageState();
+  return {
+    origens: estat.origins.map((o) => ({
+      origen: o.origin,
+      claus: o.localStorage.map((e) => e.name).sort(),
+    })),
+    galetes: estat.cookies.map((g) => `${g.domain} ${g.name}`),
+  };
+}
+
+async function sessionStoragePropi(page: Page): Promise<string[]> {
+  return page.evaluate(() => Object.keys(sessionStorage));
+}
+
 async function enviaSignificatAmbTeclat(page: Page, dita: string, significat: string): Promise<void> {
   await page.goto(`/dita/${dita}`);
   const boto = page.getByRole("button", { name: "Aporta el significat" });
@@ -123,37 +158,53 @@ async function enviaSignificatAmbTeclat(page: Page, dita: string, significat: st
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Tinc 14 anys o més")).toBeFocused();
   await page.keyboard.press("Space");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel(/He escrit aquest significat jo/)).toBeFocused();
+  await page.keyboard.press("Space");
+  await page.getByRole("button", { name: "Carrega la verificació" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 20_000 });
   await page.getByRole("button", { name: "Envia", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status").filter({ hasText: "Hem rebut el significat" })).toBeFocused();
 }
 
-async function entraAlPanell(page: Page): Promise<void> {
+async function entraAlPanell(page: Page): Promise<string> {
   await page.goto("/panell");
   await expect(page).toHaveURL(/\/panell\/entra$/);
   const abans = Date.now() - 1000;
   await page.getByLabel("El teu correu electrònic").fill(CORREU_MODERADOR);
+  await carregaVerificacio(page);
   await page.getByRole("button", { name: "Envia’m l’enllaç" }).click();
   await expect(page.getByRole("status")).toContainText("t’hem enviat un enllaç");
   await expect.poll(() => ultimEnllacDelCorreu(abans), { timeout: 15_000 }).not.toBeNull();
-  await page.goto(ultimEnllacDelCorreu(abans) ?? "");
+  const enllac = ultimEnllacDelCorreu(abans) ?? "";
+  await page.goto(enllac);
   await expect(page).toHaveURL(/\/panell$/);
   await expect(page.getByText(`Has entrat com a ${CORREU_MODERADOR}`)).toBeVisible();
+  return enllac;
 }
 
 test.describe("aportar el significat d'una dita", () => {
   test("el formulari s'obre amb el teclat, és accessible i no desborda", async ({ page }) => {
     const [dita] = await ditesSenseSignificat(1);
     const violacions = vigilaLaCsp(page);
+    const cloudflare = vigilaCloudflare(page);
     await page.goto(`/dita/${dita ?? ""}`);
     const formulari = page.getByRole("form", { name: "Aporta el significat" });
     await expect(formulari).toBeHidden();
     await page.getByRole("button", { name: "Aporta el significat" }).click();
     await expect(formulari).toBeVisible();
-    await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", {
-      timeout: 20_000,
-    });
+    await expect(formulari.getByText("Protecció de dades.")).toBeVisible();
+    await expect(formulari.getByRole("link", { name: /política de privacitat/ })).toHaveAttribute(
+      "href",
+      "/privacitat",
+    );
+    await senseErrorsDAccessibilitat(page);
+    await senseDesbordament(page);
+    expect(cloudflare, "Turnstile no es pot carregar abans del clic.").toEqual([]);
+    await carregaVerificacio(page);
+    expect(cloudflare.length).toBeGreaterThan(0);
     await senseErrorsDAccessibilitat(page);
     await senseDesbordament(page);
     expect(violacions).toEqual([]);
@@ -168,9 +219,8 @@ test.describe("aportar el significat d'una dita", () => {
       .getByRole("textbox", { name: "Què vol dir?" })
       .fill("Escriu-me a nom@exemple.cat i t'ho explico tot.");
     await page.getByLabel("Tinc 14 anys o més").check();
-    await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", {
-      timeout: 20_000,
-    });
+    await page.getByLabel(/He escrit aquest significat jo/).check();
+    await carregaVerificacio(page);
     await page.getByRole("button", { name: "Envia", exact: true }).click();
     const camp = page.getByRole("textbox", { name: "Què vol dir?" });
     await expect(camp).toHaveAttribute("aria-invalid", "true");
@@ -180,6 +230,75 @@ test.describe("aportar el significat d'una dita", () => {
         (await client.query("select 1 from public.explicacions where dita_id = $1", [dita])).rowCount,
     );
     expect(desades).toBe(0);
+  });
+
+  test("sense la cessió de la llicència, el servidor no desa res", async ({ page }, info) => {
+    test.skip(info.project.name !== NOMES_A, "Prova de servidor: n'hi ha prou amb un dispositiu.");
+    const [dita] = await ditesSenseSignificat(1);
+    await page.goto(`/dita/${dita ?? ""}`);
+    await page.getByRole("button", { name: "Aporta el significat" }).click();
+    await page
+      .getByRole("textbox", { name: "Què vol dir?" })
+      .fill("Vol dir que qui matina fa farina, i prou.");
+    await page.getByLabel("Tinc 14 anys o més").check();
+    const casella = page.getByLabel(/He escrit aquest significat jo/);
+    await expect(casella).toHaveAttribute("required", "");
+    await casella.evaluate((e) => {
+      e.removeAttribute("required");
+    });
+    await carregaVerificacio(page);
+    await page.getByRole("button", { name: "Envia", exact: true }).click();
+    await expect(page.locator("#significat-error-llicencia")).toContainText("CC BY-SA 4.0");
+    const desades = await ambBd(
+      async (client) =>
+        (await client.query("select 1 from public.explicacions where dita_id = $1", [dita])).rowCount,
+    );
+    expect(desades).toBe(0);
+  });
+
+  test("Turnstile: res abans del clic; després d'enviar només queda l'entrada pròpia de Cloudflare (evidència a .local/)", async ({
+    page,
+    context,
+  }, info) => {
+    test.skip(info.project.name !== NOMES_A, "Modifica la base de dades: només un dispositiu.");
+    const [dita] = await ditesSenseSignificat(1);
+    if (!dita) throw new Error("Cal una dita sense significat.");
+    try {
+      await page.goto(`/dita/${dita}`);
+      await page.getByRole("button", { name: "Aporta el significat" }).click();
+      const abans = await emmagatzematge(context);
+      await page
+        .getByRole("textbox", { name: "Què vol dir?" })
+        .fill("Vol dir que cal anar a poc a poc per arribar.");
+      await page.getByLabel("Tinc 14 anys o més").check();
+      await page.getByLabel(/He escrit aquest significat jo/).check();
+      await carregaVerificacio(page);
+      const ambGiny = await emmagatzematge(context);
+      await page.getByRole("button", { name: "Envia", exact: true }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Hem rebut el significat" })).toBeVisible();
+      const despres = await emmagatzematge(context);
+      await page.goto("/");
+      const portada = await emmagatzematge(context);
+      const sessio = await sessionStoragePropi(page);
+      mkdirSync(join(EVIDENCIA_TURNSTILE, ".."), { recursive: true });
+      writeFileSync(
+        EVIDENCIA_TURNSTILE,
+        JSON.stringify({ data: new Date().toISOString(), abans, ambGiny, despres, portada, sessio }, null, 2),
+      );
+      expect(abans, "Abans del clic no hi pot haver res.").toEqual({ origens: [], galetes: [] });
+      expect(sessio).toEqual([]);
+      for (const moment of [despres, portada]) {
+        expect(moment.galetes, `Galetes després d'enviar: vegeu ${EVIDENCIA_TURNSTILE}`).toEqual([]);
+        expect(
+          moment.origens,
+          `Emmagatzematge després d'enviar diferent del que diu /privacitat: vegeu ${EVIDENCIA_TURNSTILE}`,
+        ).toEqual(EMMAGATZEMATGE_DE_TURNSTILE);
+      }
+    } finally {
+      await ambBd((client) =>
+        client.query("delete from public.explicacions where dita_id = $1 and origen = 'usuari'", [dita]),
+      );
+    }
   });
 
   test("flux complet: s'envia, surt pendent al panell, s'accepta, es publica i la xifra de la portada puja; i un rebuig", async ({
@@ -206,7 +325,21 @@ test.describe("aportar el significat d'una dita", () => {
       await page.goto(`/dita/${acceptada}`);
       await expect(page.getByText(textAccepta)).toHaveCount(0);
 
-      await entraAlPanell(page);
+      const enllac = await entraAlPanell(page);
+      const galetes = (await page.context().cookies()).map((g) => g.name);
+      expect(galetes).toContain("__Host-atles-panell");
+      expect(galetes).not.toContain("__Host-atles-panell-refresc");
+      const altra = await page
+        .context()
+        .browser()
+        ?.newContext({ baseURL: new URL(page.url()).origin });
+      if (!altra) throw new Error("No s'ha pogut obrir un context nou.");
+      const gastat = await altra.newPage();
+      await gastat.goto(enllac);
+      await expect(gastat).toHaveURL(/\/panell\/entra\?error=enllac(?:#.*)?$/);
+      await expect(gastat.getByRole("alert").filter({ hasText: "ja no funciona" })).toBeVisible();
+      expect((await altra.cookies()).map((g) => g.name)).not.toContain("__Host-atles-panell");
+      await altra.close();
       await senseErrorsDAccessibilitat(page);
       const elementAccepta = page.getByRole("listitem").filter({ hasText: textAccepta });
       const elementRebutja = page.getByRole("listitem").filter({ hasText: textRebutja });
@@ -270,6 +403,34 @@ test.describe("panell intern", () => {
     expect(await mapa.text()).not.toContain("/panell");
     const robots = await request.get("/robots.txt");
     expect(await robots.text()).not.toMatch(/Allow:\s*\/panell/);
+  });
+
+  test("el panell no es desa a cap memòria cau", async ({ request }) => {
+    for (const ruta of ["/panell", "/panell/entra", "/panell/entra/confirma?code=fals"]) {
+      const resposta = await request.get(ruta, { maxRedirects: 0 });
+      expect(resposta.headers()["cache-control"], ruta).toContain("no-store");
+    }
+  });
+
+  test("una petició d'enllaç amb un Origin fals es rebutja i no envia cap correu", async ({ page }, info) => {
+    test.skip(info.project.name !== NOMES_A, "Prova de servidor: n'hi ha prou amb un dispositiu.");
+    await preparaModerador();
+    await page.goto("/panell/entra");
+    await page.getByLabel("El teu correu electrònic").fill(CORREU_MODERADOR);
+    await carregaVerificacio(page);
+    const abans = Date.now() - 1000;
+    let resposta = 0;
+    await page.route("**/panell/entra", async (ruta) => {
+      if (ruta.request().method() !== "POST") return ruta.continue();
+      const r = await ruta.fetch({
+        headers: { ...ruta.request().headers(), origin: "https://atacant.example" },
+      });
+      resposta = r.status();
+      return ruta.fulfill({ response: r });
+    });
+    await page.getByRole("button", { name: "Envia’m l’enllaç" }).click();
+    await expect.poll(() => resposta).toBeGreaterThanOrEqual(400);
+    expect(ultimEnllacDelCorreu(abans)).toBeNull();
   });
 
   test("un enllaç caducat o fals no obre cap sessió", async ({ page }) => {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ETIQUETA_CAPA } from "@/domini/llocs";
+import { ETIQUETA_CAPA, nomPresentat } from "@/domini/llocs";
 import type { Capa, TipusPoblacio } from "@/domini/llocs";
 import { puntsDelMapa, resumDelMapa } from "@/domini/mapa";
 import type { LlocDelMapa } from "@/domini/mapa";
@@ -95,7 +95,7 @@ export function SeccioMapa({
             <ul className={estils.llocs}>
               {llocs.map((l) => (
                 <li key={l.slug}>
-                  <Link href={`/lloc/${l.slug}`}>{l.nom}</Link>
+                  <Link href={`/lloc/${l.slug}`}>{nomPresentat(l.nom)}</Link>
                   <span className={estils.nota}>
                     {[NOM_TIPUS[l.tipus], l.comarca, l.lat === null ? "sense punt al mapa" : null]
                       .filter(Boolean)

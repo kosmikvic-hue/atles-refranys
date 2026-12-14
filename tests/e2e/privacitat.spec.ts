@@ -14,14 +14,22 @@ test("B4: el peu enllaça a /privacitat", async ({ page }) => {
   ).toHaveAttribute("href", "/privacitat");
 });
 
-test("la pàgina de privacitat precisa que el lloc no té formulari de registre, encara que l'autenticació de Supabase tingui el registre tancat", async ({
+test("la privacitat segueix el text de l'Advocat Tecnològic (14-12-2026): responsable, registre tancat, Turnstile darrere d'un clic i sense galeta de refresc", async ({
   page,
 }) => {
   await page.goto("/privacitat");
   const seccio = page.getByRole("main");
-  await expect(seccio).toContainText("no té cap formulari de registre ni d’inici de sessió");
-  await expect(seccio).toContainText("El servei d’autenticació de Supabase té el registre tancat");
-  await expect(seccio).not.toContainText("el lloc no té registre");
+  await expect(seccio).toContainText(
+    "és un projecte de l’Associació KOSMIK, que és la responsable del tractament",
+  );
+  await expect(seccio).toContainText("autenticació de Supabase; el registre és tancat");
+  await expect(seccio).toContainText("Abans de prémer-lo, el lloc no fa cap petició a Cloudflare");
+  await expect(seccio).toContainText("No hi ha galeta de refresc");
+  await expect(seccio).not.toContainText("__Host-atles-panell-refresc");
+  await expect(seccio.getByRole("link", { name: /CC BY-SA 4.0/ })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by-sa/4.0/deed.ca",
+  );
 });
 
 test("la privacitat explica PayPal com a tercer i que l'Atles no rep dades de pagament", async ({ page }) => {

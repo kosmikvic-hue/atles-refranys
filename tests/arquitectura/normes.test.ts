@@ -217,10 +217,17 @@ describe("documents mínims de seguretat (revisió P1, B4)", () => {
     );
   });
 
-  it("la pàgina de privacitat ja no porta l'avís d'esborrany i diu que el registre és tancat (Daniel, 8-12-2026, 21.26)", () => {
-    const pagina = llegeix("src/app/privacitat/page.tsx");
+  it("la pàgina de privacitat ja no porta l'avís d'esborrany i diu que el registre és tancat (Daniel, 8-12-2026; Advocat, 14-12-2026)", () => {
+    const pagina = llegeix("src/app/privacitat/page.tsx").replace(/\s+/g, " ");
     expect(pagina).not.toContain("Esborrany pendent");
-    expect(pagina).toContain("té el registre tancat");
+    expect(pagina).toContain("el registre és tancat");
     expect(pagina).toContain("El lloc s’allotja a Netlify");
+  });
+
+  it("les dades legals que falten són constants de src/domini/privacitat.ts, no text inventat a la pàgina", () => {
+    const pagina = llegeix("src/app/privacitat/page.tsx");
+    expect(pagina, "Fes servir RESPONSABLE, CONSERVACIO o PER_CONFIRMAR de @/domini/privacitat.").not.toMatch(
+      /\[(?:NIF|adreça|correu|CONFIRMAR|PENDENT|x mesos|12 mesos)/,
+    );
   });
 });

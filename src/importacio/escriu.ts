@@ -94,17 +94,18 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
 
   await client.query(
     `insert into public.poblacions (tipus, nom_ca, nom_font, slug, territori_id, comarca, codi_oficial, lat, lon,
-       coord_font_id, font_id, id_font, estat_dada, font_descripcio, url_font, llicencia, notes)
+       coord_font_id, font_id, id_font, estat_dada, classificacio, font_descripcio, url_font, llicencia, notes)
      select tipus, nom_ca, nom_font, slug, territori_id, comarca, codi_oficial, lat, lon, coord_font_id, font_id, id_font,
-       estat_dada, font_descripcio, url_font, llicencia, notes
+       estat_dada, classificacio, font_descripcio, url_font, llicencia, notes
      from jsonb_to_recordset($1::jsonb) as x(tipus public.tipus_poblacio, nom_ca text, nom_font text, slug text,
        territori_id smallint, comarca text, codi_oficial text, lat double precision, lon double precision,
-       coord_font_id smallint, font_id smallint, id_font text, estat_dada public.estat_dada,
+       coord_font_id smallint, font_id smallint, id_font text, estat_dada public.estat_dada, classificacio text,
        font_descripcio text, url_font text, llicencia text, notes text)
      on conflict (font_id, id_font) do update set tipus = excluded.tipus, nom_ca = excluded.nom_ca,
        nom_font = excluded.nom_font, slug = excluded.slug, territori_id = excluded.territori_id, comarca = excluded.comarca,
        codi_oficial = excluded.codi_oficial, lat = excluded.lat, lon = excluded.lon,
        coord_font_id = excluded.coord_font_id, estat_dada = excluded.estat_dada,
+       classificacio = excluded.classificacio,
        font_descripcio = excluded.font_descripcio, url_font = excluded.url_font,
        llicencia = excluded.llicencia, notes = excluded.notes`,
     [
@@ -123,6 +124,7 @@ export async function escriuDades(client: Client, dades: DadesPreparades): Promi
           font_id: idDe(fonts, p.font, "la font"),
           id_font: p.id_font,
           estat_dada: p.estat_dada,
+          classificacio: p.classificacio,
           font_descripcio: p.font_descripcio,
           url_font: p.url_font,
           llicencia: p.llicencia,

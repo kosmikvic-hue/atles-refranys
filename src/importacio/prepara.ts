@@ -7,6 +7,10 @@ import type { Fila } from "./csv";
 import { fontDeLaTaula } from "./fonts";
 import type { CodiFont } from "./fonts";
 
+export type ClassificacioLloc = "lloc" | "no_es_lloc" | "per_verificar";
+
+const CLASSIFICACIONS: readonly ClassificacioLloc[] = ["lloc", "no_es_lloc", "per_verificar"];
+
 export interface PoblacioPreparada {
   font: CodiFont;
   id_font: string;
@@ -23,6 +27,7 @@ export interface PoblacioPreparada {
   municipi_pare: string | null;
   alies: AliesPreparat[];
   estat_dada: "provisional" | "verificada";
+  classificacio: ClassificacioLloc;
   font_descripcio: string;
   url_font: string | null;
   llicencia: string;
@@ -188,6 +193,21 @@ function coordenadesDeLaTaula(
   return { lat: null, lon: null, coord_font: null };
 }
 
+/** Decisions del Curador: llocs que no ho són o que encara s'han de verificar. */
+function classifica(poblacions: readonly PoblacioPreparada[], files: Fila[]): void {
+  const perId = new Map(poblacions.map((p) => [p.id_font, p]));
+  for (const f of files) {
+    const id = camp(f, "id_poblacio");
+    const classificacio = CLASSIFICACIONS.find((c) => c === camp(f, "classificacio"));
+    const poblacio = perId.get(id);
+    if (!classificacio)
+      throw new Error(`Classificació desconeguda per a ${id}: fes servir ${CLASSIFICACIONS.join(", ")}.`);
+    if (!poblacio)
+      throw new Error(`poblacions_classificacio.csv cita ${id}, que no és a poblacions_taula_v3.csv.`);
+    poblacio.classificacio = classificacio;
+  }
+}
+
 function poblacionsDeLaTaula(files: Fila[]): { poblacions: PoblacioPreparada[]; repetits: number } {
   const vistos = new Set<string>();
   const poblacions: PoblacioPreparada[] = [];
@@ -222,6 +242,7 @@ function poblacionsDeLaTaula(files: Fila[]): { poblacions: PoblacioPreparada[]; 
       municipi_pare: tipus === "municipi" ? null : municipi,
       alies,
       estat_dada: estatDada(camp(f, "estat")),
+      classificacio: "lloc",
       font_descripcio: camp(f, "font"),
       url_font: textOpcional(camp(f, "url_font")),
       llicencia: camp(f, "llicencia"),
@@ -295,6 +316,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
 
   const taula = llegeixCsv(carpeta, "poblacions_taula_v3.csv");
   const { poblacions, repetits } = poblacionsDeLaTaula(taula);
+  classifica(poblacions, llegeixCsv(carpeta, "poblacions_classificacio.csv"));
   const perNom = indexaPerNom(poblacions);
 
   const coordenades = new Map<string, { lat: number; lon: number }>();
@@ -356,6 +378,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
         municipi_pare: null,
         alies: [],
         estat_dada: "provisional",
+        classificacio: "lloc",
         font_descripcio: `Viquidites (${camp(l, "font_resolucio") || "lloc citat a les dites"})`,
         url_font: pagina
           ? `https://ca.wikiquote.org/wiki/${encodeURIComponent(pagina.replaceAll(" ", "_"))}`

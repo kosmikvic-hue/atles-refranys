@@ -8,6 +8,12 @@ export const ETIQUETA_CAPA: Record<Capa, string> = {
   sobre_lloc: "Dites sobre aquest lloc",
 };
 
+/** Majúscula inicial quan el nom obre una etiqueta (títols, targetes, llistes); a la BD es desa tal com és. */
+export function nomPresentat(nom: string): string {
+  const [primera = "", ...resta] = Array.from(nom);
+  return primera.toLocaleUpperCase("ca") + resta.join("");
+}
+
 export function resumDelLloc(onEsDiu: string, sobreLloc: string | null): string {
   return sobreLloc === null
     ? `${onEsDiu} es diuen aquí`

@@ -4,7 +4,7 @@ import { Molla, Pestanyes } from "@/components/comuns/Comuns";
 import { LlistaDites } from "@/components/dites/LlistaDites";
 import { Pagina } from "@/components/marc/Marc";
 import { SeccioMapa } from "@/components/mapa/SeccioMapa";
-import { ETIQUETA_CAPA } from "@/domini/llocs";
+import { ETIQUETA_CAPA, nomPresentat } from "@/domini/llocs";
 import { formatNombre } from "@/domini/text";
 import { ditesDelLloc, lloc } from "@/servidor/consultes";
 import { capaDelsParametres } from "../../capa";
@@ -29,7 +29,7 @@ async function carrega(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const poblacio = await carrega((await params).slug);
   return {
-    title: poblacio.nom_ca,
+    title: nomPresentat(poblacio.nom_ca),
     description: `Dites i refranys que es diuen a ${poblacio.nom_ca} i que hi fan referència.`,
   };
 }
@@ -48,8 +48,8 @@ export default async function PaginaDeLloc({ params, searchParams }: Props) {
       : `Dites que parlen de ${poblacio.nom_ca}, encara que es diguin en altres llocs.`;
   return (
     <Pagina>
-      <Molla passos={[{ href: "/", text: "Inici" }, { text: poblacio.nom_ca }]} />
-      <h1 className={estils.titol}>{poblacio.nom_ca}</h1>
+      <Molla passos={[{ href: "/", text: "Inici" }, { text: nomPresentat(poblacio.nom_ca) }]} />
+      <h1 className={estils.titol}>{nomPresentat(poblacio.nom_ca)}</h1>
       <p className={estils.subtitol}>{[poblacio.comarca, poblacio.territori].filter(Boolean).join(" · ")}</p>
 
       <SeccioMapa
