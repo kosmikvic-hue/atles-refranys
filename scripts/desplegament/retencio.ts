@@ -11,12 +11,17 @@ export const TASQUES_ESPERADES = [
     schedule: "17 3 * * *",
     command: "select participacio.purga_propostes()",
   },
+  {
+    jobname: "atles-purga-moderadors",
+    schedule: "27 3 * * *",
+    command: "select participacio.purga_moderadors()",
+  },
 ] as const;
 
 export const CONFIGURACIO_DE_LOGS = "log_parameter_max_length_on_error=0";
 
 const COM_INSTAL_LAR_CRON =
-  "Activa pg_cron al projecte (Database > Extensions) i torna a aplicar la migració 20261214220000, o programa les dues tasques de docs/desplegament.md.";
+  "Activa pg_cron al projecte (Database > Extensions) i torna a aplicar la migració 20261214220000, o programa les tasques de docs/desplegament.md.";
 
 async function filesOError(
   consulta: Consulta,
@@ -78,7 +83,7 @@ async function errorsLogs(consulta: Consulta): Promise<string[]> {
 async function errorsEstat(consulta: Consulta): Promise<string[]> {
   const files = await filesOError(
     consulta,
-    "select comptadors_antics, sals_antigues, propostes_caducades from participacio.estat_retencio()",
+    "select comptadors_antics, sals_antigues, propostes_caducades, moderadors_caducats from participacio.estat_retencio()",
     "estat_retencio()",
   );
   if (typeof files === "string") return [files];

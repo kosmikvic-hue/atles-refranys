@@ -317,7 +317,9 @@ export default function Privacitat() {
             decisió presa en cada proposta (acceptada o rebutjada) i la data. La base jurídica és l’interès
             legítim de l’Associació a mantenir la traçabilitat i la seguretat del procés de moderació (art.
             6.1.f RGPD). Es conserven mentre la persona tingui accés al panell i {CONSERVACIO.moderadors}{" "}
-            després.
+            després de perdre’l. Passat aquest termini, una tasca programada diària n’esborra el compte i el
+            correu; les decisions que va prendre es queden només amb la data i l’estat, sense cap
+            identificador de la persona.
           </p>
           <p>
             Per mantenir la sessió, el panell fa servir galetes tècniques de sessió (

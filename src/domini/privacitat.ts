@@ -9,16 +9,14 @@ export const DARRERA_ACTUALITZACIO = "14 de desembre de 2026";
 
 export const RESPONSABLE = {
   nom: "Associació KOSMIK",
-  nif: pendent("NIF de l'Associació KOSMIK"),
-  adreca: pendent("adreça postal de l'Associació KOSMIK"),
-  correu: pendent("correu de contacte de l'Associació KOSMIK"),
+  nif: "G72443518",
+  adreca: "C/ Sant Miquel 17, baixos, 08500 Vic",
+  correu: "kosmikvic@gmail.com",
 } as const;
 
 export const CONSERVACIO = {
-  propostes: pendent(
-    "termini de conservació de les propostes pendents o rebutjades (provisionalment, 12 mesos)",
-  ),
-  moderadors: pendent("termini de conservació de les dades de les persones moderadores"),
+  propostes: "1 mes",
+  moderadors: "6 mesos",
 } as const;
 
 export const PER_CONFIRMAR = {

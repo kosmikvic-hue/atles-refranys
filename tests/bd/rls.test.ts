@@ -325,7 +325,7 @@ describe("gestor (moderador o admin)", () => {
         { clau: "limit_panell_xarxa_dia", valor: 5 },
         { clau: "limit_refranys_nous_dia", valor: 5 },
         { clau: "limit_xarxa_dia", valor: 20 },
-        { clau: "termini_propostes_mesos", valor: 12 },
+        { clau: "termini_propostes_mesos", valor: 1 },
       ]);
       expect(
         await s.esperaError(

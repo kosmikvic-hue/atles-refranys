@@ -31,7 +31,9 @@ function bd(c: Bd = {}): Consulta {
     if (sql.includes("cron.job")) return Promise.resolve(c.tasques ?? TASQUES_BONES);
     if (sql.includes("pg_db_role_setting"))
       return Promise.resolve((c.logs ?? [CONFIGURACIO_DE_LOGS]).map((valor) => ({ valor })));
-    return Promise.resolve([c.estat ?? { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0 }]);
+    return Promise.resolve([
+      c.estat ?? { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0, moderadors_caducats: 0 },
+    ]);
   };
 }
 
@@ -48,22 +50,22 @@ describe("comprova:retencio (lògica)", () => {
     expect(errors[0]).toMatch(/pg_cron no està instal·lat.*Activa pg_cron/);
   });
 
-  it("falla si falta una de les dues tasques, si l'horari o l'ordre no coincideixen o si no és activa", async () => {
+  it("falla si falta alguna de les tres tasques, si l'horari o l'ordre no coincideixen o si no és activa", async () => {
     const xarxa = tasca("atles-purga-xarxa");
-    const propostes = tasca("atles-purga-propostes");
-    expect(await errorsRetencio(bd({ tasques: [xarxa] }), COMPLET)).toEqual([
-      expect.stringMatching(/Falta la tasca atles-purga-propostes/),
-    ]);
-    expect(await errorsRetencio(bd({ tasques: [propostes] }), COMPLET)).toEqual([
-      expect.stringMatching(/Falta la tasca atles-purga-xarxa/),
-    ]);
+    const sense = (nom: string) => TASQUES_BONES.filter((t) => t.jobname !== nom);
+    for (const nom of ["atles-purga-xarxa", "atles-purga-propostes", "atles-purga-moderadors"]) {
+      expect(await errorsRetencio(bd({ tasques: sense(nom) }), COMPLET)).toEqual([
+        expect.stringContaining(`Falta la tasca ${nom}`),
+      ]);
+    }
+    const altres = sense("atles-purga-xarxa");
     expect(
-      await errorsRetencio(bd({ tasques: [{ ...xarxa, schedule: "0 0 1 1 *" }, propostes] }), COMPLET),
+      await errorsRetencio(bd({ tasques: [{ ...xarxa, schedule: "0 0 1 1 *" }, ...altres] }), COMPLET),
     ).toEqual([expect.stringMatching(/horari «0 0 1 1 \*»/)]);
     expect(
-      await errorsRetencio(bd({ tasques: [{ ...xarxa, command: "select 1" }, propostes] }), COMPLET),
+      await errorsRetencio(bd({ tasques: [{ ...xarxa, command: "select 1" }, ...altres] }), COMPLET),
     ).toEqual([expect.stringMatching(/executa «select 1»/)]);
-    expect(await errorsRetencio(bd({ tasques: [{ ...xarxa, active: false }, propostes] }), COMPLET)).toEqual([
+    expect(await errorsRetencio(bd({ tasques: [{ ...xarxa, active: false }, ...altres] }), COMPLET)).toEqual([
       expect.stringMatching(/no és activa/),
     ]);
   });
@@ -79,12 +81,15 @@ describe("comprova:retencio (lògica)", () => {
 
   it("falla si estat_retencio() no és a zeros, columna per columna", async () => {
     const errors = await errorsRetencio(
-      bd({ estat: { comptadors_antics: 2, sals_antigues: 0, propostes_caducades: 1 } }),
+      bd({
+        estat: { comptadors_antics: 2, sals_antigues: 0, propostes_caducades: 1, moderadors_caducats: 3 },
+      }),
       COMPLET,
     );
     expect(errors).toEqual([
       expect.stringMatching(/comptadors_antics és 2/),
       expect.stringMatching(/propostes_caducades és 1/),
+      expect.stringMatching(/moderadors_caducats és 3/),
     ]);
   });
 

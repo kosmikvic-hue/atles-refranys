@@ -341,22 +341,22 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
         [XARXA_A],
       );
       expect(await s.consulta("select * from participacio.estat_retencio()")).toEqual([
-        { comptadors_antics: 1, sals_antigues: 1, propostes_caducades: 0 },
+        { comptadors_antics: 1, sals_antigues: 1, propostes_caducades: 0, moderadors_caducats: 0 },
       ]);
       await s.consulta("select participacio.purga_xarxa()");
       expect(await s.consulta("select * from participacio.estat_retencio()")).toEqual([
-        { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0 },
+        { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0, moderadors_caducats: 0 },
       ]);
     });
   });
 
-  it("retenció: les propostes pendents o rebutjades més antigues que el termini (12 mesos, PROVISIONAL) s'esborren", async () => {
+  it("retenció: les propostes pendents o rebutjades de més d'1 mes (decisió de Daniel, 15-12-2026) s'esborren", async () => {
     await comRol(async (s) => {
       const [termini] = await s.comAdmin<{ valor: number; descripcio: string }>(
         "select valor, descripcio from public.config_participacio where clau = 'termini_propostes_mesos'",
       );
-      expect(termini?.valor).toBe(12);
-      expect(termini?.descripcio).toMatch(/^PROVISIONAL/);
+      expect(termini?.valor).toBe(1);
+      expect(termini?.descripcio).toMatch(/^Decidit per Daniel/);
       await s.comAdmin(`insert into auth.users (id, email) values ($1, 'mod@exemple.cat')`, [MODERADORA]);
       await s.comAdmin(`insert into public.perfils (id, rol, declara_14_anys) values ($1, 'admin', true)`, [
         MODERADORA,
@@ -379,10 +379,17 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
             estat === "pendent" ? null : new Date(),
           ],
         );
-      await insereix(velPendent, "pendent", 13, "Proposta pendent de fa tretze mesos.");
-      await insereix(velRebutjada, "rebutjada", 13, "Proposta rebutjada de fa tretze mesos.");
-      await insereix(velAprovada, "aprovada", 13, "Proposta aprovada de fa tretze mesos.");
-      await insereix(recent, "pendent", 11, "Proposta pendent de fa onze mesos.");
+      await insereix(velPendent, "pendent", 2, "Proposta pendent de fa dos mesos.");
+      await insereix(velRebutjada, "rebutjada", 2, "Proposta rebutjada de fa dos mesos.");
+      await insereix(velAprovada, "aprovada", 2, "Proposta aprovada de fa dos mesos.");
+      await insereix(recent, "pendent", 0, "Proposta pendent d'avui mateix.");
+      await s.comAdmin(
+        "update public.config_participacio set valor = 3 where clau = 'termini_propostes_mesos'",
+      );
+      expect(await s.comAdmin("select participacio.purga_propostes() as n")).toEqual([{ n: 0 }]);
+      await s.comAdmin(
+        "update public.config_participacio set valor = 1 where clau = 'termini_propostes_mesos'",
+      );
       expect(await s.consulta("select propostes_caducades from participacio.estat_retencio()")).toEqual([
         { propostes_caducades: 2 },
       ]);
@@ -392,12 +399,8 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
         [dites.map((d) => d.id)],
       );
       expect(quedan.map((q) => q.dita_id)).toEqual([velAprovada, recent].sort());
-      await s.comAdmin(
-        "update public.config_participacio set valor = 10 where clau = 'termini_propostes_mesos'",
-      );
-      expect(await s.comAdmin("select participacio.purga_propostes() as n")).toEqual([{ n: 1 }]);
       expect(await s.consulta("select * from participacio.estat_retencio()")).toEqual([
-        { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0 },
+        { comptadors_antics: 0, sals_antigues: 0, propostes_caducades: 0, moderadors_caducats: 0 },
       ]);
     });
   });
@@ -463,6 +466,11 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
       "select jobname, schedule, command from cron.job where jobname like 'atles-%' order by jobname",
     );
     expect(feines.rows).toEqual([
+      {
+        jobname: "atles-purga-moderadors",
+        schedule: "27 3 * * *",
+        command: "select participacio.purga_moderadors()",
+      },
       {
         jobname: "atles-purga-propostes",
         schedule: "17 3 * * *",
