@@ -31,7 +31,9 @@ export const FRASE_PURGA_HORARIA =
 export const TURNSTILE_AL_NAVEGADOR = `En una prova amb navegador (14 de desembre de 2026), feta amb les claus de prova de Cloudflare, Turnstile va desar una entrada tècnica anomenada «cf.turnstile.u» a l’emmagatzematge local del navegador per a l’origen challenges.cloudflare.com, i s’hi quedava després d’enviar el formulari. Aquesta entrada la desa Cloudflare dins el seu propi marc incrustat; l’Atles no hi desa res al seu origen. S’activa només quan prems «Carrega la verificació» per enviar el formulari, i serveix per comprovar que no ets un robot, no per a publicitat ni per fer-te un seguiment. La pots esborrar amb les dades de llocs del teu navegador. ${pendent("repetir la prova amb la clau real de Cloudflare (amb les claus de prova, el 14-12-2026, sessionStorage i IndexedDB de tots els orígens, també el marc de challenges.cloudflare.com, van sortir buits)")}`;
 
 const PATRO_PENDENT = /\[PENDENT:[^\]]*\]/g;
+/** La funció pendent compilada dins un paquet JavaScript (amb una interpolació ${...}) no és cap dada pendent. */
+const PLANTILLA_COMPILADA = /\$\{[^}]*\}/;
 
 export function marquesPendents(text: string): string[] {
-  return [...new Set(text.match(PATRO_PENDENT) ?? [])];
+  return [...new Set(text.match(PATRO_PENDENT) ?? [])].filter((m) => !PLANTILLA_COMPILADA.test(m));
 }

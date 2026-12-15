@@ -17,3 +17,17 @@ describe("dades legals de /privacitat", () => {
     expect(marquesPendents(text)).toEqual(["[PENDENT: regió de les funcions de Netlify]"]);
   });
 });
+
+describe("marques pendents i la funció compilada", () => {
+  it("no compta la plantilla de la funció pendent dins un paquet JavaScript", () => {
+    const plantilla = "[PENDENT: " + String.fromCharCode(36) + "{a}]";
+    expect(marquesPendents("f=a=>" + plantilla + ";")).toEqual([]);
+  });
+
+  it("continua comptant una marca real, encara que hi hagi la plantilla al costat", () => {
+    const plantilla = "[PENDENT: " + String.fromCharCode(36) + "{a}]";
+    expect(marquesPendents(plantilla + " i [PENDENT: regió de les funcions de Netlify]")).toEqual([
+      "[PENDENT: regió de les funcions de Netlify]",
+    ]);
+  });
+});
