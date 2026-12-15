@@ -30,6 +30,7 @@
     "comprova:funcio-netlify": "tsx scripts/desplegament/comprova-funcio-netlify.ts",
     "verifica": "pnpm lint && pnpm typecheck && pnpm test",
     "pujar": "tsx scripts/seguretat/pujar.ts",
+    "comprova:arbre-net": "tsx scripts/seguretat/comprova-arbre-net.ts",
     "ganxos": "git config core.hooksPath .githooks",
     "local:atura": "bash scripts/local/atura.sh"
   },

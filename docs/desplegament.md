@@ -131,6 +131,12 @@ Cap pas d'aquesta llista no s'ha fet a cap entorn remot: cal el sí de Daniel i 
 
 **Via per a un esborrany:** la CLI de Netlify, `netlify deploy` sense `--prod` (vegeu més amunt). Per autenticar-la sense que Daniel doni cap contrasenya a un agent: Daniel crea un **testimoni d’accés personal** al seu compte de Netlify (segons el README del servidor MCP: User settings → OAuth → New access token) i el desa com a secret a la variable d’entorn `NETLIFY_AUTH_TOKEN` de la box, o bé inicia sessió ell mateix amb `netlify login` al navegador. No s’ha creat cap testimoni ni s’ha autenticat la CLI.
 
+## Commit net abans de cada desplegament
+
+- Cada draft i cada publicació es despleguen des d'un **commit net**, sense canvis pendents: `git status --porcelain` ha de sortir buit. No hi ha cap script de desplegament del draft al repositori; la comprovació es fa amb `pnpm comprova:arbre-net`, que falla amb un missatge si hi ha canvis sense commit (o amb `git status --porcelain`). Desplegueu sempre des d'un `git archive <commit>` a `/tmp`, que només conté el que és al commit.
+- La publicació a producció, a més, surt d'un **commit pujat** a origin. Després d'un desplegament, anoteu el **deploy id** i el **SHA** del commit desplegat.
+- `pnpm pujar <branca>` falla si hi ha canvis sense commit, abans de passar gitleaks i de pujar res.
+
 ## Punts de parada
 
 1. Cap desplegament (esborrany o producció) sense el sí de Daniel.

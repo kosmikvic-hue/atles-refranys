@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { comprovaArbreNet } from "./arbre-net";
 import { comprovaGitleaks, einesReals } from "./gitleaks";
 
 const arguments_ = process.argv.slice(2);
@@ -9,6 +10,12 @@ if (arguments_.length !== 1 || !/^[\w.-]+$/.test(arguments_[0] ?? "")) {
   process.exit(2);
 }
 const branca = arguments_[0] ?? "";
+
+const arbre = comprovaArbreNet(process.cwd());
+if (!arbre.net) {
+  console.error(arbre.missatge);
+  process.exit(1);
+}
 
 const comprovacio = comprovaGitleaks(einesReals, process.cwd());
 console.log(comprovacio.missatge);
