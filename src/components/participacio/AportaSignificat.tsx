@@ -20,6 +20,7 @@ export function AportaSignificat({
     <FormulariParticipacio
       prefix="significat"
       titol="Aporta el significat"
+      demanaEdat
       accio={accio}
       clauLloc={clauLloc}
       accioAntibots="significat"

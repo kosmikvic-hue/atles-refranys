@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { Molla, TitolRotul, Xips } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { SeccioMapa } from "@/components/mapa/SeccioMapa";
+import { AccionsFitxa } from "@/components/participacio/AccionsFitxa";
 import { AportaSignificat } from "@/components/participacio/AportaSignificat";
+import { DialegParticipacio } from "@/components/participacio/DialegParticipacio";
+import { DIALEGS } from "@/components/participacio/dialegs";
 import { JoTambeHoDic } from "@/components/participacio/JoTambeHoDic";
+import { ObreDialeg } from "@/components/participacio/ObreDialeg";
 import { ProposaVariant } from "@/components/participacio/ProposaVariant";
 import { formatNombre } from "@/domini/text";
 import { fitxaDita } from "@/servidor/consultes";
@@ -49,6 +53,17 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
   return (
     <Pagina>
       <article className={estils.fitxa} data-pagina="fitxa">
+        <div data-bloc="ruta">
+          <Molla
+            passos={[
+              { href: "/", text: "Inici" },
+              ...(primeraCategoria
+                ? [{ href: `/cerca?tema=${primeraCategoria.slug}`, text: primeraCategoria.nom }]
+                : []),
+              { text: "Fitxa" },
+            ]}
+          />
+        </div>
         <h1 className={estils.refrany} data-bloc="titol">
           {fitxa.text}
         </h1>
@@ -57,6 +72,8 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           Viquidites i {formatNombre(fitxa.personesComunitat)}{" "}
           {fitxa.personesComunitat === 1 ? "persona" : "persones"} de la comunitat.
         </p>
+
+        {clauLloc ? <AccionsFitxa /> : null}
 
         <SeccioMapa
           titolVisible={false}
@@ -71,18 +88,7 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           }
         />
 
-        {clauLloc ? <JoTambeHoDic ditaId={fitxa.id} accio={aportaJoTambe} clauLloc={clauLloc} /> : null}
-
-        <div className={estils.navegacio} data-bloc="navegacio">
-          <Molla
-            passos={[
-              { href: "/", text: "Inici" },
-              ...(primeraCategoria
-                ? [{ href: `/cerca?tema=${primeraCategoria.slug}`, text: primeraCategoria.nom }]
-                : []),
-              { text: "Fitxa" },
-            ]}
-          />
+        <div data-bloc="temes">
           <Xips elements={fitxa.categories.map((c) => ({ href: `/cerca?tema=${c.slug}`, text: c.nom }))} />
         </div>
         <section className={estils.explicacio} aria-labelledby="titol-explicacio" data-bloc="explicacio">
@@ -101,7 +107,9 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
             <>
               <p className={estils.buida}>Encara no tenim l’explicació. Saps què vol dir?</p>
               {clauLloc ? (
-                <AportaSignificat ditaId={fitxa.id} accio={aportaSignificat} clauLloc={clauLloc} />
+                <ObreDialeg idDialeg={DIALEGS.significat} aspecte="secundari">
+                  Aporta el significat
+                </ObreDialeg>
               ) : null}
             </>
           )}
@@ -121,7 +129,11 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
                 ))}
               </ul>
             ) : null}
-            {clauLloc ? <ProposaVariant ditaId={fitxa.id} accio={aportaVariant} clauLloc={clauLloc} /> : null}
+            {clauLloc ? (
+              <ObreDialeg idDialeg={DIALEGS.variant} aspecte="enllac">
+                Proposa una variant
+              </ObreDialeg>
+            ) : null}
           </section>
         ) : null}
 
@@ -145,6 +157,21 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
             <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">CC BY-SA 4.0</a>.
           </p>
         )}
+        {clauLloc ? (
+          <>
+            <DialegParticipacio id={DIALEGS.joTambe} titol="Jo també ho dic">
+              <JoTambeHoDic ditaId={fitxa.id} accio={aportaJoTambe} clauLloc={clauLloc} />
+            </DialegParticipacio>
+            <DialegParticipacio id={DIALEGS.variant} titol="Proposa una variant">
+              <ProposaVariant ditaId={fitxa.id} accio={aportaVariant} clauLloc={clauLloc} />
+            </DialegParticipacio>
+            {fitxa.explicacio ? null : (
+              <DialegParticipacio id={DIALEGS.significat} titol="Aporta el significat">
+                <AportaSignificat ditaId={fitxa.id} accio={aportaSignificat} clauLloc={clauLloc} />
+              </DialegParticipacio>
+            )}
+          </>
+        ) : null}
       </article>
     </Pagina>
   );

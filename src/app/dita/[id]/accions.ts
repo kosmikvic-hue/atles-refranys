@@ -32,7 +32,6 @@ export async function aportaJoTambe(
     {
       dita: dades.get("dita"),
       poble: dades.get("poble"),
-      edat: dades.get("edat"),
       llicencia: dades.get("llicencia"),
       token: token(dades),
     },

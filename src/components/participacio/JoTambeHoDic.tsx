@@ -18,6 +18,7 @@ export function JoTambeHoDic({
     <FormulariParticipacio
       prefix="jo-tambe"
       titol="Jo també ho dic"
+      demanaEdat={false}
       accio={accio}
       clauLloc={clauLloc}
       accioAntibots="jo_tambe"

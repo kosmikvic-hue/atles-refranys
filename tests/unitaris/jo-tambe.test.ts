@@ -9,7 +9,7 @@ import { VerificadorAntibotsDeProva } from "../suport/antibots-de-prova";
 import { bdDeProva } from "../suport/bd-de-prova";
 
 const OBERTA: EstatParticipacio = { oberta: true, entorn: "local" };
-const VALIDES = { dita: "vq-dfa9caad92", poble: "889", edat: "si", llicencia: "si", token: "bo" };
+const VALIDES = { dita: "vq-dfa9caad92", poble: "889", llicencia: "si", token: "bo" };
 const IP = new Headers({ "x-nf-client-connection-ip": "81.0.12.200" });
 
 function preparat(resultat: ResultatBdJoTambe = "rebut", estat: EstatParticipacio = OBERTA) {
@@ -54,14 +54,15 @@ describe("«Jo també ho dic» (servidor)", () => {
     }
   });
 
-  it("sense l'edat o la cessió, o amb camps de més, no desa res", async () => {
+  it("no demana l'edat (decisió de Daniel, 7-12-2026): sense cessió o amb camps de més no desa res", async () => {
     const { deps, crides } = preparat();
-    expect(await diuTambe({ ...VALIDES, edat: null }, IP, deps)).toMatchObject({ camp: "edat" });
+    expect(Object.keys(MISSATGES_JO_TAMBE)).not.toContain("edat");
     expect(await diuTambe({ ...VALIDES, llicencia: null }, IP, deps)).toMatchObject({ camp: "llicencia" });
-    expect(await diuTambe({ ...VALIDES, correu: "a@b.cat" }, IP, deps)).toEqual({
-      estat: "error",
-      missatge: MISSATGES_JO_TAMBE.error,
-    });
+    for (const sobrant of [{ correu: "a@b.cat" }, { edat: "si" }, { edat: null }])
+      expect(await diuTambe({ ...VALIDES, ...sobrant }, IP, deps)).toEqual({
+        estat: "error",
+        missatge: MISSATGES_JO_TAMBE.error,
+      });
     expect(crides).toHaveLength(0);
   });
 

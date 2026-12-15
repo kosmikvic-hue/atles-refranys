@@ -21,10 +21,10 @@ amb la tasca diària `atles-purga-propostes`; `estat_retencio()` les compta tote
   `public.modera_jo_tambe`. Les acceptades surten al mapa de la fitxa com a llocs de la comunitat
   (`public.llocs_comunitat`) i al recompte de persones.
 
-| Dada                                          | Finalitat                                                     | Retenció                                                      |
-| --------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
-| Refrany i població triada de la llista        | revisar i, si s'accepta, comptar-la i marcar el poble al mapa | acceptada: mentre sigui publicada; pendent o rebutjada: 1 mes |
-| Declaració de 14 anys, cessió i `versio_avis` | constància de l'edat mínima i de la cessió                    | amb la resposta                                               |
+| Dada                                   | Finalitat                                                                   | Retenció                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Refrany i població triada de la llista | revisar i, si s'accepta, comptar-la i marcar el poble al mapa               | acceptada: mentre sigui publicada; pendent o rebutjada: 1 mes |
+| Cessió i `versio_avis`                 | constància de la cessió (no es demana l'edat: decisió de Daniel, 7-12-2026) | amb la resposta                                               |
 
 No es desa cap identificador de persona ni de dispositiu (`usuari_id` i `dispositiu_hash` buits), cap text
 lliure ni cap dada de contacte. Avís de privacitat: versió 2026-12-15 (apartats 2, 3, 4, 8 i 11).
@@ -66,3 +66,18 @@ lliure ni cap dada de contacte. Avís de privacitat: versió 2026-12-15 (apartat
 | Text del refrany                                                    | revisar-lo i, si s'accepta, publicar-lo    | acceptat: mentre sigui publicat; pendent o rebutjat: 1 mes |
 | Poble triat de la llista (opcional)                                 | marcar-lo al mapa si s'accepta             | igual que el refrany                                       |
 | Declaració de 14 anys, cessió (`accepta_llicencia`) i `versio_avis` | constància de l'edat mínima i de la cessió | amb el refrany                                             |
+
+## Interfície de la fitxa (15-12-2026)
+
+Segons la proposta del Dissenyador d'Interfície (`ux/participacio-2026-12-15/proposta.md`):
+
+- Ruta de navegació a dalt de tot; després, el títol, el recompte i el grup «Participa en aquest refrany»
+  («Jo també ho dic», primari, i «Proposa una variant», secundari), abans del mapa.
+- Els tres formularis de la fitxa (jo també, variant i significat) són `<dialog>` modals natius: el focus va
+  al formulari en obrir-lo, el focus queda dins el diàleg i torna al botó en tancar-lo (Esc o «Tanca»).
+  `obreDialeg` (`dialegs.ts`) és l'única crida a `showModal`; no hi ha `useEffect` ni temporitzadors.
+- Capçalera, portada, peu i cerca porten l'enllaç a `/aporta`; `/aporta` mostra el formulari sempre.
+- `/aporta?text=…` només omple el camp (`textCercatPerAportar`: mateix filtre que el refrany; si no el
+  passa, el camp queda buit); no es desa res i React escapa el text.
+- Mòbil en horitzontal (844×390): els botons de participació van a la dreta de la ruta perquè el mapa
+  sencer continuï a la primera pantalla; el text d'ajuda queda només per a lectors de pantalla.

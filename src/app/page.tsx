@@ -48,6 +48,9 @@ export default async function Inici() {
             <EnllacBoto href="/cerca" secundari>
               Cerca un refrany
             </EnllacBoto>
+            <EnllacBoto href="/aporta" secundari>
+              Aporta un refrany
+            </EnllacBoto>
           </div>
         </section>
 

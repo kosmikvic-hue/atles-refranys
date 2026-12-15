@@ -18,13 +18,14 @@ import { hashDeXarxa, ipDeLaPeticio } from "./xarxa";
 
 export const ID_DITA = /^[a-z]{2}-[0-9a-z-]{4,40}$/;
 
-/** Camps que porten tots els formularis: declaració d'edat, cessió i el testimoni de Turnstile. */
-export const CAMPS_COMUNS = {
-  edat: z.literal("si").nullable(),
+/** Camps que porten tots els formularis: cessió i testimoni de Turnstile. */
+export const CAMPS_SENSE_EDAT = {
   llicencia: z.literal("si").nullable(),
   token: z.string().max(4096),
 };
-type Comuns = { edat: "si" | null; llicencia: "si" | null; token: string };
+/** Camps dels formularis que demanen l'edat mínima: els comuns i la declaració de 14 anys. */
+export const CAMPS_COMUNS = { edat: z.literal("si").nullable(), ...CAMPS_SENSE_EDAT };
+type Comuns = { edat?: "si" | null; llicencia: "si" | null; token: string };
 
 export interface ContextDesament {
   versioAvis: string;
@@ -35,6 +36,7 @@ export interface ContextDesament {
 export interface Formulari<C, V> {
   tipus: TipusParticipacio;
   accio: AccioAntibots;
+  /** Un formulari demana l'edat només si té `missatges.edat`; en aquest cas el seu esquema ha de portar `edat`. */
   missatges: MissatgesFormulari;
   esquema: z.ZodType<Comuns & C>;
   valida(entrada: C): { valor: V } | { error: ResultatEnviament };
@@ -71,7 +73,8 @@ export async function envia<C, V>(
   }
   const entrada = formulari.esquema.safeParse(dades);
   if (!entrada.success) return errorDeFormulari(missatges.error);
-  if (entrada.data.edat !== "si") return errorDeFormulari(missatges.edat, "edat");
+  if (missatges.edat !== undefined && entrada.data.edat !== "si")
+    return errorDeFormulari(missatges.edat, "edat");
   if (entrada.data.llicencia !== "si") return errorDeFormulari(missatges.llicencia, "llicencia");
   const validat = formulari.valida(entrada.data);
   if ("error" in validat) return validat.error;

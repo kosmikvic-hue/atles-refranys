@@ -98,7 +98,7 @@ export const bdParticipacio: BdParticipacio = {
   },
   async diuTambe({ dita, poblacio, versioAvis, xarxa }) {
     const { rows } = await pool().query<{ r: string }>(
-      "select participacio.diu_tambe($1, $2, true, true, $3, $4) as r",
+      "select participacio.diu_tambe($1, $2, true, $3, $4) as r",
       [dita, poblacio, versioAvis, xarxa],
     );
     return z.enum(RESULTATS_JO_TAMBE).parse(rows[0]?.r);

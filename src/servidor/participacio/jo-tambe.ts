@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { MISSATGES_JO_TAMBE } from "@/domini/participacio";
 import type { ResultatEnviament } from "@/domini/participacio";
-import { CAMPS_COMUNS, DEPENDENCIES_REALS, ID_DITA, envia, errorDeFormulari } from "./enviament";
+import { CAMPS_SENSE_EDAT, DEPENDENCIES_REALS, ID_DITA, envia, errorDeFormulari } from "./enviament";
 import type { DependenciesParticipacio, Formulari } from "./enviament";
 import { ID_POBLE } from "./poble";
 
@@ -15,7 +15,11 @@ export const FORMULARI_JO_TAMBE: Formulari<
   tipus: "jo_tambe",
   accio: "jo_tambe",
   missatges: M,
-  esquema: z.strictObject({ ...CAMPS_COMUNS, dita: z.string().regex(ID_DITA), poble: z.string().max(20) }),
+  esquema: z.strictObject({
+    ...CAMPS_SENSE_EDAT,
+    dita: z.string().regex(ID_DITA),
+    poble: z.string().max(20),
+  }),
   valida({ dita, poble }) {
     return ID_POBLE.test(poble)
       ? { valor: { dita, poblacio: Number(poble) } }

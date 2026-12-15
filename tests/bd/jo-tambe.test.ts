@@ -30,18 +30,10 @@ beforeAll(async () => {
   noEsLloc = Number(fila.no_lloc);
 });
 
-const diu = (
-  s: Sessio,
-  d: string,
-  poble: number | null,
-  edat = true,
-  cessio = true,
-  versio: string | null = VERSIO,
-) =>
-  s.consulta<{ r: string }>("select participacio.diu_tambe($1, $2, $3, $4, $5, $6) as r", [
+const diu = (s: Sessio, d: string, poble: number | null, cessio = true, versio: string | null = VERSIO) =>
+  s.consulta<{ r: string }>("select participacio.diu_tambe($1, $2, $3, $4, $5) as r", [
     d,
     poble,
-    edat,
     cessio,
     versio,
     XARXA,
@@ -51,18 +43,18 @@ describe("«Jo també ho dic» (participacio.diu_tambe)", () => {
   it("anon i authenticated no la poden executar", async () => {
     for (const rol of ["anon", "authenticated"] as const) {
       await enTransaccio(rol, null, async (s) => {
-        expect(
-          await s.esperaError("select participacio.diu_tambe('x', 1, true, true, '2026-12-15', 'x')"),
-        ).toMatch(PERMIS);
+        expect(await s.esperaError("select participacio.diu_tambe('x', 1, true, '2026-12-15', 'x')")).toMatch(
+          PERMIS,
+        );
       });
     }
   });
 
-  it("entra pendent amb només el refrany, la població, l'edat, la cessió i la versió; no es veu en públic", async () => {
+  it("entra pendent amb només el refrany, la població, la cessió i la versió (sense edat); no es veu en públic", async () => {
     await enTransaccio("atles_participacio", null, async (s) => {
       expect(await diu(s, dita, vic)).toEqual([{ r: "rebut" }]);
       const files = await s.comAdmin(
-        `select estat, usuari_id, dispositiu_hash, declara_14_anys, cedeix_llicencia, versio_avis
+        `select estat, usuari_id, dispositiu_hash, cedeix_llicencia, versio_avis
            from public.jo_tambe_ho_dic where dita_id = $1 and poblacio_id = $2`,
         [dita, vic],
       );
@@ -71,7 +63,6 @@ describe("«Jo també ho dic» (participacio.diu_tambe)", () => {
           estat: "pendent",
           usuari_id: null,
           dispositiu_hash: null,
-          declara_14_anys: true,
           cedeix_llicencia: true,
           versio_avis: VERSIO,
         },
@@ -87,26 +78,30 @@ describe("«Jo també ho dic» (participacio.diu_tambe)", () => {
       expect(await diu(s, dita, 999_999_999)).toEqual([{ r: "poble-invalid" }]);
       expect(await diu(s, dita, null)).toEqual([{ r: "invalid" }]);
       expect(await diu(s, dita, vic, false)).toEqual([{ r: "invalid" }]);
-      expect(await diu(s, dita, vic, true, false)).toEqual([{ r: "invalid" }]);
-      expect(await diu(s, dita, vic, true, true, "ahir")).toEqual([{ r: "invalid" }]);
+      expect(await diu(s, dita, vic, true, "ahir")).toEqual([{ r: "invalid" }]);
       expect(await s.comAdmin("select count(*)::int as n from public.jo_tambe_ho_dic")).toEqual([{ n: 0 }]);
     });
   });
 
-  it("la BD tampoc no accepta una resposta anònima sense edat, cessió o versió", async () => {
+  it("la BD tampoc no accepta una resposta anònima sense cessió o versió, i ja no té la columna de l'edat", async () => {
     await enTransaccio("service_role", null, async (s) => {
-      for (const [edat, cessio, versio] of [
-        [false, true, VERSIO],
-        [true, false, VERSIO],
-        [true, true, null],
+      for (const [cessio, versio] of [
+        [false, VERSIO],
+        [true, null],
       ] as const)
         expect(
           await s.esperaError(
-            `insert into public.jo_tambe_ho_dic (dita_id, poblacio_id, estat, declara_14_anys, cedeix_llicencia, versio_avis)
-             values ($1, $2, 'pendent', $3, $4, $5)`,
-            [dita, vic, edat, cessio, versio],
+            `insert into public.jo_tambe_ho_dic (dita_id, poblacio_id, estat, cedeix_llicencia, versio_avis)
+             values ($1, $2, 'pendent', $3, $4)`,
+            [dita, vic, cessio, versio],
           ),
         ).toMatch(/jo_tambe_ho_dic_autoria/);
+      expect(
+        await s.comAdmin(
+          `select count(*)::int as n from information_schema.columns
+            where table_schema = 'public' and table_name = 'jo_tambe_ho_dic' and column_name = 'declara_14_anys'`,
+        ),
+      ).toEqual([{ n: 0 }]);
     });
   });
 
@@ -131,8 +126,8 @@ describe("moderació de «Jo també ho dic» i mapa de la comunitat", () => {
       [MODERADORA, USUARIA],
     );
     const files = await s.comAdmin<{ id: string }>(
-      `insert into public.jo_tambe_ho_dic (dita_id, poblacio_id, estat, declara_14_anys, cedeix_llicencia, versio_avis)
-       values ($1, $2, 'pendent', true, true, $3), ($1, $2, 'pendent', true, true, $3) returning id`,
+      `insert into public.jo_tambe_ho_dic (dita_id, poblacio_id, estat, cedeix_llicencia, versio_avis)
+       values ($1, $2, 'pendent', true, $3), ($1, $2, 'pendent', true, $3) returning id`,
       [dita, vic, VERSIO],
     );
     return files.map((f) => f.id);

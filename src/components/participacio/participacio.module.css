@@ -1,9 +1,7 @@
-.aporta {
-  margin-top: var(--space-4);
-}
-.botoObre,
+.botoPrimari,
 .botoSecundari,
-.botoEnvia {
+.botoEnvia,
+.botoEnllac {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18,11 +16,11 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.botoObre,
 .botoSecundari {
   background: var(--card);
   color: var(--primary);
 }
+.botoPrimari,
 .botoEnvia {
   background: var(--primary);
   color: var(--primary-foreground);
@@ -36,9 +34,6 @@
   gap: var(--space-3);
   margin-top: var(--space-4);
   min-width: 0;
-}
-.formulari[hidden] {
-  display: none;
 }
 .etiqueta {
   font-weight: var(--weight-bold);
@@ -103,4 +98,57 @@
   background: var(--success-muted);
   color: var(--foreground);
   font-weight: var(--weight-bold);
+}
+.botoEnllac {
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  border-color: transparent;
+  background: none;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: var(--text-base);
+}
+.participa {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.accions {
+  display: grid;
+  gap: var(--space-3);
+}
+.ajudaAccions {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.dialeg {
+  width: var(--container-narrow);
+  padding: var(--space-5);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--foreground);
+}
+.dialeg::backdrop {
+  background: var(--backdrop);
+}
+.dialegCap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.dialegTitol {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+@media (min-width: 48rem) {
+  .accions {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
 }

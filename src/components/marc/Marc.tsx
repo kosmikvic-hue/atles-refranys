@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { EnllacMenu } from "./EnllacMenu";
 import estils from "./marc.module.css";
 
 export function SaltaAlContingut() {
@@ -28,13 +29,16 @@ export function Capcalera() {
         <nav aria-label="Principal">
           <ul className={estils.menu}>
             <li>
-              <Link href="/mapa">Mapa</Link>
+              <EnllacMenu href="/mapa">Mapa</EnllacMenu>
             </li>
             <li>
-              <Link href="/cerca">Cerca</Link>
+              <EnllacMenu href="/cerca">Cerca</EnllacMenu>
             </li>
             <li>
-              <Link href="/donacions">Donacions</Link>
+              <EnllacMenu href="/aporta">Aporta un refrany</EnllacMenu>
+            </li>
+            <li>
+              <EnllacMenu href="/donacions">Donacions</EnllacMenu>
             </li>
           </ul>
         </nav>
@@ -47,6 +51,19 @@ export function Peu() {
   return (
     <footer className={estils.peu}>
       <div className={estils.peuInterior}>
+        <nav aria-label="Enllaços del peu">
+          <ul className={estils.enllacosPeu}>
+            <li>
+              <Link href="/aporta">Aporta un refrany</Link>
+            </li>
+            <li>
+              <Link href="/donacions">Donacions</Link>
+            </li>
+            <li>
+              <Link href="/privacitat">Privacitat i galetes</Link>
+            </li>
+          </ul>
+        </nav>
         <p>
           <strong>Font de les dites:</strong> <a href="https://ca.wikiquote.org">Viquidites</a> i aportacions
           anònimes de la comunitat revisades per l’Atles. Les dites i les explicacions es publiquen amb la
@@ -64,9 +81,6 @@ export function Peu() {
         <p>
           Un projecte de l’Associació KOSMIK. Codi amb llicència{" "}
           <a href="https://github.com/kosmikvic-hue/atles-refranys">AGPL-3.0</a>.
-        </p>
-        <p>
-          <Link href="/privacitat">Privacitat i galetes</Link>
         </p>
       </div>
     </footer>

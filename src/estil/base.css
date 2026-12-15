@@ -85,8 +85,9 @@ a {
 }
 /*
   Mòbil en horitzontal (Estrateg, 7-12-2026, 22.36): el títol i les pestanyes de la fitxa es fan
-  compactes i, a la fitxa, el sostre del mapa descompta també el bloc de sobre (marge de la pàgina, títol,
-  recompte, marges i pestanyes), perquè el mapa SENCER càpiga a la primera pantalla. Les mides
+  compactes i, a la fitxa, el sostre del mapa descompta també el bloc de sobre (marge de la pàgina, ruta,
+  títol, recompte, marges i pestanyes), perquè el mapa SENCER càpiga a la primera pantalla. Els botons de
+  participació (`data-bloc="participa"`) van a la dreta de la ruta i només sumen alçada si superen la d'aquesta; el seu text d'ajuda és només per a lectors de pantalla. Les mides
   surten dels tokens de marca; les línies comptades són les del contingut actual (1 línia de títol
   i 1 de recompte): la prova e2e «el mapa sencer cap a la primera pantalla» detecta si canvien.
 */
@@ -100,12 +101,47 @@ a {
     --atles-fitxa-mapa-marge-dalt: calc(var(--space-1) * 0);
     --atles-pestanyes-farciment: calc(var(--space-1) * 0);
     --atles-pestanyes-marge-baix: var(--space-2);
+    --atles-ruta-marge-baix: var(--space-1);
     --atles-fitxa-sobre-mapa: calc(
-      var(--atles-pagina-marge-dalt) + var(--atles-fitxa-titol-marge-dalt) + var(--atles-fitxa-titol-mida) *
-        var(--leading-tight) + var(--atles-fitxa-titol-marge-baix) + var(--text-sm) * var(--leading-normal) +
+      var(--atles-pagina-marge-dalt) +
+        max(var(--text-sm) * var(--leading-normal) + var(--atles-ruta-marge-baix), var(--target-min)) +
+        var(--atles-fitxa-titol-marge-dalt) + var(--atles-fitxa-titol-mida) * var(--leading-tight) +
+        var(--atles-fitxa-titol-marge-baix) + var(--text-sm) * var(--leading-normal) +
         var(--atles-recompte-marge-baix) + var(--atles-fitxa-mapa-marge-dalt) + var(--target-min) + 2 *
         var(--atles-pestanyes-farciment) + var(--atles-pestanyes-marge-baix)
     );
+  }
+  [data-pagina="fitxa"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+  }
+  [data-pagina="fitxa"] > * {
+    grid-column: 1 / -1;
+  }
+  [data-pagina="fitxa"] > [data-bloc="ruta"] {
+    grid-column: 1;
+  }
+  [data-pagina="fitxa"] > [data-bloc="ruta"] ol {
+    margin-bottom: var(--atles-ruta-marge-baix);
+  }
+  [data-pagina="fitxa"] > [data-bloc="participa"] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-bottom: 0;
+  }
+  [data-pagina="fitxa"] > [data-bloc="participa"] button {
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+  }
+  [data-pagina="fitxa"] > [data-bloc="participa"] > p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
   [data-pagina="fitxa"] {
     --atles-mapa-sostre: calc(

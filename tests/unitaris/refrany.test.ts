@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MISSATGES_REFRANY } from "@/domini/participacio";
+import { MISSATGES_REFRANY, textCercatPerAportar } from "@/domini/participacio";
 import type { EstatParticipacio } from "@/domini/participacio";
 import { VERSIO_AVIS } from "@/domini/privacitat";
 import type { PropostaRefrany, ResultatBdRefrany } from "@/servidor/participacio/bd";
@@ -86,5 +86,27 @@ describe("«Aporta un refrany nou» (servidor)", () => {
     });
     expect([...tancada.crides, ...senseEdat.crides]).toHaveLength(0);
     expect([...tancada.verificador.tokensRebuts, ...senseEdat.verificador.tokensRebuts]).toHaveLength(0);
+  });
+});
+
+describe("text cercat que arriba a /aporta", () => {
+  it("el text vàlid es neteja i es manté tal qual (el navegador l'escapa)", () => {
+    expect(textCercatPerAportar("  Qui   dia passa <b>any</b> & més ")).toBe(
+      "Qui dia passa <b>any</b> & més",
+    );
+    expect(textCercatPerAportar(["primer", "segon"])).toBe("primer");
+  });
+
+  it("un text absent, massa curt, massa llarg, amb dades personals o amb caràcters invisibles queda buit", () => {
+    for (const text of [
+      undefined,
+      "",
+      "ab",
+      "a".repeat(301),
+      "escriu a nom@exemple.cat ara mateix",
+      "refrany\u200b amb invisible",
+      "refrany\u0000 de control",
+    ])
+      expect(textCercatPerAportar(text), String(text)).toBe("");
   });
 });

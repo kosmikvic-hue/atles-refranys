@@ -9,14 +9,16 @@ export function CampDita({
   prefix,
   nom,
   etiqueta,
+  valorInicial = "",
   error,
 }: {
   prefix: string;
   nom: string;
   etiqueta: string;
+  valorInicial?: string;
   error: string | null;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(valorInicial);
   const id = `${prefix}-text`;
   return (
     <>

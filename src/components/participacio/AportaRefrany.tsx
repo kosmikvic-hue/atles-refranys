@@ -6,12 +6,20 @@ import { FormulariParticipacio, LLICENCIA } from "./FormulariParticipacio";
 import type { AccioParticipacio } from "./FormulariParticipacio";
 import { TriaPoble } from "./TriaPoble";
 
-export function AportaRefrany({ accio, clauLloc }: { accio: AccioParticipacio; clauLloc: string }) {
+export function AportaRefrany({
+  accio,
+  clauLloc,
+  textInicial,
+}: {
+  accio: AccioParticipacio;
+  clauLloc: string;
+  textInicial: string;
+}) {
   return (
     <FormulariParticipacio
       prefix="refrany"
       titol="Aporta un refrany nou"
-      obertInicial
+      demanaEdat
       accio={accio}
       clauLloc={clauLloc}
       accioAntibots="refrany_nou"
@@ -31,6 +39,7 @@ export function AportaRefrany({ accio, clauLloc }: { accio: AccioParticipacio; c
             prefix="refrany"
             nom="refrany"
             etiqueta="Quin refrany vols afegir?"
+            valorInicial={textInicial}
             error={errorDe("text")}
           />
           <TriaPoble

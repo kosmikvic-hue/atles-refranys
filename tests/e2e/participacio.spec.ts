@@ -176,16 +176,16 @@ async function emmagatzematge(context: BrowserContext, page: Page) {
 
 async function enviaSignificatAmbTeclat(page: Page, dita: string, significat: string): Promise<void> {
   await page.goto(`/dita/${dita}`);
-  const boto = page.getByRole("button", { name: "Aporta el significat" });
-  await expect(boto).toHaveAttribute("aria-expanded", "false");
+  const boto = page.getByRole("button", { name: "Aporta el significat", exact: true });
   await boto.focus();
   await page.keyboard.press("Enter");
-  await expect(boto).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("dialog", { name: "Aporta el significat" })).toBeVisible();
+  await expect(page.getByRole("form", { name: "Aporta el significat" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("textbox", { name: "Què vol dir?" })).toBeFocused();
   await page.keyboard.type(significat);
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Tinc 14 anys o més")).toBeFocused();
+  await expect(page.getByRole("checkbox", { name: "Tinc 14 anys o més." })).toBeFocused();
   await page.keyboard.press("Space");
   await page.keyboard.press("Tab");
   await expect(page.getByLabel(/He escrit aquest significat jo/)).toBeFocused();
@@ -247,7 +247,7 @@ test.describe("aportar el significat d'una dita", () => {
     await page
       .getByRole("textbox", { name: "Què vol dir?" })
       .fill("Escriu-me a nom@exemple.cat i t'ho explico tot.");
-    await page.getByLabel("Tinc 14 anys o més").check();
+    await page.getByRole("checkbox", { name: "Tinc 14 anys o més." }).check();
     await page.getByLabel(/He escrit aquest significat jo/).check();
     await carregaVerificacio(page);
     await page.getByRole("button", { name: "Envia", exact: true }).click();
@@ -269,7 +269,7 @@ test.describe("aportar el significat d'una dita", () => {
     await page
       .getByRole("textbox", { name: "Què vol dir?" })
       .fill("Vol dir que qui matina fa farina, i prou.");
-    await page.getByLabel("Tinc 14 anys o més").check();
+    await page.getByRole("checkbox", { name: "Tinc 14 anys o més." }).check();
     const casella = page.getByLabel(/He escrit aquest significat jo/);
     await expect(casella).toHaveAttribute("required", "");
     await casella.evaluate((e) => {
@@ -299,7 +299,7 @@ test.describe("aportar el significat d'una dita", () => {
       await page
         .getByRole("textbox", { name: "Què vol dir?" })
         .fill("Vol dir que cal anar a poc a poc per arribar.");
-      await page.getByLabel("Tinc 14 anys o més").check();
+      await page.getByRole("checkbox", { name: "Tinc 14 anys o més." }).check();
       await page.getByLabel(/He escrit aquest significat jo/).check();
       await carregaVerificacio(page);
       const ambGiny = await emmagatzematge(context, page);
@@ -453,9 +453,14 @@ async function joTambeALaBd(dita: string): Promise<{ estat: string; slug: string
   );
 }
 
+const GRUP_PARTICIPA = "Participa en aquest refrany";
+
 async function obreJoTambe(page: Page, dita: string) {
   await page.goto(`/dita/${dita}`);
-  await page.getByRole("button", { name: "Jo també ho dic" }).click();
+  await page
+    .getByRole("group", { name: GRUP_PARTICIPA })
+    .getByRole("button", { name: "Jo també ho dic" })
+    .click();
   return page.getByRole("form", { name: "Jo també ho dic" });
 }
 
@@ -479,7 +484,7 @@ test.describe("«Jo també ho dic» amb el poble", () => {
       await expect(formulari.locator('datalist option[value="Vic (Osona)"]')).toHaveCount(1);
       await poble.fill("Vic (Osona)");
       await expect(formulari.getByText("Poble triat: Vic (Osona).")).toBeVisible();
-      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await expect(formulari.getByLabel("Tinc 14 anys o més")).toHaveCount(0);
       await formulari.getByLabel(/Accepto que aquesta dada/).check();
       await senseErrorsDAccessibilitat(page);
       await carregaVerificacio(page);
@@ -516,7 +521,7 @@ test.describe("«Jo també ho dic» amb el poble", () => {
     try {
       const formulari = await obreJoTambe(page, dita);
       await formulari.getByLabel("On el dius?").fill("Vic");
-      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await expect(formulari.getByLabel("Tinc 14 anys o més")).toHaveCount(0);
       await formulari.getByLabel(/Accepto que aquesta dada/).check();
       await carregaVerificacio(page);
       await formulari.getByRole("button", { name: "Envia", exact: true }).click();
@@ -569,7 +574,10 @@ test.describe("«Proposa una variant»", () => {
     try {
       const violacions = vigilaLaCsp(page);
       await page.goto(`/dita/${dita}`);
-      await page.getByRole("button", { name: "Proposa una variant" }).click();
+      await page
+        .getByRole("group", { name: GRUP_PARTICIPA })
+        .getByRole("button", { name: "Proposa una variant" })
+        .click();
       const formulari = page.getByRole("form", { name: "Proposa una variant" });
       await formulari.getByLabel("Com ho dius tu?").fill(text);
       await triaVic(formulari, "On es diu així? (opcional)");
@@ -607,7 +615,10 @@ test.describe("«Proposa una variant»", () => {
     await page.goto(`/dita/${dita}`);
     const existent = (await page.getByRole("heading", { level: 1 }).textContent()) ?? "";
     try {
-      await page.getByRole("button", { name: "Proposa una variant" }).click();
+      await page
+        .getByRole("group", { name: GRUP_PARTICIPA })
+        .getByRole("button", { name: "Proposa una variant" })
+        .click();
       const formulari = page.getByRole("form", { name: "Proposa una variant" });
       await formulari.getByLabel("Com ho dius tu?").fill(existent.toUpperCase());
       await formulari.getByLabel("Tinc 14 anys o més").check();
@@ -642,9 +653,10 @@ test.describe("«Aporta un refrany nou»", () => {
     try {
       const violacions = vigilaLaCsp(page);
       await page.goto(`/cerca?q=${marca}`);
-      await page.getByRole("link", { name: "Aporta’l" }).click();
-      await expect(page).toHaveURL(/\/aporta$/);
+      await page.getByRole("link", { name: "Aporta aquest refrany" }).click();
+      await expect(page).toHaveURL(/\/aporta\?text=/);
       const formulari = page.getByRole("form", { name: "Aporta un refrany nou" });
+      await expect(formulari.getByLabel("Quin refrany vols afegir?")).toHaveValue(marca);
       await formulari.getByLabel("Quin refrany vols afegir?").fill(text);
       await triaVic(formulari, "On es diu? (opcional)");
       await formulari.getByLabel("Tinc 14 anys o més").check();

@@ -110,9 +110,9 @@ const DADES_ENVIAMENT: readonly Fila[] = [
   },
   {
     titol:
-      "Declaració «Tinc 14 anys o més», declaració d’autoria i cessió de la llicència, i data i hora de l’enviament",
+      "Declaració «Tinc 14 anys o més» (a les propostes de significat, de variant i de refrany nou; no a «Jo també ho dic»), cessió de la llicència i data i hora de l’enviament",
     camps: [
-      ["Per a què", "comprovar l’edat mínima i deixar constància de la cessió"],
+      ["Per a què", "comprovar l’edat mínima, si es demana, i deixar constància de la cessió"],
       ["Base jurídica", "consentiment i art. 7 de la Llei orgànica 3/2018 (LOPDGDD)"],
       ["Quant de temps es conserva", "amb la proposta"],
     ],
@@ -354,6 +354,10 @@ export default function Privacitat() {
             menor de 14 anys, demana a una persona adulta que enviï la proposta per tu. Si tenim notícia que
             una proposta l’ha enviada una persona menor de 14 anys, l’esborrarem. Els pares, mares i tutors
             poden exercir en nom d’una persona menor de 14 anys els drets de l’apartat 11 (art. 12.6 LOPDGDD).
+          </p>
+          <p>
+            A «Jo també ho dic» no demanem l’edat: només s’envia el refrany, el poble triat de la llista i
+            l’acceptació de la cessió, sense cap dada que t’identifiqui.
           </p>
         </Seccio>
 

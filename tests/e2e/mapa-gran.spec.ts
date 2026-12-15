@@ -89,7 +89,7 @@ test("fitxa: al mòbil, el mapa comença a veure's en obrir la pàgina, sense de
   ).toBeLessThan(finestra.height);
 });
 
-test("fitxa: ordre dels blocs (títol, recompte, mapa amb llista, «Què vol dir?», variants)", async ({
+test("fitxa: ordre dels blocs (ruta, títol, recompte, participació, mapa amb llista, temes, «Què vol dir?», variants)", async ({
   page,
 }) => {
   await page.goto("/dita/vq-1e5e2aec15");
@@ -97,7 +97,16 @@ test("fitxa: ordre dels blocs (títol, recompte, mapa amb llista, «Què vol dir
   const ordre = await page.evaluate(() =>
     [...document.querySelectorAll("[data-bloc]")].map((e) => e.getAttribute("data-bloc")),
   );
-  expect(ordre).toEqual(["titol", "recompte", "mapa", "navegacio", "explicacio", "variants"]);
+  expect(ordre).toEqual([
+    "ruta",
+    "titol",
+    "recompte",
+    "participa",
+    "mapa",
+    "temes",
+    "explicacio",
+    "variants",
+  ]);
 
   const posicio = async (selector: string) => {
     const caixa = await page.locator(selector).first().boundingBox();
@@ -108,9 +117,13 @@ test("fitxa: ordre dels blocs (títol, recompte, mapa amb llista, «Què vol dir
   const recompte = await posicio('[data-bloc="recompte"]');
   const mapa = await posicio("[data-estat]");
   const llista = await posicio("[data-llista-llocs]");
-  const navegacio = await posicio('[data-bloc="navegacio"]');
+  const ruta = await posicio('[data-bloc="ruta"]');
+  const participa = await posicio('[data-bloc="participa"]');
+  const navegacio = await posicio('[data-bloc="temes"]');
   const explicacio = await posicio('[data-bloc="explicacio"]');
+  expect(ruta.y + ruta.height).toBeLessThanOrEqual(titol.y + 1);
   expect(titol.y).toBeLessThan(recompte.y);
+  expect(participa.y).toBeLessThan(mapa.y);
   expect(recompte.y).toBeLessThan(mapa.y);
   expect(mapa.y).toBeLessThanOrEqual(llista.y);
   expect(Math.max(mapa.y + mapa.height, llista.y + llista.height)).toBeLessThanOrEqual(navegacio.y + 1);

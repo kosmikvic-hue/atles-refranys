@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Molla } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { AportaRefrany } from "@/components/participacio/AportaRefrany";
-import { MISSATGES_REFRANY } from "@/domini/participacio";
+import { MISSATGES_REFRANY, textCercatPerAportar } from "@/domini/participacio";
 import { clauDeLlocTurnstile } from "@/servidor/participacio/config";
 import estils from "../pagines.module.css";
 import { aportaRefrany } from "./accions";
@@ -15,7 +15,12 @@ export const metadata: Metadata = {
   description: "Afegeix a l’Atles un refrany que dius i que encara no hi és.",
 };
 
-export default function Aporta() {
+export default async function Aporta({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const textInicial = textCercatPerAportar((await searchParams)["text"]);
   const clauLloc = clauDeLlocTurnstile();
   return (
     <Pagina>
@@ -27,7 +32,7 @@ export default function Aporta() {
           seva fitxa pots dir «Jo també ho dic» o proposar-ne una variant.
         </p>
         {clauLloc ? (
-          <AportaRefrany accio={aportaRefrany} clauLloc={clauLloc} />
+          <AportaRefrany accio={aportaRefrany} clauLloc={clauLloc} textInicial={textInicial} />
         ) : (
           <p role="status">{MISSATGES_REFRANY.tancat}</p>
         )}

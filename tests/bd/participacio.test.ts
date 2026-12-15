@@ -18,7 +18,7 @@ const NOMES_MODERADORS = /Només els moderadors/;
 const VERSIO = "2026-12-14";
 const FUNCIONS_DEL_ROL = [
   "participacio.consumeix_enllac_panell(text)",
-  "participacio.diu_tambe(text,bigint,boolean,boolean,text,text)",
+  "participacio.diu_tambe(text,bigint,boolean,text,text)",
   "participacio.estat_retencio()",
   "participacio.proposa_refrany(text,bigint,boolean,boolean,text,text)",
   "participacio.proposa_significat(text,text,boolean,boolean,text,text)",

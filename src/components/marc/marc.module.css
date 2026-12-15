@@ -39,7 +39,8 @@
 }
 .menu {
   display: flex;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -76,6 +77,19 @@
 }
 .peu a {
   color: var(--marca-fosc-primari);
+}
+.enllacosPeu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.enllacosPeu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
 }
 .pagina {
   max-width: var(--container);

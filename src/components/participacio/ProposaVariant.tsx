@@ -4,6 +4,7 @@ import { MISSATGES_VARIANT } from "@/domini/participacio";
 import { CampDita } from "./CampDita";
 import { FormulariParticipacio, LLICENCIA } from "./FormulariParticipacio";
 import type { AccioParticipacio } from "./FormulariParticipacio";
+import estils from "./participacio.module.css";
 import { TriaPoble } from "./TriaPoble";
 
 export function ProposaVariant({
@@ -19,6 +20,7 @@ export function ProposaVariant({
     <FormulariParticipacio
       prefix="variant"
       titol="Proposa una variant"
+      demanaEdat
       accio={accio}
       clauLloc={clauLloc}
       accioAntibots="variant"
@@ -34,6 +36,7 @@ export function ProposaVariant({
       }
       camps={(errorDe) => (
         <>
+          <p className={estils.ajuda}>La teva variant es desarà com un refrany nou, enllaçat a aquest.</p>
           <CampDita prefix="variant" nom="variant" etiqueta="Com ho dius tu?" error={errorDe("text")} />
           <TriaPoble
             prefix="variant"

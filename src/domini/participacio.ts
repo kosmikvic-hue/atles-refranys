@@ -111,10 +111,20 @@ export function validaTextDeDita(cru: string): TextValidat {
   return validat.valid ? { valid: true, text: validat.text.replace(/\s+/gu, " ") } : validat;
 }
 
-/** Missatges que tot formulari de participació ha de tenir. */
+/**
+ * El text cercat que arriba a /aporta per l'adreça: només serveix per omplir el camp. Passa pel mateix
+ * filtre que el refrany (mida, caràcters invisibles, dades personals); si no el supera, el camp queda buit.
+ */
+export function textCercatPerAportar(valor: string | string[] | undefined): string {
+  const cru = Array.isArray(valor) ? valor[0] : valor;
+  const validat = validaTextDeDita(cru ?? "");
+  return validat.valid ? validat.text : "";
+}
+
+/** Missatges que tot formulari de participació ha de tenir; `edat` només si el formulari demana l'edat. */
 export interface MissatgesFormulari {
   rebut: string;
-  edat: string;
+  edat?: string;
   llicencia: string;
   robot: string;
   limit: string;
@@ -147,7 +157,6 @@ export const MISSATGES_ENVIAMENT = {
 export const MISSATGES_JO_TAMBE = {
   rebut:
     "Gràcies! Ho revisarem i, si és correcte, el teu poble sortirà al mapa d’aquest refrany. No hem desat cap dada que t’identifiqui.",
-  edat: "Has de tenir 14 anys o més. Si en tens menys, demana a una persona adulta que ho enviï per tu.",
   llicencia: "Per enviar-ho, has d’acceptar que aquesta dada es publiqui amb la llicència CC BY-SA 4.0.",
   robot: MISSATGES_ENVIAMENT.robot,
   limit: "Avui ja s'han enviat moltes respostes des d'aquesta connexió. Torna-hi demà.",
@@ -232,7 +241,7 @@ export const MISSATGES_VARIANT = {
 export const MISSATGES_REFRANY = {
   rebut:
     "Gràcies! Revisarem el refrany i, si és correcte, el publicarem a l’Atles. Si més endavant vols que l’esborrem, escriu-nos amb el text exacte.",
-  edat: MISSATGES_JO_TAMBE.edat,
+  edat: "Has de tenir 14 anys o més. Si en tens menys, demana a una persona adulta que ho enviï per tu.",
   llicencia:
     "Per enviar-lo, has de declarar que és un refrany que coneixes i cedir-lo amb la llicència CC BY-SA 4.0.",
   robot: MISSATGES_ENVIAMENT.robot,
