@@ -60,6 +60,31 @@ describe("entorn: res de sobrant ni de fix", () => {
   });
 });
 
+describe("esquema: columnes heretades", () => {
+  it("cap migració posterior a 20261215180000 torna a crear aportacions.turnstile_ok", () => {
+    const posteriors = fitxers("supabase/migrations", [".sql"]).filter((f) => {
+      const versio = f.split("/").pop()?.slice(0, 14) ?? "";
+      return versio > "20261215180000";
+    });
+    const amb = posteriors.filter((f) => /turnstile_ok/i.test(llegeix(f)));
+    expect(
+      amb,
+      "Aquestes migracions tornen a esmentar turnstile_ok, una columna heretada que es va treure. No l'afegeixis: la verificació de Turnstile es fa al servidor.",
+    ).toEqual([]);
+  });
+
+  it("cap fitxer de codi ni de proves esmenta turnstile_ok", () => {
+    const amb = [
+      ...fitxers("src", [".ts", ".tsx"]),
+      ...fitxers("tests", [".ts"]),
+      ...fitxers("scripts", [".ts"]),
+    ]
+      .filter((f) => f !== "tests/arquitectura/normes.test.ts" && f !== "tests/bd/columnes-heretades.test.ts")
+      .filter((f) => /turnstile_ok/i.test(llegeix(f)));
+    expect(amb, "turnstile_ok és una columna heretada que ja no existeix. Treu-ne qualsevol ús.").toEqual([]);
+  });
+});
+
 describe("API: la memòria cau de la CDN no mira la consulta", () => {
   it("cap ruta d'API amb s-maxage llegeix searchParams", () => {
     const amb = fitxers("src/app/api", [".ts"]).filter((f) => {

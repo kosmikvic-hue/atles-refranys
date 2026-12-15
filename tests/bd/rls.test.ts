@@ -384,7 +384,7 @@ describe("service_role (servidor) i límits per dispositiu i dia", () => {
         `update public.config_participacio set valor = 1 where clau in ('limit_refranys_nous_dia', 'limit_explicacions_dia')`,
       );
       await s.consulta(
-        `insert into public.aportacions (tipus, text_proposat, dispositiu_hash, turnstile_ok, accepta_llicencia) values ('nova_dita', 'Nova.', 'disp-3', true, true)`,
+        `insert into public.aportacions (tipus, text_proposat, dispositiu_hash, accepta_llicencia) values ('nova_dita', 'Nova.', 'disp-3', true)`,
       );
       await s.consulta(
         `insert into public.explicacions (dita_id, significat, origen, dispositiu_hash, estat, declara_14_anys, cedeix_llicencia, versio_avis) values ($1, 'Significat de prova prou llarg.', 'usuari', 'disp-3', 'pendent', true, true, '2026-12-14')`,
