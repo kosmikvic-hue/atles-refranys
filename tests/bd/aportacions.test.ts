@@ -109,7 +109,10 @@ describe("«Proposa una variant» (participacio.proposa_variant)", () => {
       ]);
       expect(await proposa(s, dita, "Hola")).toEqual([{ r: "invalid" }]);
       expect(await proposa(s, dita, "Una forma\nde prova.")).toEqual([{ r: "invalid" }]);
-      expect(await proposa(s, dita, "Una forma\u200bde prova.")).toEqual([{ r: "invalid" }]);
+      for (const invisible of ["\u200b", "\u00ad", "\u061c", "\u2028", "\u2029", "\u2060", "\u2064"])
+        expect(await proposa(s, dita, `Una forma${invisible}de prova.`), invisible).toEqual([
+          { r: "invalid" },
+        ]);
       expect(await proposa(s, dita, "Una forma nova de prova.", null, false)).toEqual([{ r: "invalid" }]);
       expect(await proposa(s, dita, "Una forma nova de prova.", null, true, false)).toEqual([
         { r: "invalid" },
@@ -257,6 +260,94 @@ describe("moderació d'aportacions (aportacions_pendents i modera_aportacio)", (
     });
   });
 
+  it("esborrament a petició d'una variant JA ACCEPTADA: també la treu de la fitxa pública", async () => {
+    await enTransaccio("authenticated", MODERADORA, async (s) => {
+      const [id] = await prepara(s, variantExistent, ["Una variant acceptada per esborrar, àvia."], vic);
+      const [decisio] = await s.consulta<{ dita_id: string }>(
+        "select dita_id from public.modera_aportacio($1, 'accepta')",
+        [id],
+      );
+      const [publicada] = await s.comARol<{ id: string }>(
+        "anon",
+        "select id from public.dites where text = 'Una variant acceptada per esborrar, àvia.'",
+      );
+      expect(decisio?.dita_id).toBe(variantExistent);
+      expect(publicada?.id).toMatch(/^us-[0-9a-f]{12}$/);
+
+      expect(
+        await s.consulta(
+          "select public.esborra_aportacio_a_peticio('una variant acceptada per esborrar avia') as n",
+        ),
+      ).toEqual([{ n: 2 }]);
+
+      expect(await s.comARol("anon", "select id from public.dites where id = $1", [publicada?.id])).toEqual(
+        [],
+      );
+      expect(
+        await s.comARol("anon", "select 1 from public.dites_llocs where dita_id = $1", [publicada?.id]),
+      ).toEqual([]);
+      expect(await s.comAdmin("select 1 from public.aportacions where id = $1", [id])).toEqual([]);
+      expect(await s.comARol("anon", "select id from public.dites where id = $1", [variantExistent])).toEqual(
+        [{ id: variantExistent }],
+      );
+      expect(
+        await s.comAdmin(
+          "select taula, accio, detall from public.registre_moderacio where fila_id = $1 and accio = 'esborra_a_peticio'",
+          [publicada?.id],
+        ),
+      ).toEqual([{ taula: "dites", accio: "esborra_a_peticio", detall: null }]);
+      expect(
+        await s.consulta(
+          "select public.esborra_aportacio_a_peticio('una variant acceptada per esborrar avia') as n",
+        ),
+      ).toEqual([{ n: 0 }]);
+    });
+  });
+
+  it("esborrament a petició d'un refrany nou acceptat: les variants publicades que en penjaven es queden com a refranys", async () => {
+    await enTransaccio("authenticated", MODERADORA, async (s) => {
+      await prepara(s, dita, []);
+      await s.comARol(
+        "atles_participacio",
+        "select participacio.proposa_refrany($1, null, true, true, $2, $3)",
+        ["Refrany nou per esborrar, àvia.", VERSIO, XARXA],
+      );
+      const [refrany] = await s.comAdmin<{ id: string }>(
+        "select id from public.aportacions where tipus = 'nova_dita'",
+      );
+      const [publicat] = await s.consulta<{ dita_id: string }>(
+        "select dita_id from public.modera_aportacio($1, 'accepta')",
+        [refrany?.id],
+      );
+      const [variant] = await prepara(s, publicat?.dita_id ?? "", ["Variant que penja del refrany nou."]);
+      const [filla] = await s.consulta<{ dita_id: string }>(
+        "select dita_id from public.modera_aportacio($1, 'accepta')",
+        [variant],
+      );
+      const [fillaPublicada] = await s.comARol<{ id: string; principal_id: string }>(
+        "anon",
+        "select id, principal_id from public.dites where text = 'Variant que penja del refrany nou.'",
+      );
+      expect(filla?.dita_id).toBe(publicat?.dita_id);
+      expect(fillaPublicada?.principal_id).toBe(publicat?.dita_id);
+      const [pendent] = await prepara(s, publicat?.dita_id ?? "", ["Una altra variant encara pendent."]);
+
+      expect(
+        await s.consulta("select public.esborra_aportacio_a_peticio('refrany nou per esborrar avia') as n"),
+      ).toEqual([{ n: 2 }]);
+
+      expect(
+        await s.comARol("anon", "select id from public.dites where id = $1", [publicat?.dita_id]),
+      ).toEqual([]);
+      expect(
+        await s.comARol("anon", "select tipus::text as tipus, principal_id from public.dites where id = $1", [
+          fillaPublicada?.id,
+        ]),
+      ).toEqual([{ tipus: "principal", principal_id: null }]);
+      expect(await s.comAdmin("select 1 from public.aportacions where id = $1", [pendent])).toEqual([]);
+    });
+  });
+
   it("retenció: les pendents o rebutjades de més d'1 mes s'esborren", async () => {
     await enTransaccio("authenticated", MODERADORA, async (s) => {
       const [vella, nova] = await prepara(s, dita, [
@@ -300,6 +391,10 @@ describe("«Aporta un refrany nou» (participacio.proposa_refrany i moderació)"
       expect(await proposaRefrany(s, textDita)).toEqual([{ r: "ja-existeix" }]);
       expect(await proposaRefrany(s, "Refrany nou de prova.", 999_999_999)).toEqual([{ r: "poble-invalid" }]);
       expect(await proposaRefrany(s, "Hola")).toEqual([{ r: "invalid" }]);
+      for (const invisible of ["\u200b", "\u00ad", "\u061c", "\u2028", "\u2029", "\u2060", "\u2064"])
+        expect(await proposaRefrany(s, `Un refrany${invisible}de prova.`), invisible).toEqual([
+          { r: "invalid" },
+        ]);
       expect(
         await s.comAdmin(
           "select tipus, dita_id, estat::text as estat, poblacio_id::int as poble from public.aportacions",

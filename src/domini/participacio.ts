@@ -68,7 +68,7 @@ export type MotiuTextInvalid = "curt" | "llarg" | "sense-lletres" | "caracters" 
 
 export type TextValidat = { valid: true; text: string } | { valid: false; motiu: MotiuTextInvalid };
 
-const CONTROL_O_FORMAT = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}]/u;
+const CONTROL_O_FORMAT = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/u;
 const LLETRA = /\p{L}/u;
 const DADES_PERSONALS: readonly RegExp[] = [
   /[^\s@]@[^\s@]+\.[^\s@]/u,

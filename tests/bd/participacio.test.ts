@@ -279,6 +279,15 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
     "\u2068",
     "\u2069",
     "\ufeff",
+    "\u00ad",
+    "\u061c",
+    "\u2028",
+    "\u2029",
+    "\u2060",
+    "\u2061",
+    "\u2062",
+    "\u2063",
+    "\u2064",
   ];
 
   it.each(INVISIBLES.map((c) => [c.codePointAt(0)?.toString(16).padStart(4, "0") ?? "", c]))(

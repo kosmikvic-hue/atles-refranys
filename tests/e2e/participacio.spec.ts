@@ -7,7 +7,7 @@ import { ambBd, senseErrorsDAccessibilitat } from "./suport";
 
 const CORREU_MODERADOR = "moderacio-e2e@atles.test";
 const CARPETA_CORREU = join(import.meta.dirname, "..", "..", ".local", "correu");
-const AUTH_LOCAL = "http://127.0.0.1:54321/auth/v1";
+const AUTH_LOCAL = `http://127.0.0.1:${process.env["ATLES_API_PORT"] ?? "54321"}/auth/v1`;
 const NOMES_A = "ordinador-1440";
 const CLOUDFLARE = "challenges.cloudflare.com";
 const EVIDENCIA_TURNSTILE = join(import.meta.dirname, "..", "..", ".local", "evidencia-turnstile.json");

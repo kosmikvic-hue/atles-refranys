@@ -30,6 +30,36 @@ describe("dades: font prohibida", () => {
   );
 });
 
+describe("entorn: res de sobrant ni de fix", () => {
+  it("cada variable de .env.example la llegeix algun fitxer de src, scripts, tests o playwright.config.ts", () => {
+    const noms = llegeix(".env.example")
+      .split("\n")
+      .flatMap((l) => /^([A-Z][A-Z0-9_]+)=/.exec(l)?.[1] ?? []);
+    const fonts = [
+      ...fitxers("src", [".ts", ".tsx"]),
+      ...fitxers("scripts", [".ts", ".sh"]),
+      ...fitxers("tests", [".ts"]),
+      "playwright.config.ts",
+    ]
+      .filter((f) => f !== "tests/arquitectura/normes.test.ts")
+      .map(llegeix)
+      .join("\n");
+    const sobrants = noms.filter((nom) => !fonts.includes(nom));
+    expect(
+      sobrants,
+      "Aquestes variables són a .env.example però no les llegeix cap fitxer. Treu-les de .env.example, de la documentació i de Netlify, o fes-les servir.",
+    ).toEqual([]);
+  });
+
+  it("els e2e no escriuen el port local d'Auth: el prenen de ATLES_API_PORT", () => {
+    const amb = fitxers("tests/e2e", [".ts"]).filter((f) => /:54321\b/.test(llegeix(f)));
+    expect(
+      amb,
+      'Un port escrit a mà fa topar els e2e amb un altre entorn local. Fes servir process.env["ATLES_API_PORT"] ?? "54321".',
+    ).toEqual([]);
+  });
+});
+
 describe("API: la memòria cau de la CDN no mira la consulta", () => {
   it("cap ruta d'API amb s-maxage llegeix searchParams", () => {
     const amb = fitxers("src/app/api", [".ts"]).filter((f) => {
