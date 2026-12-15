@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { FormulariCerca } from "@/components/cerca/FormulariCerca";
 import { Molla } from "@/components/comuns/Comuns";
@@ -52,6 +53,11 @@ export default async function Cerca({
           }))}
           buit={q || tema ? "No hem trobat cap refrany. Prova amb menys paraules o sense el final." : ""}
         />
+        {q ? (
+          <p className={estils.nota}>
+            No hi has trobat el refrany que busques? <Link href="/aporta">Aporta’l</Link>.
+          </p>
+        ) : null}
       </div>
     </Pagina>
   );

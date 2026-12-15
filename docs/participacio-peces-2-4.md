@@ -47,3 +47,22 @@ lliure ni cap dada de contacte. Avís de privacitat: versió 2026-12-15 (apartat
 | Text de la variant i refrany de base                                | revisar-la i, si s'accepta, publicar-la    | acceptada: mentre sigui publicada; pendent o rebutjada: 1 mes |
 | Poble triat de la llista (opcional)                                 | marcar-lo al mapa si s'accepta             | igual que la variant                                          |
 | Declaració de 14 anys, cessió (`accepta_llicencia`) i `versio_avis` | constància de l'edat mínima i de la cessió | amb la variant                                                |
+
+## Peça 4: «Aporta un refrany nou»
+
+- Migració: `supabase/migrations/20261215140000_peca4_refranys_nous.sql`.
+- Pàgina `/aporta` (enllaçada des de la cerca: «No hi has trobat el refrany que busques? Aporta’l»). Camps: el
+  text del refrany (5–300 caràcters, una línia) i, opcionalment, el poble de l'autocompletat. Si ja és a
+  l'Atles, no es desa.
+- Funció del rol limitat: `participacio.proposa_refrany`. Moderació, publicació (dita principal de la comunitat,
+  id `us-…`, amb el poble a la capa «on es diu»), esborrament a petició i retenció: els de la peça 3.
+- El peu de totes les pàgines cita com a font «Viquidites i aportacions anònimes de la comunitat revisades per
+  l’Atles».
+- El botó «Jo també ho dic» és just sota el mapa de la fitxa, perquè el mapa ha de cabre a la primera pantalla
+  (`tests/e2e/mapa-gran.spec.ts`). La ubicació la pot revisar el Dissenyador d'interfície.
+
+| Dada                                                                | Finalitat                                  | Retenció                                                   |
+| ------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| Text del refrany                                                    | revisar-lo i, si s'accepta, publicar-lo    | acceptat: mentre sigui publicat; pendent o rebutjat: 1 mes |
+| Poble triat de la llista (opcional)                                 | marcar-lo al mapa si s'accepta             | igual que el refrany                                       |
+| Declaració de 14 anys, cessió (`accepta_llicencia`) i `versio_avis` | constància de l'edat mínima i de la cessió | amb el refrany                                             |

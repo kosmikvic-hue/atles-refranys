@@ -627,6 +627,63 @@ test.describe("«Proposa una variant»", () => {
   });
 });
 
+test.describe("«Aporta un refrany nou»", () => {
+  test("flux complet: s'envia des de /aporta, s'accepta al panell, té fitxa pròpia i surt a la cerca", async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name !== NOMES_A,
+      "Flux de moderació: modifica la base de dades, només un dispositiu.",
+    );
+    test.setTimeout(120_000);
+    const marca = marcaDeProva();
+    const text = `Refrany nou de prova ${marca}, qui l'ha fet que el desfaci`;
+    await preparaModerador();
+    try {
+      const violacions = vigilaLaCsp(page);
+      await page.goto(`/cerca?q=${marca}`);
+      await page.getByRole("link", { name: "Aporta’l" }).click();
+      await expect(page).toHaveURL(/\/aporta$/);
+      const formulari = page.getByRole("form", { name: "Aporta un refrany nou" });
+      await formulari.getByLabel("Quin refrany vols afegir?").fill(text);
+      await triaVic(formulari, "On es diu? (opcional)");
+      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await formulari.getByLabel(/És un refrany que conec/).check();
+      await senseErrorsDAccessibilitat(page);
+      await carregaVerificacio(page);
+      await formulari.getByRole("button", { name: "Envia", exact: true }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Revisarem el refrany" })).toBeFocused();
+
+      await entraAlPanell(page);
+      const element = page.locator('[data-cua="aportacio"]').getByRole("listitem").filter({ hasText: text });
+      await expect(element).toContainText("Refrany nou");
+      await expect(element).toContainText("Vic (Osona)");
+      await element.getByRole("button", { name: "Accepta" }).click();
+      await expect(page.getByRole("status")).toContainText("Acceptat");
+
+      const id = await ambBd(
+        async (c) =>
+          (
+            await c.query<{ id: string }>(
+              "select id from public.dites where text = $1 and origen = 'usuari'",
+              [text],
+            )
+          ).rows[0]?.id ?? "",
+      );
+      expect(id).toMatch(/^us-[0-9a-f]{12}$/);
+      await page.goto(`/cerca?q=${marca}`);
+      await page.getByRole("link", { name: text }).click();
+      await expect(page).toHaveURL(`/dita/${id}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(text);
+      await expect(page.getByText("Font: aportació anònima de la comunitat")).toBeVisible();
+      await senseErrorsDAccessibilitat(page);
+      expect(violacions).toEqual([]);
+    } finally {
+      await netejaAportacions([text]);
+    }
+  });
+});
+
 test("les pàgines públiques no posen cap galeta (no hi ha galeta de dispositiu)", async ({ request }) => {
   const [dita] = await ditesSenseSignificat(1);
   for (const ruta of ["/", `/dita/${dita ?? ""}`, "/panell/entra"]) {

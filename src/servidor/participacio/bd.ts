@@ -65,11 +65,22 @@ export interface PropostaVariant {
   xarxa: string;
 }
 
+export const RESULTATS_REFRANY = ["rebut", "limit", "ja-existeix", "poble-invalid", "invalid"] as const;
+export type ResultatBdRefrany = (typeof RESULTATS_REFRANY)[number];
+
+export interface PropostaRefrany {
+  text: string;
+  poblacio: number | null;
+  versioAvis: string;
+  xarxa: string;
+}
+
 export interface BdParticipacio {
   salDeXarxa(): Promise<Buffer>;
   proposaSignificat(proposta: PropostaSignificat): Promise<ResultatBdSignificat>;
   diuTambe(resposta: RespostaJoTambe): Promise<ResultatBdJoTambe>;
   proposaVariant(proposta: PropostaVariant): Promise<ResultatBdVariant>;
+  proposaRefrany(proposta: PropostaRefrany): Promise<ResultatBdRefrany>;
   consumeixEnllacPanell(xarxa: string): Promise<boolean>;
 }
 
@@ -98,6 +109,13 @@ export const bdParticipacio: BdParticipacio = {
       [dita, text, poblacio, versioAvis, xarxa],
     );
     return z.enum(RESULTATS_VARIANT).parse(rows[0]?.r);
+  },
+  async proposaRefrany({ text, poblacio, versioAvis, xarxa }) {
+    const { rows } = await pool().query<{ r: string }>(
+      "select participacio.proposa_refrany($1, $2, true, true, $3, $4) as r",
+      [text, poblacio, versioAvis, xarxa],
+    );
+    return z.enum(RESULTATS_REFRANY).parse(rows[0]?.r);
   },
   async consumeixEnllacPanell(xarxa) {
     const { rows } = await pool().query<{ r: boolean }>(

@@ -95,6 +95,20 @@ const DADES_ENVIAMENT: readonly Fila[] = [
     ],
   },
   {
+    titol: "Refrany nou: text del refrany i, si l’indiques, poble triat de la llista",
+    camps: [
+      ["Per a què", "revisar-lo i, si s’accepta, publicar-lo a l’Atles, amb el poble al mapa"],
+      ["Base jurídica", "consentiment (art. 6.1.a RGPD), que dones en enviar-lo"],
+      [
+        "Quant de temps es conserva",
+        <>
+          si s’accepta, mentre sigui publicat; si és pendent o es rebutja, {CONSERVACIO.propostes} des de
+          l’enviament
+        </>,
+      ],
+    ],
+  },
+  {
     titol:
       "Declaració «Tinc 14 anys o més», declaració d’autoria i cessió de la llicència, i data i hora de l’enviament",
     camps: [
@@ -210,9 +224,10 @@ export default function Privacitat() {
               d’analítica ni de publicitat.
             </li>
             <li>
-              Si envies el significat o una variant d’un refrany, o marques «Jo també ho dic» amb el teu
-              poble, desem el que envies, una persona ho revisa abans de publicar-ho i, si ho accepta, es
-              publica de manera anònima amb la llicència CC BY-SA 4.0. No et demanem ni el nom ni el correu.
+              Si envies el significat o una variant d’un refrany, un refrany nou o marques «Jo també ho dic»
+              amb el teu poble, desem el que envies, una persona ho revisa abans de publicar-ho i, si ho
+              accepta, es publica de manera anònima amb la llicència CC BY-SA 4.0. No et demanem ni el nom ni
+              el correu.
             </li>
             <li>
               No desem la teva adreça IP. Per evitar abusos, desem un codi tècnic derivat de la teva adreça IP
@@ -247,8 +262,9 @@ export default function Privacitat() {
         <Seccio titol="4. Quan participes">
           <p>
             Des de la fitxa d’un refrany pots enviar-ne el significat o una variant, o marcar «Jo també ho
-            dic» amb el poble on el dius. No cal registrar-se. El poble s’ha de triar de la llista de
-            poblacions de l’Atles: no desem cap text lliure ni cap dada de contacte.
+            dic» amb el poble on el dius; i des de la pàgina «Aporta un refrany nou» pots afegir-ne un que no
+            hi sigui. No cal registrar-se. El poble s’ha de triar de la llista de poblacions de l’Atles (no en
+            desem el text que escrius per buscar-lo), i no et demanem cap dada de contacte.
           </p>
           <Fitxes files={DADES_ENVIAMENT} />
           <p>
@@ -383,10 +399,10 @@ export default function Privacitat() {
           </p>
           <p>
             Com que no desem el teu nom, el teu correu ni la teva IP, normalment no podem saber quin text és
-            teu. Per això, si vols exercir un dret sobre el teu significat o la teva variant, indica’ns el
-            refrany, el text exacte que vas enviar i la data aproximada: amb aquestes dades podrem
-            localitzar-lo (art. 11.2 RGPD). Una resposta de «Jo també ho dic» només conté el refrany i el
-            poble, i no la podem lligar amb tu. El codi tècnic de l’apartat 5 s’esborra sol en dos dies i
+            teu. Per això, si vols exercir un dret sobre el teu significat, la teva variant o el teu refrany,
+            indica’ns el refrany, el text exacte que vas enviar i la data aproximada: amb aquestes dades
+            podrem localitzar-lo (art. 11.2 RGPD). Una resposta de «Jo també ho dic» només conté el refrany i
+            el poble, i no la podem lligar amb tu. El codi tècnic de l’apartat 5 s’esborra sol en dos dies i
             després ja no es pot lligar amb tu.
           </p>
           <p>

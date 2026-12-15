@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { MIDA_DITA, MISSATGES_VARIANT } from "@/domini/participacio";
+import { MISSATGES_VARIANT } from "@/domini/participacio";
+import { CampDita } from "./CampDita";
 import { FormulariParticipacio, LLICENCIA } from "./FormulariParticipacio";
 import type { AccioParticipacio } from "./FormulariParticipacio";
 import { TriaPoble } from "./TriaPoble";
-import estils from "./participacio.module.css";
 
 export function ProposaVariant({
   ditaId,
@@ -16,7 +15,6 @@ export function ProposaVariant({
   accio: AccioParticipacio;
   clauLloc: string;
 }) {
-  const [text, setText] = useState("");
   return (
     <FormulariParticipacio
       prefix="variant"
@@ -36,32 +34,7 @@ export function ProposaVariant({
       }
       camps={(errorDe) => (
         <>
-          <label className={estils.etiqueta} htmlFor="variant-text">
-            Com ho dius tu?
-          </label>
-          <input
-            id="variant-text"
-            name="variant"
-            type="text"
-            className={estils.text}
-            required
-            minLength={MIDA_DITA.minim}
-            maxLength={MIDA_DITA.maxim}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-            }}
-            aria-describedby={errorDe("text") ? "variant-ajuda variant-error" : "variant-ajuda"}
-            aria-invalid={errorDe("text") ? true : undefined}
-          />
-          <p id="variant-ajuda" className={estils.ajuda}>
-            Escriu-la tal com la dius, en una sola línia. No hi posis dades personals.
-          </p>
-          {errorDe("text") ? (
-            <p id="variant-error" className={estils.error}>
-              {errorDe("text")}
-            </p>
-          ) : null}
+          <CampDita prefix="variant" nom="variant" etiqueta="Com ho dius tu?" error={errorDe("text")} />
           <TriaPoble
             prefix="variant"
             etiqueta="On es diu així? (opcional)"

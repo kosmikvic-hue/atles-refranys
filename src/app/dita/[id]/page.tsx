@@ -57,11 +57,6 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           Viquidites i {formatNombre(fitxa.personesComunitat)}{" "}
           {fitxa.personesComunitat === 1 ? "persona" : "persones"} de la comunitat.
         </p>
-        {clauLloc ? (
-          <div data-bloc="jo-tambe">
-            <JoTambeHoDic ditaId={fitxa.id} accio={aportaJoTambe} clauLloc={clauLloc} />
-          </div>
-        ) : null}
 
         <SeccioMapa
           titolVisible={false}
@@ -75,6 +70,8 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
             capa === "on_es_diu" ? "Encara no sabem on es diu." : "Aquesta dita no parla de cap lloc concret."
           }
         />
+
+        {clauLloc ? <JoTambeHoDic ditaId={fitxa.id} accio={aportaJoTambe} clauLloc={clauLloc} /> : null}
 
         <div className={estils.navegacio} data-bloc="navegacio">
           <Molla

@@ -27,6 +27,7 @@ export const LLICENCIA = "https://creativecommons.org/licenses/by-sa/4.0/deed.ca
 export function FormulariParticipacio({
   prefix,
   titol,
+  obertInicial = false,
   accio,
   clauLloc,
   accioAntibots,
@@ -38,6 +39,7 @@ export function FormulariParticipacio({
 }: {
   prefix: string;
   titol: string;
+  obertInicial?: boolean;
   accio: AccioParticipacio;
   clauLloc: string;
   accioAntibots: AccioAntibots;
@@ -47,7 +49,7 @@ export function FormulariParticipacio({
   gracies: string;
   camps: (errorDe: ErrorDe) => ReactNode;
 }) {
-  const [obert, setObert] = useState(false);
+  const [obert, setObert] = useState(obertInicial);
   const [edat, setEdat] = useState(false);
   const [llicencia, setLlicencia] = useState(false);
   const [resultat, envia, enviant] = useActionState<Estat, FormData>(

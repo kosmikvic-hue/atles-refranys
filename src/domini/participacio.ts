@@ -228,3 +228,26 @@ export const MISSATGES_VARIANT = {
       "No hi posis correus, telèfons, enllaços, noms d'usuari ni documents d'identitat: només la variant.",
   } satisfies Record<MotiuTextInvalid, string>,
 } as const satisfies MissatgesFormulari & Readonly<Record<string, unknown>>;
+
+export const MISSATGES_REFRANY = {
+  rebut:
+    "Gràcies! Revisarem el refrany i, si és correcte, el publicarem a l’Atles. Si més endavant vols que l’esborrem, escriu-nos amb el text exacte.",
+  edat: MISSATGES_JO_TAMBE.edat,
+  llicencia:
+    "Per enviar-lo, has de declarar que és un refrany que coneixes i cedir-lo amb la llicència CC BY-SA 4.0.",
+  robot: MISSATGES_ENVIAMENT.robot,
+  limit: "Avui ja s'han enviat molts refranys des d'aquesta connexió. Torna-hi demà.",
+  tancat: MISSATGES_ENVIAMENT.tancat,
+  noTrobada: MISSATGES_ENVIAMENT.noTrobada,
+  error: "No hem pogut enviar el refrany. Torna-hi d'aquí a una estona.",
+  jaExisteix: "Aquest refrany ja és a l’Atles. El pots trobar amb el cercador.",
+  poble: MISSATGES_VARIANT.poble,
+  text: {
+    curt: `El refrany ha de tenir com a mínim ${String(MIDA_DITA.minim)} caràcters.`,
+    llarg: `El refrany pot tenir com a màxim ${String(MIDA_DITA.maxim)} caràcters.`,
+    "sense-lletres": "Escriu el refrany amb paraules.",
+    caracters: MISSATGES_ENVIAMENT.text.caracters,
+    "dades-personals":
+      "No hi posis correus, telèfons, enllaços, noms d'usuari ni documents d'identitat: només el refrany.",
+  } satisfies Record<MotiuTextInvalid, string>,
+} as const satisfies MissatgesFormulari & Readonly<Record<string, unknown>>;

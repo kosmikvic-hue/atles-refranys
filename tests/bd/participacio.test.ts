@@ -20,6 +20,7 @@ const FUNCIONS_DEL_ROL = [
   "participacio.consumeix_enllac_panell(text)",
   "participacio.diu_tambe(text,bigint,boolean,boolean,text,text)",
   "participacio.estat_retencio()",
+  "participacio.proposa_refrany(text,bigint,boolean,boolean,text,text)",
   "participacio.proposa_significat(text,text,boolean,boolean,text,text)",
   "participacio.proposa_variant(text,text,bigint,boolean,boolean,text,text)",
   "participacio.purga_xarxa()",

@@ -14,6 +14,7 @@ export const RUTES_PUBLIQUES: readonly RutaPublica[] = [
   { nom: "fitxa", patro: "/dita/[id]", cami: "/dita/vq-1e5e2aec15" },
   { nom: "privacitat", patro: "/privacitat", cami: "/privacitat" },
   { nom: "donacions", patro: "/donacions", cami: "/donacions" },
+  { nom: "aporta", patro: "/aporta", cami: "/aporta" },
   { nom: "mapa", patro: "/mapa", cami: "/mapa" },
   { nom: "panell-entrada", patro: "/panell/entra", cami: "/panell/entra" },
   { nom: "panell", patro: "/panell", cami: "/panell" },

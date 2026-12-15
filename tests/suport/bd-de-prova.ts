@@ -9,6 +9,7 @@ export function bdDeProva(preparades: Partial<BdParticipacio>): BdParticipacio {
     proposaSignificat: noSHaDeCridar,
     diuTambe: noSHaDeCridar,
     proposaVariant: noSHaDeCridar,
+    proposaRefrany: noSHaDeCridar,
     consumeixEnllacPanell: noSHaDeCridar,
     ...preparades,
   };

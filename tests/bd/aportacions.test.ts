@@ -272,3 +272,79 @@ describe("moderació d'aportacions (aportacions_pendents i modera_aportacio)", (
     });
   });
 });
+
+describe("«Aporta un refrany nou» (participacio.proposa_refrany i moderació)", () => {
+  const proposaRefrany = (s: Sessio, text: string, poble: number | null = null) =>
+    s.consulta<{ r: string }>("select participacio.proposa_refrany($1, $2, true, true, $3, $4) as r", [
+      text,
+      poble,
+      VERSIO,
+      XARXA,
+    ]);
+
+  it("anon i authenticated no la poden executar", async () => {
+    for (const rol of ["anon", "authenticated"] as const)
+      await enTransaccio(rol, null, async (s) => {
+        expect(
+          await s.esperaError(
+            "select participacio.proposa_refrany('xxxxx', null, true, true, '2026-12-15', 'x')",
+          ),
+        ).toMatch(PERMIS);
+      });
+  });
+
+  it("entra pendent i sense dita de base; un de repetit no gasta quota; el que ja hi és no es desa", async () => {
+    await enTransaccio("atles_participacio", null, async (s) => {
+      expect(await proposaRefrany(s, "Refrany nou de prova per a l'Atles.", vic)).toEqual([{ r: "rebut" }]);
+      expect(await proposaRefrany(s, "REFRANY NOU de prova per a l’Atles")).toEqual([{ r: "rebut" }]);
+      expect(await proposaRefrany(s, textDita)).toEqual([{ r: "ja-existeix" }]);
+      expect(await proposaRefrany(s, "Refrany nou de prova.", 999_999_999)).toEqual([{ r: "poble-invalid" }]);
+      expect(await proposaRefrany(s, "Hola")).toEqual([{ r: "invalid" }]);
+      expect(
+        await s.comAdmin(
+          "select tipus, dita_id, estat::text as estat, poblacio_id::int as poble from public.aportacions",
+        ),
+      ).toEqual([{ tipus: "nova_dita", dita_id: null, estat: "pendent", poble: vic }]);
+      expect(
+        await s.comAdmin(
+          "select n from participacio.comptadors where tipus = 'refrany_nou' and ambit = 'xarxa'",
+        ),
+      ).toEqual([{ n: 1 }]);
+    });
+  });
+
+  it("acceptar-lo el publica com a refrany principal de la comunitat amb el poble al mapa", async () => {
+    await enTransaccio("authenticated", MODERADORA, async (s) => {
+      await s.comAdmin("insert into auth.users (id, email) values ($1, 'mod3@exemple.cat')", [MODERADORA]);
+      await s.comAdmin(
+        "insert into public.perfils (id, rol, declara_14_anys) values ($1, 'moderador', true)",
+        [MODERADORA],
+      );
+      expect(
+        await s.comARol(
+          "atles_participacio",
+          "select participacio.proposa_refrany($1, $2, true, true, $3, $4) as r",
+          ["Refrany acceptat de prova per a l'Atles.", vic, VERSIO, XARXA],
+        ),
+      ).toEqual([{ r: "rebut" }]);
+      const [fila] = await s.comAdmin<{ id: string }>("select id from public.aportacions");
+      const [decisio] = await s.consulta<{ resultat: string; dita_id: string }>(
+        "select * from public.modera_aportacio($1, 'accepta')",
+        [fila?.id],
+      );
+      expect(decisio?.resultat).toBe("acceptada");
+      expect(decisio?.dita_id).toMatch(/^us-[0-9a-f]{12}$/);
+      expect(
+        await s.comARol(
+          "anon",
+          `select d.tipus::text as tipus, d.principal_id, d.origen::text as origen, l.capa::text as capa
+             from public.dites d join public.dites_llocs l on l.dita_id = d.id where d.id = $1`,
+          [decisio?.dita_id],
+        ),
+      ).toEqual([{ tipus: "principal", principal_id: null, origen: "usuari", capa: "on_es_diu" }]);
+      expect(await s.comAdmin("select dita_id from public.aportacions")).toEqual([
+        { dita_id: decisio?.dita_id },
+      ]);
+    });
+  });
+});

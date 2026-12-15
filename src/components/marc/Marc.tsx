@@ -48,8 +48,9 @@ export function Peu() {
     <footer className={estils.peu}>
       <div className={estils.peuInterior}>
         <p>
-          <strong>Font de les dites:</strong> <a href="https://ca.wikiquote.org">Viquidites</a>. Les dites i
-          les explicacions es publiquen amb la llicència{" "}
+          <strong>Font de les dites:</strong> <a href="https://ca.wikiquote.org">Viquidites</a> i aportacions
+          anònimes de la comunitat revisades per l’Atles. Les dites i les explicacions es publiquen amb la
+          llicència{" "}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">
             Creative Commons Reconeixement-CompartirIgual 4.0 (CC BY-SA 4.0)
           </a>
