@@ -44,3 +44,17 @@ export function tornadaDelPanell(
   }
   return host !== null && HOST_LOCAL.test(host) ? `http://${host}${CAMI_CONFIRMACIO}` : null;
 }
+
+/**
+ * Hosts que Turnstile ha d'haver tornat a siteverify. A producció, només els propis; fora de producció, també el
+ * host de PANELL_URL_PUBLICA (validat per entorn: a proves, mai un domini de producció).
+ */
+export function hostsAcceptatsTurnstile(
+  entorn: Entorn,
+  urlConfigurada: string | undefined,
+): readonly string[] {
+  if (entorn === "produccio") return HOSTS_PROPIS;
+  const base = urlPublicaDelPanell("proves", urlConfigurada);
+  if (entorn === "local" || base === null) return HOSTS_PROPIS;
+  return [...HOSTS_PROPIS, new URL(base).hostname];
+}

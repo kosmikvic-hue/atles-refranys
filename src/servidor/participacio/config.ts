@@ -1,6 +1,6 @@
 import "server-only";
-import { tornadaDelPanell } from "@/domini/panell";
-import { estatParticipacio, HOSTS_PROPIS } from "@/domini/participacio";
+import { hostsAcceptatsTurnstile, tornadaDelPanell } from "@/domini/panell";
+import { estatParticipacio } from "@/domini/participacio";
 import type { Entorn, EstatParticipacio } from "@/domini/participacio";
 import { VerificadorTurnstile } from "../antibots/turnstile";
 import { projecteDeLaConnexio } from "./bd";
@@ -40,6 +40,6 @@ export function verificadorTurnstile(
   return new VerificadorTurnstile({
     secret: process.env["TURNSTILE_SECRET_KEY"] ?? "",
     entorn: estat.entorn,
-    hosts: HOSTS_PROPIS,
+    hosts: hostsAcceptatsTurnstile(estat.entorn, process.env["PANELL_URL_PUBLICA"]),
   });
 }
