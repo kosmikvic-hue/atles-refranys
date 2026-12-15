@@ -40,7 +40,7 @@ export function TriaPoble({
     const control = new AbortController();
     enCurs.current = control;
     try {
-      const resposta = await fetch(`/api/poblacions?q=${encodeURIComponent(valor.trim())}`, {
+      const resposta = await fetch(`/api/poblacions/${encodeURIComponent(valor.trim())}`, {
         signal: control.signal,
       });
       const dades: unknown = resposta.ok ? await resposta.json() : [];

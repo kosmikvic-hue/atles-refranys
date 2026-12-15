@@ -30,6 +30,19 @@ describe("dades: font prohibida", () => {
   );
 });
 
+describe("API: la memòria cau de la CDN no mira la consulta", () => {
+  it("cap ruta d'API amb s-maxage llegeix searchParams", () => {
+    const amb = fitxers("src/app/api", [".ts"]).filter((f) => {
+      const codi = llegeix(f);
+      return codi.includes("s-maxage") && codi.includes("searchParams");
+    });
+    expect(
+      amb,
+      "La CDN de Netlify desa una sola resposta per camí i no té en compte ?q=…: totes les cerques reben la primera resposta. Posa el valor al camí (per exemple /api/poblacions/[text]) o treu el s-maxage.",
+    ).toEqual([]);
+  });
+});
+
 describe("marca: tot surt dels tokens", () => {
   const VALORS = [
     { nom: "color hexadecimal", re: /#[0-9a-f]{3,8}\b/i },

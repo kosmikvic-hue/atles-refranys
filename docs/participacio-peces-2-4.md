@@ -15,7 +15,7 @@ amb la tasca diària `atles-purga-propostes`; `estat_retencio()` les compta tote
 
 - Migració: `supabase/migrations/20261215120000_peca2_jo_tambe.sql`.
 - Formulari a la fitxa (`/dita/[id]`), botó «Jo també ho dic». El poble es tria de l'autocompletat
-  (`/api/poblacions` → `public.cerca_poblacions`, sense accents i amb àlies en castellà o francès); el
+  (`/api/poblacions/[text]` → `public.cerca_poblacions`; el text va al camí perquè la CDN de Netlify no distingeix `?q=`, sense accents i amb àlies en castellà o francès); el
   formulari només envia l'identificador de la població.
 - Funció del rol limitat: `participacio.diu_tambe`. Moderació: `public.jo_tambe_pendents` i
   `public.modera_jo_tambe`. Les acceptades surten al mapa de la fitxa com a llocs de la comunitat
