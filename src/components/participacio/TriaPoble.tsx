@@ -7,6 +7,7 @@ import {
   etiquetaPoble,
   MIDA_CERCA_POBLE,
   pobleTriat,
+  valorDelCamp,
 } from "@/domini/poblacions";
 import type { Poble } from "@/domini/poblacions";
 import estils from "./participacio.module.css";
@@ -74,7 +75,7 @@ export function TriaPoble({
           <option key={o.id} value={etiquetaPoble(o)} />
         ))}
       </datalist>
-      <input type="hidden" name="poble" value={triat ? String(triat.id) : ""} />
+      <input type="hidden" name="poble" value={valorDelCamp(text, triat)} />
       <p id={`${id}-ajuda`} className={estils.ajuda} data-poble-triat={triat ? "si" : "no"}>
         {triat
           ? `Poble triat: ${etiquetaPoble(triat)}.`

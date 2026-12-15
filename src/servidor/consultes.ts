@@ -130,6 +130,7 @@ const Fitxa = z.object({
   principal_id: z.string().nullable(),
   variant_de_id: z.string().nullable(),
   nota_font: z.string().nullable(),
+  origen: z.string(),
   dites_categories: z.array(z.object({ categories: z.object({ slug: z.string(), nom: z.string() }) })),
   dites_atribucions: z.array(
     z.object({ pagina: z.string().nullable(), url: z.string(), oldid: z.number().nullable() }),
@@ -160,6 +161,7 @@ export interface FitxaDita {
   text: string;
   tipus: "principal" | "variant";
   notaFont: string | null;
+  deLaComunitat: boolean;
   explicacio: { significat: string; exempleUs: string | null; deLaComunitat: boolean } | null;
   categories: { slug: string; nom: string }[];
   atribucions: { pagina: string | null; url: string; oldid: number | null }[];
@@ -191,7 +193,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
     await bd
       .from("dites")
       .select(
-        `id, text, tipus, principal_id, variant_de_id, nota_font,
+        `id, text, tipus, principal_id, variant_de_id, nota_font, origen,
          dites_categories(categories(slug, nom)),
          dites_atribucions(pagina, url, oldid),
          dites_llocs(capa, lloc_text_font, origen, poblacions(slug, nom_ca:nom_public, tipus, comarca, lat, lon)),
@@ -269,6 +271,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
     text: d.text,
     tipus: d.tipus,
     notaFont: d.nota_font,
+    deLaComunitat: d.origen === "usuari",
     explicacio: explicacio
       ? {
           significat: explicacio.significat,

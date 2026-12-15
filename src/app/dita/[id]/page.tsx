@@ -6,12 +6,13 @@ import { Pagina } from "@/components/marc/Marc";
 import { SeccioMapa } from "@/components/mapa/SeccioMapa";
 import { AportaSignificat } from "@/components/participacio/AportaSignificat";
 import { JoTambeHoDic } from "@/components/participacio/JoTambeHoDic";
+import { ProposaVariant } from "@/components/participacio/ProposaVariant";
 import { formatNombre } from "@/domini/text";
 import { fitxaDita } from "@/servidor/consultes";
 import { clauDeLlocTurnstile } from "@/servidor/participacio/config";
 import { capaDelsParametres } from "../../capa";
 import estils from "../../pagines.module.css";
-import { aportaJoTambe, aportaSignificat } from "./accions";
+import { aportaJoTambe, aportaSignificat, aportaVariant } from "./accions";
 
 export const revalidate = 3600;
 
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fitxa = await carrega(id);
   return {
     title: fitxa.text,
-    description: `${fitxa.text} On es diu i què vol dir. Font: Viquidites (CC BY-SA 4.0).`,
+    description: `${fitxa.text} On es diu i què vol dir. Font: ${fitxa.deLaComunitat ? "aportació de la comunitat" : "Viquidites"} (CC BY-SA 4.0).`,
   };
 }
 
@@ -110,33 +111,43 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           {fitxa.notaFont ? <p className={estils.nota}>Nota de Viquidites: {fitxa.notaFont}</p> : null}
         </section>
 
-        {fitxa.principal || fitxa.variants.length > 0 ? (
+        {fitxa.principal || fitxa.variants.length > 0 || clauLloc ? (
           <section aria-labelledby="titol-variants" data-bloc="variants">
             <TitolRotul id="titol-variants">Altres maneres de dir-ho</TitolRotul>
-            <ul className={estils.variants}>
-              {[...(fitxa.principal ? [fitxa.principal] : []), ...fitxa.variants].map((v) => (
-                <li key={v.id}>
-                  <Link href={`/dita/${v.id}`}>{v.text}</Link>
-                  {v.id === fitxa.principal?.id ? " (forma principal)" : ""}
-                </li>
-              ))}
-            </ul>
+            {fitxa.principal || fitxa.variants.length > 0 ? (
+              <ul className={estils.variants}>
+                {[...(fitxa.principal ? [fitxa.principal] : []), ...fitxa.variants].map((v) => (
+                  <li key={v.id}>
+                    <Link href={`/dita/${v.id}`}>{v.text}</Link>
+                    {v.id === fitxa.principal?.id ? " (forma principal)" : ""}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {clauLloc ? <ProposaVariant ditaId={fitxa.id} accio={aportaVariant} clauLloc={clauLloc} /> : null}
           </section>
         ) : null}
 
-        <p className={estils.font}>
-          Font:{" "}
-          {fitxa.atribucions.map((a, i) => (
-            <span key={a.url}>
-              {i > 0 ? ", " : ""}
-              <a href={a.oldid ? `https://ca.wikiquote.org/w/index.php?oldid=${a.oldid}` : a.url}>
-                Viquidites, pàgina «{a.pagina ?? a.url}»
-              </a>
-            </span>
-          ))}
-          . Text sota llicència{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">CC BY-SA 4.0</a>.
-        </p>
+        {fitxa.deLaComunitat ? (
+          <p className={estils.font}>
+            Font: aportació anònima de la comunitat, revisada per l’Atles. Text sota llicència{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">CC BY-SA 4.0</a>.
+          </p>
+        ) : (
+          <p className={estils.font}>
+            Font:{" "}
+            {fitxa.atribucions.map((a, i) => (
+              <span key={a.url}>
+                {i > 0 ? ", " : ""}
+                <a href={a.oldid ? `https://ca.wikiquote.org/w/index.php?oldid=${a.oldid}` : a.url}>
+                  Viquidites, pàgina «{a.pagina ?? a.url}»
+                </a>
+              </span>
+            ))}
+            . Text sota llicència{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">CC BY-SA 4.0</a>.
+          </p>
+        )}
       </article>
     </Pagina>
   );

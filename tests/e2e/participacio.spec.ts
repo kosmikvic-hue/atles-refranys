@@ -529,6 +529,104 @@ test.describe("«Jo també ho dic» amb el poble", () => {
   });
 });
 
+async function netejaAportacions(textos: readonly string[]): Promise<void> {
+  await ambBd(async (client) => {
+    await client.query(
+      "delete from public.registre_moderacio where taula = 'aportacions' and fila_id in (select id::text from public.aportacions where text_proposat = any($1))",
+      [textos],
+    );
+    await client.query("delete from public.aportacions where text_proposat = any($1)", [textos]);
+    await client.query("delete from public.dites where origen = 'usuari' and text = any($1)", [textos]);
+    await client.query("delete from participacio.comptadors");
+  });
+}
+
+function marcaDeProva(): string {
+  return Array.from(String(Date.now()), (xifra) => "abcdefghij".charAt(Number(xifra))).join("");
+}
+
+async function triaVic(formulari: ReturnType<Page["getByRole"]>, etiqueta: string | RegExp): Promise<void> {
+  const poble = formulari.getByLabel(etiqueta);
+  await poble.fill("vic");
+  await expect(formulari.locator('datalist option[value="Vic (Osona)"]')).toHaveCount(1);
+  await poble.fill("Vic (Osona)");
+  await expect(formulari.getByText("Poble triat: Vic (Osona).")).toBeVisible();
+}
+
+test.describe("«Proposa una variant»", () => {
+  test("flux complet: s'envia amb el poble, s'accepta al panell i surt com a variant amb la font de la comunitat", async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name !== NOMES_A,
+      "Flux de moderació: modifica la base de dades, només un dispositiu.",
+    );
+    test.setTimeout(120_000);
+    const [dita] = await ditesSenseSignificat(1);
+    if (!dita) throw new Error("Cal una dita a la base de dades local.");
+    const text = `Qui no vol pols que no vagi a l'era de prova ${marcaDeProva()}`;
+    await preparaModerador();
+    try {
+      const violacions = vigilaLaCsp(page);
+      await page.goto(`/dita/${dita}`);
+      await page.getByRole("button", { name: "Proposa una variant" }).click();
+      const formulari = page.getByRole("form", { name: "Proposa una variant" });
+      await formulari.getByLabel("Com ho dius tu?").fill(text);
+      await triaVic(formulari, "On es diu així? (opcional)");
+      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await formulari.getByLabel(/És una forma que conec/).check();
+      await senseErrorsDAccessibilitat(page);
+      await carregaVerificacio(page);
+      await formulari.getByRole("button", { name: "Envia", exact: true }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Revisarem la variant" })).toBeFocused();
+
+      await entraAlPanell(page);
+      const element = page.locator('[data-cua="aportacio"]').getByRole("listitem").filter({ hasText: text });
+      await expect(element).toContainText("Vic (Osona)");
+      await element.getByRole("button", { name: "Accepta" }).click();
+      await expect(page.getByRole("status")).toContainText("Acceptat");
+      await expect(element).toHaveCount(0);
+
+      await page.goto(`/dita/${dita}`);
+      const enllac = page.locator('[data-bloc="variants"]').getByRole("link", { name: text });
+      await expect(enllac).toBeVisible();
+      await enllac.click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(text);
+      await expect(page.getByText("Font: aportació anònima de la comunitat")).toBeVisible();
+      await senseErrorsDAccessibilitat(page);
+      expect(violacions).toEqual([]);
+    } finally {
+      await netejaAportacions([text]);
+    }
+  });
+
+  test("una forma que ja és a l'Atles no es desa", async ({ page }, info) => {
+    test.skip(info.project.name !== NOMES_A, "Modifica la base de dades, només un dispositiu.");
+    const [dita] = await ditesSenseSignificat(1);
+    if (!dita) throw new Error("Cal una dita a la base de dades local.");
+    await page.goto(`/dita/${dita}`);
+    const existent = (await page.getByRole("heading", { level: 1 }).textContent()) ?? "";
+    try {
+      await page.getByRole("button", { name: "Proposa una variant" }).click();
+      const formulari = page.getByRole("form", { name: "Proposa una variant" });
+      await formulari.getByLabel("Com ho dius tu?").fill(existent.toUpperCase());
+      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await formulari.getByLabel(/És una forma que conec/).check();
+      await carregaVerificacio(page);
+      await formulari.getByRole("button", { name: "Envia", exact: true }).click();
+      await expect(formulari.getByText("Aquesta forma ja és a l’Atles.")).toBeVisible();
+      expect(
+        await ambBd(
+          async (c) =>
+            (await c.query("select 1 from public.aportacions where dita_id = $1", [dita])).rowCount,
+        ),
+      ).toBe(0);
+    } finally {
+      await netejaAportacions([existent.toUpperCase()]);
+    }
+  });
+});
+
 test("les pàgines públiques no posen cap galeta (no hi ha galeta de dispositiu)", async ({ request }) => {
   const [dita] = await ditesSenseSignificat(1);
   for (const ruta of ["/", `/dita/${dita ?? ""}`, "/panell/entra"]) {

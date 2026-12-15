@@ -15,13 +15,18 @@ const AVISOS: Readonly<Record<string, { text: string; error: boolean }>> = {
     text: "Aquest refrany ja té un significat publicat: la proposta continua pendent.",
     error: true,
   },
+  "ja-existeix": {
+    text: "Aquest text ja és a l’Atles: la proposta continua pendent; rebutja-la si és repetida.",
+    error: true,
+  },
   "no-trobada": { text: "No hem trobat la proposta.", error: true },
   error: { text: "No s’ha pogut desar la decisió. Torna-hi.", error: true },
 };
 
-const SECCIONS: Readonly<Record<TipusModeracio, { titol: string; etiqueta: string }>> = {
-  explicacio: { titol: "Significats pendents", etiqueta: "Significat proposat" },
-  jo_tambe: { titol: "«Jo també ho dic» pendents", etiqueta: "Ho diuen a" },
+const SECCIONS: Readonly<Record<TipusModeracio, string>> = {
+  explicacio: "Significats pendents",
+  jo_tambe: "«Jo també ho dic» pendents",
+  aportacio: "Variants i refranys nous pendents",
 };
 
 const DATA = new Intl.DateTimeFormat("ca-ES", {
@@ -50,11 +55,10 @@ export default async function Panell({ searchParams }: Props) {
         return (
           <section key={tipus} aria-labelledby={`cua-${tipus}`} data-cua={tipus}>
             <h2 id={`cua-${tipus}`}>
-              {SECCIONS[tipus].titol}
+              {SECCIONS[tipus]}
               {"\u00a0"}({cua.length})
             </h2>
             <LlistaPendents
-              etiqueta={SECCIONS[tipus].etiqueta}
               decideix={decideixAccio}
               pendents={cua.map((p) => ({ ...p, rebut: DATA.format(new Date(p.creatEl)) }))}
             />

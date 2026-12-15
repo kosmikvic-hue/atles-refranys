@@ -28,3 +28,22 @@ amb la tasca diària `atles-purga-propostes`; `estat_retencio()` les compta tote
 
 No es desa cap identificador de persona ni de dispositiu (`usuari_id` i `dispositiu_hash` buits), cap text
 lliure ni cap dada de contacte. Avís de privacitat: versió 2026-12-15 (apartats 2, 3, 4, 8 i 11).
+
+## Peça 3: «Proposa una variant»
+
+- Migració: `supabase/migrations/20261215130000_peca3_variants.sql`.
+- Formulari a la fitxa, a «Altres maneres de dir-ho». Camps: el text de la variant (5–300 caràcters, una línia)
+  i, opcionalment, el poble triat de l'autocompletat. Si el text ja és a l'Atles (`public.text_estricte`, la
+  mateixa normalització que `dites.text_norm`), no es desa.
+- Funció del rol limitat: `participacio.proposa_variant`. Moderació: `public.aportacions_pendents` i
+  `public.modera_aportacio` (comunes amb la peça 4). En acceptar-la, es publica com a dita de la comunitat
+  (`origen = 'usuari'`, id `us-…`) lligada a la forma principal, amb el poble a la capa «on es diu». La fitxa
+  en cita la font com a «aportació anònima de la comunitat».
+- Esborrament a petició: `public.esborra_aportacio_a_peticio(text)` (moderació o SQL editor), pel text exacte;
+  al registre no en queda el text.
+
+| Dada                                                                | Finalitat                                  | Retenció                                                      |
+| ------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| Text de la variant i refrany de base                                | revisar-la i, si s'accepta, publicar-la    | acceptada: mentre sigui publicada; pendent o rebutjada: 1 mes |
+| Poble triat de la llista (opcional)                                 | marcar-lo al mapa si s'accepta             | igual que la variant                                          |
+| Declaració de 14 anys, cessió (`accepta_llicencia`) i `versio_avis` | constància de l'edat mínima i de la cessió | amb la variant                                                |

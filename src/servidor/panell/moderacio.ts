@@ -3,7 +3,7 @@ import { z } from "zod";
 import { nomPresentat } from "@/domini/llocs";
 import { clientAmbSessio } from "./auth";
 
-export const TIPUS_MODERACIO = ["explicacio", "jo_tambe"] as const;
+export const TIPUS_MODERACIO = ["explicacio", "jo_tambe", "aportacio"] as const;
 export type TipusModeracio = (typeof TIPUS_MODERACIO)[number];
 
 export const DECISIONS = ["accepta", "rebutja"] as const;
@@ -12,12 +12,16 @@ export type Decisio = (typeof DECISIONS)[number];
 /** Una proposta de la cua, igual per a tots els tipus: el panell no ha de saber d'on surt. */
 export interface Pendent {
   tipus: TipusModeracio;
+  etiqueta: string;
   id: number;
-  ditaId: string;
-  dita: string;
+  ditaId: string | null;
+  dita: string | null;
   contingut: string;
   creatEl: string;
 }
+
+const ambPoble = (poble: string | null, comarca: string | null): string =>
+  poble === null ? "" : comarca ? `${nomPresentat(poble)} (${comarca})` : nomPresentat(poble);
 
 const Id = z.coerce.number().int().positive();
 
@@ -34,6 +38,7 @@ const LECTURES: { [T in TipusModeracio]: { rpc: string; fila: z.ZodType<Pendent>
       })
       .transform((f) => ({
         tipus: "explicacio" as const,
+        etiqueta: "Significat proposat",
         id: f.id,
         ditaId: f.dita_id,
         dita: f.dita_text,
@@ -54,10 +59,34 @@ const LECTURES: { [T in TipusModeracio]: { rpc: string; fila: z.ZodType<Pendent>
       })
       .transform((f) => ({
         tipus: "jo_tambe" as const,
+        etiqueta: "Ho diuen a",
         id: f.id,
         ditaId: f.dita_id,
         dita: f.dita_text,
-        contingut: f.comarca ? `${nomPresentat(f.poble)} (${f.comarca})` : nomPresentat(f.poble),
+        contingut: ambPoble(f.poble, f.comarca),
+        creatEl: f.creat_el,
+      })),
+  },
+  aportacio: {
+    rpc: "aportacions_pendents",
+    fila: z
+      .object({
+        id: Id,
+        tipus: z.enum(["variant", "nova_dita"]),
+        dita_id: z.string().nullable(),
+        dita_text: z.string().nullable(),
+        text_proposat: z.string(),
+        poble: z.string().nullable(),
+        comarca: z.string().nullable(),
+        creat_el: z.string(),
+      })
+      .transform((f) => ({
+        tipus: "aportacio" as const,
+        etiqueta: f.tipus === "variant" ? "Variant proposada de" : "Refrany nou",
+        id: f.id,
+        ditaId: f.dita_id,
+        dita: f.dita_text,
+        contingut: f.poble ? `${f.text_proposat} — ${ambPoble(f.poble, f.comarca)}` : f.text_proposat,
         creatEl: f.creat_el,
       })),
   },
@@ -66,10 +95,18 @@ const LECTURES: { [T in TipusModeracio]: { rpc: string; fila: z.ZodType<Pendent>
 const RPC_DECISIO: Readonly<Record<TipusModeracio, string>> = {
   explicacio: "modera_explicacio",
   jo_tambe: "modera_jo_tambe",
+  aportacio: "modera_aportacio",
 };
 
 const Decidida = z.object({
-  resultat: z.enum(["acceptada", "rebutjada", "ja-decidida", "ja-te-significat", "no-trobada"]),
+  resultat: z.enum([
+    "acceptada",
+    "rebutjada",
+    "ja-decidida",
+    "ja-te-significat",
+    "ja-existeix",
+    "no-trobada",
+  ]),
   dita_id: z.string().nullable(),
 });
 export type ResultatModeracio = z.infer<typeof Decidida>;

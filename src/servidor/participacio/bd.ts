@@ -47,10 +47,29 @@ export interface RespostaJoTambe {
   xarxa: string;
 }
 
+export const RESULTATS_VARIANT = [
+  "rebut",
+  "limit",
+  "no-trobada",
+  "ja-existeix",
+  "poble-invalid",
+  "invalid",
+] as const;
+export type ResultatBdVariant = (typeof RESULTATS_VARIANT)[number];
+
+export interface PropostaVariant {
+  dita: string;
+  text: string;
+  poblacio: number | null;
+  versioAvis: string;
+  xarxa: string;
+}
+
 export interface BdParticipacio {
   salDeXarxa(): Promise<Buffer>;
   proposaSignificat(proposta: PropostaSignificat): Promise<ResultatBdSignificat>;
   diuTambe(resposta: RespostaJoTambe): Promise<ResultatBdJoTambe>;
+  proposaVariant(proposta: PropostaVariant): Promise<ResultatBdVariant>;
   consumeixEnllacPanell(xarxa: string): Promise<boolean>;
 }
 
@@ -72,6 +91,13 @@ export const bdParticipacio: BdParticipacio = {
       [dita, poblacio, versioAvis, xarxa],
     );
     return z.enum(RESULTATS_JO_TAMBE).parse(rows[0]?.r);
+  },
+  async proposaVariant({ dita, text, poblacio, versioAvis, xarxa }) {
+    const { rows } = await pool().query<{ r: string }>(
+      "select participacio.proposa_variant($1, $2, $3, true, true, $4, $5) as r",
+      [dita, text, poblacio, versioAvis, xarxa],
+    );
+    return z.enum(RESULTATS_VARIANT).parse(rows[0]?.r);
   },
   async consumeixEnllacPanell(xarxa) {
     const { rows } = await pool().query<{ r: boolean }>(

@@ -295,16 +295,16 @@ describe("gestor (moderador o admin)", () => {
     await enTransaccio("authenticated", GESTORA, async (s) => {
       await preparaUsuaris(s);
       await s.comAdmin(
-        `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('nova_dita', 'Una.', $1, true)`,
+        `insert into public.aportacions (tipus, text_proposat, autor_id, accepta_llicencia) values ('nova_dita', 'Una dita.', $1, true)`,
         [AUTORA],
       );
       await s.comAdmin(
-        `insert into public.aportacions (tipus, text_proposat, dispositiu_hash, accepta_llicencia) values ('nova_dita', 'Dues.', 'hash-anonim', true)`,
+        `insert into public.aportacions (tipus, text_proposat, dispositiu_hash, accepta_llicencia) values ('nova_dita', 'Dues dites.', 'hash-anonim', true)`,
       );
       const totes = await s.consulta<{ text_proposat: string }>(
         `select text_proposat from public.aportacions order by id`,
       );
-      expect(totes.map((a) => a.text_proposat)).toEqual(["Una.", "Dues."]);
+      expect(totes.map((a) => a.text_proposat)).toEqual(["Una dita.", "Dues dites."]);
       expect(
         await s.esperaError(
           `update public.aportacions set estat = 'aprovada', revisat_per = $1, revisat_el = now()`,

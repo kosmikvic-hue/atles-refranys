@@ -80,7 +80,10 @@ const DADES_PERSONALS: readonly RegExp[] = [
 ];
 
 /** NFC, salts de línia unificats, mida en caràcters i bytes abans de cap expressió regular. */
-export function validaTextLliure(cru: string, mida: typeof MIDA_SIGNIFICAT = MIDA_SIGNIFICAT): TextValidat {
+export function validaTextLliure(
+  cru: string,
+  mida: { minim: number; maxim: number; bytesMaxims: number } = MIDA_SIGNIFICAT,
+): TextValidat {
   if (new TextEncoder().encode(cru).length > mida.bytesMaxims * 2) return { valid: false, motiu: "llarg" };
   const text = cru.normalize("NFC").replace(/\r\n?/g, "\n").trim();
   const sensesalts = text.replaceAll("\n", " ");
@@ -98,6 +101,15 @@ export type CampFormulari = "text" | "poble" | "edat" | "llicencia";
 
 export type ResultatEnviament =
   { estat: "rebut" } | { estat: "error"; camp?: CampFormulari; missatge: string };
+
+/** Text d'una dita (variant o refrany nou): una sola línia, curta. */
+export const MIDA_DITA = { minim: 5, maxim: 300, bytesMaxims: 1200 } as const;
+
+/** Text d'una dita validat i en una sola línia (la BD no admet salts de línia en una dita). */
+export function validaTextDeDita(cru: string): TextValidat {
+  const validat = validaTextLliure(cru, MIDA_DITA);
+  return validat.valid ? { valid: true, text: validat.text.replace(/\s+/gu, " ") } : validat;
+}
 
 /** Missatges que tot formulari de participació ha de tenir. */
 export interface MissatgesFormulari {
@@ -193,3 +205,26 @@ export function avaluaTurnstile(
   if (r.action !== esperat.accio) return { correcte: false, motiu: "accio" };
   return { correcte: true };
 }
+
+export const MISSATGES_VARIANT = {
+  rebut:
+    "Gràcies! Revisarem la variant i, si és correcta, la publicarem a l’Atles. Si més endavant vols que l’esborrem, escriu-nos amb el text exacte.",
+  edat: "Has de tenir 14 anys o més. Si en tens menys, demana a una persona adulta que l’enviï per tu.",
+  llicencia:
+    "Per enviar-la, has de declarar que és una forma que coneixes i cedir-la amb la llicència CC BY-SA 4.0.",
+  robot: MISSATGES_ENVIAMENT.robot,
+  limit: "Avui ja s'han enviat moltes variants des d'aquesta connexió. Torna-hi demà.",
+  tancat: MISSATGES_ENVIAMENT.tancat,
+  noTrobada: MISSATGES_ENVIAMENT.noTrobada,
+  error: "No hem pogut enviar la variant. Torna-hi d'aquí a una estona.",
+  jaExisteix: "Aquesta forma ja és a l’Atles. La pots trobar amb el cercador.",
+  poble: "Si indiques el poble, tria’l de la llista que surt mentre escrius.",
+  text: {
+    curt: `La variant ha de tenir com a mínim ${String(MIDA_DITA.minim)} caràcters.`,
+    llarg: `La variant pot tenir com a màxim ${String(MIDA_DITA.maxim)} caràcters.`,
+    "sense-lletres": "Escriu la variant amb paraules.",
+    caracters: MISSATGES_ENVIAMENT.text.caracters,
+    "dades-personals":
+      "No hi posis correus, telèfons, enllaços, noms d'usuari ni documents d'identitat: només la variant.",
+  } satisfies Record<MotiuTextInvalid, string>,
+} as const satisfies MissatgesFormulari & Readonly<Record<string, unknown>>;

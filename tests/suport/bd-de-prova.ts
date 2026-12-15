@@ -8,6 +8,7 @@ export function bdDeProva(preparades: Partial<BdParticipacio>): BdParticipacio {
     salDeXarxa: () => Promise.resolve(Buffer.alloc(32, 7)),
     proposaSignificat: noSHaDeCridar,
     diuTambe: noSHaDeCridar,
+    proposaVariant: noSHaDeCridar,
     consumeixEnllacPanell: noSHaDeCridar,
     ...preparades,
   };

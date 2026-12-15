@@ -25,6 +25,12 @@ export function pobleTriat(text: string, opcions: readonly Poble[]): Poble | nul
   return opcions.find((o) => etiquetaPoble(o) === text) ?? null;
 }
 
+/** Què s'envia: l'id triat; buit si no s'ha escrit res; i, si s'ha escrit sense triar, un valor que el servidor rebutja. */
+export function valorDelCamp(text: string, triat: Poble | null): string {
+  if (triat) return String(triat.id);
+  return text.trim() === "" ? "" : "sense-triar";
+}
+
 export function esLlistaDePobles(valor: unknown): valor is Poble[] {
   return (
     Array.isArray(valor) &&
