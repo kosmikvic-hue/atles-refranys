@@ -20,7 +20,7 @@ export const CONSERVACIO = {
 } as const;
 
 export const PER_CONFIRMAR = {
-  regioNetlify: pendent("regió de les funcions de Netlify"),
+  regioNetlify: "(Ohio, us-east-2)",
 } as const;
 
 /** Frase de /privacitat (apartat 5) que només és certa si pnpm comprova:retencio passa contra la BD de l'entorn. */

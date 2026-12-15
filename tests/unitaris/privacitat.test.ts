@@ -12,9 +12,10 @@ describe("dades legals de /privacitat", () => {
     expect(CONSERVACIO).toEqual({ propostes: "1 mes", moderadors: "6 mesos" });
   });
 
-  it("l'única dada pendent és la regió de les funcions de Netlify", () => {
+  it("la regió de les funcions de Netlify és Ohio, us-east-2, i no queda cap dada pendent", () => {
+    expect(PER_CONFIRMAR.regioNetlify).toBe("(Ohio, us-east-2)");
     const text = JSON.stringify({ RESPONSABLE, CONSERVACIO, PER_CONFIRMAR });
-    expect(marquesPendents(text)).toEqual(["[PENDENT: regió de les funcions de Netlify]"]);
+    expect(marquesPendents(text)).toEqual([]);
   });
 });
 
