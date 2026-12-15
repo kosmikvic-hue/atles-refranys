@@ -55,6 +55,11 @@ export const DEPENDENCIES_REALS: DependenciesParticipacio = {
   bd: bdParticipacio,
 };
 
+const rebutja = (tipus: TipusParticipacio, motiu: string, resultat: ResultatEnviament): ResultatEnviament => {
+  registra("avis", { esdeveniment: "rebuig", tipus, motiu });
+  return resultat;
+};
+
 export const errorDeFormulari = (missatge: string, camp?: CampFormulari): ResultatEnviament =>
   camp ? { estat: "error", camp, missatge } : { estat: "error", missatge };
 
@@ -72,12 +77,13 @@ export async function envia<C, V>(
     return errorDeFormulari(missatges.tancat);
   }
   const entrada = formulari.esquema.safeParse(dades);
-  if (!entrada.success) return errorDeFormulari(missatges.error);
+  if (!entrada.success) return rebutja(tipus, "camps", errorDeFormulari(missatges.error));
   if (missatges.edat !== undefined && entrada.data.edat !== "si")
-    return errorDeFormulari(missatges.edat, "edat");
-  if (entrada.data.llicencia !== "si") return errorDeFormulari(missatges.llicencia, "llicencia");
+    return rebutja(tipus, "edat", errorDeFormulari(missatges.edat, "edat"));
+  if (entrada.data.llicencia !== "si")
+    return rebutja(tipus, "llicencia", errorDeFormulari(missatges.llicencia, "llicencia"));
   const validat = formulari.valida(entrada.data);
-  if ("error" in validat) return validat.error;
+  if ("error" in validat) return rebutja(tipus, "validacio", validat.error);
 
   try {
     const antibots = await deps.verificador(estat).verifica(entrada.data.token, formulari.accio);

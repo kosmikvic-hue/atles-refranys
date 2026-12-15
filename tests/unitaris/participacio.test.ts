@@ -245,6 +245,24 @@ describe("enviament d'un significat (servidor)", () => {
     expect(verificador.tokensRebuts).toHaveLength(0);
   });
 
+  it.each([
+    ["camps", { autor: "x" }],
+    ["edat", { edat: null }],
+    ["llicencia", { llicencia: null }],
+    ["validacio", { significat: "curt" }],
+  ])(
+    "cada rebuig abans de Turnstile deixa al registre el motiu «%s», sense dades personals",
+    async (motiu, canvi) => {
+      const avisos = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const { deps } = preparat();
+      await proposaSignificat({ ...valides, ...canvi }, new Headers(), deps);
+      expect(avisos).toHaveBeenCalledWith(
+        JSON.stringify({ nivell: "avis", esdeveniment: "rebuig", tipus: "explicacio", motiu }),
+      );
+      avisos.mockRestore();
+    },
+  );
+
   it("Turnstile fallit: missatge de robot i res a la base de dades", async () => {
     silenci();
     const { deps, crides } = preparat();
