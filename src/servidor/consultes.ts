@@ -138,6 +138,7 @@ const Fitxa = z.object({
     z.object({
       capa: z.enum(["on_es_diu", "sobre_lloc"]),
       lloc_text_font: z.string(),
+      origen: z.string(),
       poblacions: PoblacioEmbegida,
     }),
   ),
@@ -168,6 +169,19 @@ export interface FitxaDita {
   variants: DitaBreu[];
 }
 
+const LlocComunitat = z.object({
+  slug: z.string(),
+  nom: z.string(),
+  tipus: TipusPoblacio,
+  comarca: z.string().nullable(),
+  lat: z.number().nullable(),
+  lon: z.number().nullable(),
+  persones: z.number().int().positive(),
+});
+
+const origenDelLloc = (origen: string): LlocDelMapa["origen"] =>
+  origen === "usuari" ? "comunitat" : "viquidites";
+
 const ordenaPerNom = <T extends { nom: string }>(a: T, b: T) => a.nom.localeCompare(b.nom, "ca");
 
 export async function fitxaDita(id: string): Promise<FitxaDita | null> {
@@ -180,7 +194,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
         `id, text, tipus, principal_id, variant_de_id, nota_font,
          dites_categories(categories(slug, nom)),
          dites_atribucions(pagina, url, oldid),
-         dites_llocs(capa, lloc_text_font, poblacions(slug, nom_ca:nom_public, tipus, comarca, lat, lon)),
+         dites_llocs(capa, lloc_text_font, origen, poblacions(slug, nom_ca:nom_public, tipus, comarca, lat, lon)),
          explicacions(significat, exemple_us, origen)`,
       )
       .eq("id", id)
@@ -203,7 +217,7 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
         ].join(","),
       )
       .order("text"),
-    bd.rpc("recompte_jo_tambe", { p_dita: d.id }),
+    bd.rpc("llocs_comunitat", { p_dita: d.id }),
   ]);
   const germanes = [
     ...new Map(
@@ -213,14 +227,17 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
       ].map((g) => [g.id, g]),
     ).values(),
   ];
-  const persones = comprova(z.array(z.object({ persones: z.number() })), recompte, "el «Jo també ho dic»");
+  const comunitat = comprova(z.array(LlocComunitat), recompte, "el «Jo també ho dic»");
 
   const llocsDe = (capa: Capa): LlocDeLaFitxa[] =>
     [
       ...new Map(
         d.dites_llocs
           .filter((l) => l.capa === capa && l.poblacions.nom_ca !== null)
-          .map((l) => [l.poblacions.slug, { ...l.poblacions, nom_ca: l.poblacions.nom_ca ?? "" }]),
+          .map((l) => [
+            l.poblacions.slug,
+            { ...l.poblacions, nom_ca: l.poblacions.nom_ca ?? "", origen: origenDelLloc(l.origen) },
+          ]),
       ).values(),
     ]
       .map((p) => ({
@@ -230,9 +247,21 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
         comarca: p.comarca,
         lat: p.lat,
         lon: p.lon,
-        origen: "viquidites" as const,
+        origen: p.origen,
       }))
       .sort(ordenaPerNom);
+  const onEsDiu = llocsDe("on_es_diu");
+  const llocsComunitat = comunitat
+    .filter((l) => !onEsDiu.some((v) => v.slug === l.slug))
+    .map((l) => ({
+      slug: l.slug,
+      nom: l.nom,
+      tipus: l.tipus,
+      comarca: l.comarca,
+      lat: l.lat,
+      lon: l.lon,
+      origen: "comunitat" as const,
+    }));
 
   const explicacio = d.explicacions[0];
   return {
@@ -249,8 +278,11 @@ export async function fitxaDita(id: string): Promise<FitxaDita | null> {
       : null,
     categories: d.dites_categories.map((c) => c.categories).sort((a, b) => a.nom.localeCompare(b.nom, "ca")),
     atribucions: d.dites_atribucions,
-    llocs: { on_es_diu: llocsDe("on_es_diu"), sobre_lloc: llocsDe("sobre_lloc") },
-    personesComunitat: persones.reduce((suma, p) => suma + p.persones, 0),
+    llocs: {
+      on_es_diu: [...onEsDiu, ...llocsComunitat].sort(ordenaPerNom),
+      sobre_lloc: llocsDe("sobre_lloc"),
+    },
+    personesComunitat: comunitat.reduce((suma, p) => suma + p.persones, 0),
     principal: d.principal_id ? (germanes.find((g) => g.id === d.principal_id) ?? null) : null,
     variants: germanes.filter((g) => g.id !== d.id && g.id !== d.principal_id),
   };
@@ -304,4 +336,20 @@ export async function llocsDelMapaGeneral(): Promise<LlocResum[]> {
     lon: f.lon,
     nDites: f.n_on_es_diu,
   }));
+}
+
+const PobleTrobat = z.object({
+  id: z.number().int().positive(),
+  nom: z.string(),
+  comarca: z.string().nullable(),
+});
+export type PobleTrobat = z.infer<typeof PobleTrobat>;
+
+/** Autocompletat: sense accents i amb els àlies en castellà o francès (la BD fa la feina). */
+export async function cercaPoblacions(text: string): Promise<PobleTrobat[]> {
+  return comprova(
+    z.array(PobleTrobat),
+    await supabasePublic().rpc("cerca_poblacions", { p_text: text }),
+    "les poblacions",
+  );
 }

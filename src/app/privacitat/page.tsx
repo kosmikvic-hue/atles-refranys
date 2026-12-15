@@ -67,6 +67,20 @@ const DADES_ENVIAMENT: readonly Fila[] = [
     ],
   },
   {
+    titol: "«Jo també ho dic»: refrany i poble que tries de la llista de poblacions",
+    camps: [
+      ["Per a què", "revisar la resposta i, si s’accepta, comptar-la i marcar el poble al mapa del refrany"],
+      ["Base jurídica", "consentiment (art. 6.1.a RGPD), que dones en enviar-la"],
+      [
+        "Quant de temps es conserva",
+        <>
+          si s’accepta, mentre sigui publicada; si és pendent o es rebutja, {CONSERVACIO.propostes} des de
+          l’enviament
+        </>,
+      ],
+    ],
+  },
+  {
     titol:
       "Declaració «Tinc 14 anys o més», declaració d’autoria i cessió de la llicència, i data i hora de l’enviament",
     camps: [
@@ -182,9 +196,9 @@ export default function Privacitat() {
               d’analítica ni de publicitat.
             </li>
             <li>
-              Si envies el significat d’un refrany, desem el text que escrius, una persona el revisa abans de
-              publicar-lo i, si l’accepta, es publica de manera anònima amb la llicència CC BY-SA 4.0. No et
-              demanem ni el nom ni el correu.
+              Si envies el significat d’un refrany o marques «Jo també ho dic» amb el teu poble, desem el que
+              envies, una persona ho revisa abans de publicar-ho i, si ho accepta, es publica de manera
+              anònima amb la llicència CC BY-SA 4.0. No et demanem ni el nom ni el correu.
             </li>
             <li>
               No desem la teva adreça IP. Per evitar abusos, desem un codi tècnic derivat de la teva adreça IP
@@ -210,14 +224,18 @@ export default function Privacitat() {
             Les fonts tipogràfiques es serveixen des del mateix lloc. Les pàgines que consultes no fan servir
             galetes ni desen res a l’emmagatzematge del navegador (<code>localStorage</code>,{" "}
             <code>sessionStorage</code> o IndexedDB). Les úniques excepcions són la verificació antirobots
-            (apartat 6), que només es carrega si la demanes amb el botó «Carrega la verificació» del formulari
-            per enviar un significat o del formulari d’accés al panell de les persones moderadores, i les
+            (apartat 6), que només es carrega si la demanes amb el botó «Carrega la verificació» d’un
+            formulari de participació o del formulari d’accés al panell de les persones moderadores, i les
             galetes de sessió d’aquestes persones (apartat 9).
           </p>
         </Seccio>
 
-        <Seccio titol="4. Quan envies el significat d’un refrany">
-          <p>Pots enviar el significat d’un refrany des de la seva fitxa. No cal registrar-se.</p>
+        <Seccio titol="4. Quan participes">
+          <p>
+            Des de la fitxa d’un refrany pots enviar-ne el significat o marcar «Jo també ho dic» amb el poble
+            on el dius. No cal registrar-se. El poble s’ha de triar de la llista de poblacions de l’Atles: no
+            desem cap text lliure ni cap dada de contacte.
+          </p>
           <Fitxes files={DADES_ENVIAMENT} />
           <p>
             La teva adreça IP <strong>no es desa</strong>: el servidor la fa servir un instant, en memòria,
@@ -299,11 +317,11 @@ export default function Privacitat() {
 
         <Seccio titol="8. Menors">
           <p>
-            Només pot enviar significats qui tingui <strong>14 anys o més</strong>: a Espanya, el tractament
-            de dades d’una persona menor de 14 anys basat en el consentiment només és lícit si consta el de
-            qui en té la pàtria potestat o la tutela (art. 7 LOPDGDD). El formulari no demana cap document,
-            així que no podem verificar l’edat; ens fiem de la declaració que fas en marcar la casella. Si ets
-            menor de 14 anys, demana a una persona adulta que enviï el significat per tu. Si tenim notícia que
+            Només pot enviar propostes qui tingui <strong>14 anys o més</strong>: a Espanya, el tractament de
+            dades d’una persona menor de 14 anys basat en el consentiment només és lícit si consta el de qui
+            en té la pàtria potestat o la tutela (art. 7 LOPDGDD). El formulari no demana cap document, així
+            que no podem verificar l’edat; ens fiem de la declaració que fas en marcar la casella. Si ets
+            menor de 14 anys, demana a una persona adulta que enviï la proposta per tu. Si tenim notícia que
             una proposta l’ha enviada una persona menor de 14 anys, l’esborrarem. Els pares, mares i tutors
             poden exercir en nom d’una persona menor de 14 anys els drets de l’apartat 11 (art. 12.6 LOPDGDD).
           </p>
@@ -353,7 +371,8 @@ export default function Privacitat() {
             Com que no desem el teu nom, el teu correu ni la teva IP, normalment no podem saber quin text és
             teu. Per això, si vols exercir un dret sobre el teu significat, indica’ns el refrany, el text
             exacte que vas enviar i la data aproximada: amb aquestes dades podrem localitzar-lo (art. 11.2
-            RGPD). El codi tècnic de l’apartat 5 s’esborra sol en dos dies i després ja no es pot lligar amb
+            RGPD). Una resposta de «Jo també ho dic» només conté el refrany i el poble, i no la podem lligar
+            amb tu. El codi tècnic de l’apartat 5 s’esborra sol en dos dies i després ja no es pot lligar amb
             tu.
           </p>
           <p>

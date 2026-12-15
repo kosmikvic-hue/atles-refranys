@@ -4,8 +4,8 @@ export const MARCA_PENDENT = "[PENDENT:";
 const pendent = (que: string): string => `${MARCA_PENDENT} ${que}]`;
 
 /** Versió de l'avís de privacitat i del text de cessió que accepta cada proposta (es desa amb la proposta). */
-export const VERSIO_AVIS = "2026-12-14";
-export const DARRERA_ACTUALITZACIO = "14 de desembre de 2026";
+export const VERSIO_AVIS = "2026-12-15";
+export const DARRERA_ACTUALITZACIO = "15 de desembre de 2026";
 
 export const RESPONSABLE = {
   nom: "Associació KOSMIK",

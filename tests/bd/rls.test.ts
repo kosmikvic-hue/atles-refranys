@@ -56,7 +56,9 @@ describe("RLS a totes les taules", () => {
     );
     expect(rows.map((r) => r.funcio)).toEqual([
       "cerca_dites",
+      "cerca_poblacions",
       "dita_del_dia",
+      "llocs_comunitat",
       "normalitza",
       "recompte_jo_tambe",
     ]);

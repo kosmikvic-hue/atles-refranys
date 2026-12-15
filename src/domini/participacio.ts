@@ -1,4 +1,4 @@
-export type TipusParticipacio = "refrany_nou" | "jo_tambe" | "explicacio";
+export type TipusParticipacio = "refrany_nou" | "jo_tambe" | "explicacio" | "variant";
 
 export interface ResultatAntibots {
   correcte: boolean;
@@ -9,7 +9,7 @@ export interface VerificadorAntibots {
   verifica(token: string, accio: AccioAntibots): Promise<ResultatAntibots>;
 }
 
-export type AccioAntibots = "significat" | "panell";
+export type AccioAntibots = "significat" | "jo_tambe" | "variant" | "refrany_nou" | "panell";
 
 export type Entorn = "local" | "proves" | "produccio";
 
@@ -94,10 +94,22 @@ export function validaTextLliure(cru: string, mida: typeof MIDA_SIGNIFICAT = MID
   return { valid: true, text };
 }
 
-export type CampFormulari = "text" | "edat" | "llicencia";
+export type CampFormulari = "text" | "poble" | "edat" | "llicencia";
 
 export type ResultatEnviament =
   { estat: "rebut" } | { estat: "error"; camp?: CampFormulari; missatge: string };
+
+/** Missatges que tot formulari de participació ha de tenir. */
+export interface MissatgesFormulari {
+  rebut: string;
+  edat: string;
+  llicencia: string;
+  robot: string;
+  limit: string;
+  tancat: string;
+  noTrobada: string;
+  error: string;
+}
 
 export const MISSATGES_ENVIAMENT = {
   rebut:
@@ -118,7 +130,20 @@ export const MISSATGES_ENVIAMENT = {
     "dades-personals":
       "No hi posis correus, telèfons, enllaços, noms d'usuari ni documents d'identitat: només el significat.",
   } satisfies Record<MotiuTextInvalid, string>,
-} as const;
+} as const satisfies MissatgesFormulari & Readonly<Record<string, unknown>>;
+
+export const MISSATGES_JO_TAMBE = {
+  rebut:
+    "Gràcies! Ho revisarem i, si és correcte, el teu poble sortirà al mapa d’aquest refrany. No hem desat cap dada que t’identifiqui.",
+  edat: "Has de tenir 14 anys o més. Si en tens menys, demana a una persona adulta que ho enviï per tu.",
+  llicencia: "Per enviar-ho, has d’acceptar que aquesta dada es publiqui amb la llicència CC BY-SA 4.0.",
+  robot: MISSATGES_ENVIAMENT.robot,
+  limit: "Avui ja s'han enviat moltes respostes des d'aquesta connexió. Torna-hi demà.",
+  tancat: MISSATGES_ENVIAMENT.tancat,
+  noTrobada: MISSATGES_ENVIAMENT.noTrobada,
+  error: "No hem pogut enviar la resposta. Torna-hi d'aquí a una estona.",
+  poble: "Tria el poble de la llista que surt mentre escrius.",
+} as const satisfies MissatgesFormulari & Readonly<Record<string, unknown>>;
 
 /** IPv4 sencera; IPv6 reduïda al prefix /64 (la unitat d'un abonat). Res més surt d'aquí. */
 export function xarxaDeLaIp(ip: string): string | null {

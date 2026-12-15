@@ -47,17 +47,20 @@ export function FormulariEntrada({
 }
 
 export interface ElementPendent {
+  tipus: string;
   id: number;
   ditaId: string;
   dita: string;
-  significat: string;
+  contingut: string;
   rebut: string;
 }
 
 export function LlistaPendents({
+  etiqueta,
   pendents,
   decideix,
 }: {
+  etiqueta: string;
   pendents: readonly ElementPendent[];
   decideix: AccioFormulari;
 }) {
@@ -65,14 +68,15 @@ export function LlistaPendents({
   return (
     <ul className={estils.cua}>
       {pendents.map((p) => (
-        <li key={p.id} className={estils.element} data-pendent={p.id}>
-          <p className={estils.etiqueta}>Significat proposat</p>
+        <li key={p.id} className={estils.element} data-pendent={p.id} data-tipus={p.tipus}>
+          <p className={estils.etiqueta}>{etiqueta}</p>
           <p className={estils.dita}>
             <a href={`/dita/${p.ditaId}`}>{p.dita}</a>
           </p>
-          <p className={estils.significat}>{p.significat}</p>
+          <p className={estils.significat}>{p.contingut}</p>
           <p className={estils.data}>Rebut: {p.rebut}</p>
           <form action={decideix} className={estils.accions}>
+            <input type="hidden" name="tipus" value={p.tipus} />
             <input type="hidden" name="id" value={p.id} />
             <button type="submit" name="decisio" value="accepta" className={estils.boto}>
               Accepta

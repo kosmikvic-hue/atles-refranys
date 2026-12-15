@@ -429,6 +429,106 @@ test.describe("aportar el significat d'una dita", () => {
   });
 });
 
+async function netejaJoTambe(dita: string): Promise<void> {
+  await ambBd(async (client) => {
+    await client.query(
+      "delete from public.registre_moderacio where taula = 'jo_tambe_ho_dic' and fila_id in (select id::text from public.jo_tambe_ho_dic where dita_id = $1)",
+      [dita],
+    );
+    await client.query("delete from public.jo_tambe_ho_dic where dita_id = $1", [dita]);
+    await client.query("delete from participacio.comptadors");
+  });
+}
+
+async function joTambeALaBd(dita: string): Promise<{ estat: string; slug: string }[]> {
+  return ambBd(
+    async (client) =>
+      (
+        await client.query<{ estat: string; slug: string }>(
+          `select j.estat, p.slug from public.jo_tambe_ho_dic j join public.poblacions p on p.id = j.poblacio_id
+          where j.dita_id = $1 order by j.id`,
+          [dita],
+        )
+      ).rows,
+  );
+}
+
+async function obreJoTambe(page: Page, dita: string) {
+  await page.goto(`/dita/${dita}`);
+  await page.getByRole("button", { name: "Jo també ho dic" }).click();
+  return page.getByRole("form", { name: "Jo també ho dic" });
+}
+
+test.describe("«Jo també ho dic» amb el poble", () => {
+  test("flux complet: es tria el poble de la llista, surt pendent al panell, s'accepta i compta a la fitxa", async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name !== NOMES_A,
+      "Flux de moderació: modifica la base de dades, només un dispositiu.",
+    );
+    test.setTimeout(120_000);
+    const [dita] = await ditesSenseSignificat(1);
+    if (!dita) throw new Error("Cal una dita a la base de dades local.");
+    await preparaModerador();
+    try {
+      const violacions = vigilaLaCsp(page);
+      const formulari = await obreJoTambe(page, dita);
+      const poble = formulari.getByLabel("On el dius?");
+      await poble.fill("vic");
+      await expect(formulari.locator('datalist option[value="Vic (Osona)"]')).toHaveCount(1);
+      await poble.fill("Vic (Osona)");
+      await expect(formulari.getByText("Poble triat: Vic (Osona).")).toBeVisible();
+      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await formulari.getByLabel(/Accepto que aquesta dada/).check();
+      await senseErrorsDAccessibilitat(page);
+      await carregaVerificacio(page);
+      await formulari.getByRole("button", { name: "Envia", exact: true }).click();
+      await expect(
+        page.getByRole("status").filter({ hasText: "el teu poble sortirà al mapa" }),
+      ).toBeFocused();
+      expect(await joTambeALaBd(dita)).toEqual([{ estat: "pendent", slug: "vic" }]);
+      await page.goto(`/dita/${dita}`);
+      await expect(page.locator('[data-bloc="recompte"]')).toContainText("0 persones de la comunitat");
+
+      await entraAlPanell(page);
+      const cua = page.locator('[data-cua="jo_tambe"]');
+      const element = cua.getByRole("listitem").filter({ hasText: "Vic (Osona)" });
+      await expect(element).toHaveCount(1);
+      await senseErrorsDAccessibilitat(page);
+      await element.getByRole("button", { name: "Accepta" }).click();
+      await expect(page.getByRole("status")).toContainText("Acceptat");
+      await expect(cua.getByRole("listitem")).toHaveCount(0);
+      expect(await joTambeALaBd(dita)).toEqual([{ estat: "aprovada", slug: "vic" }]);
+
+      await page.goto(`/dita/${dita}`);
+      await expect(page.locator('[data-bloc="recompte"]')).toContainText("1 persona de la comunitat");
+      expect(violacions).toEqual([]);
+    } finally {
+      await netejaJoTambe(dita);
+    }
+  });
+
+  test("sense triar el poble de la llista, el servidor no desa res", async ({ page }, info) => {
+    test.skip(info.project.name !== NOMES_A, "Modifica la base de dades, només un dispositiu.");
+    const [dita] = await ditesSenseSignificat(1);
+    if (!dita) throw new Error("Cal una dita a la base de dades local.");
+    try {
+      const formulari = await obreJoTambe(page, dita);
+      await formulari.getByLabel("On el dius?").fill("Vic");
+      await formulari.getByLabel("Tinc 14 anys o més").check();
+      await formulari.getByLabel(/Accepto que aquesta dada/).check();
+      await carregaVerificacio(page);
+      await formulari.getByRole("button", { name: "Envia", exact: true }).click();
+      await expect(formulari.getByText("Tria el poble de la llista que surt mentre escrius.")).toBeVisible();
+      await expect(formulari.getByLabel("On el dius?")).toHaveAttribute("aria-invalid", "true");
+      expect(await joTambeALaBd(dita)).toEqual([]);
+    } finally {
+      await netejaJoTambe(dita);
+    }
+  });
+});
+
 test("les pàgines públiques no posen cap galeta (no hi ha galeta de dispositiu)", async ({ request }) => {
   const [dita] = await ditesSenseSignificat(1);
   for (const ruta of ["/", `/dita/${dita ?? ""}`, "/panell/entra"]) {

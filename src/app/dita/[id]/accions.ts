@@ -2,7 +2,10 @@
 
 import { headers } from "next/headers";
 import type { ResultatEnviament } from "@/domini/participacio";
+import { diuTambe } from "@/servidor/participacio/jo-tambe";
 import { proposaSignificat } from "@/servidor/participacio/significat";
+
+const token = (dades: FormData) => dades.get("cf-turnstile-response") ?? "";
 
 export async function aportaSignificat(
   _previ: ResultatEnviament | null,
@@ -14,7 +17,23 @@ export async function aportaSignificat(
       significat: dades.get("significat"),
       edat: dades.get("edat"),
       llicencia: dades.get("llicencia"),
-      token: dades.get("cf-turnstile-response") ?? "",
+      token: token(dades),
+    },
+    await headers(),
+  );
+}
+
+export async function aportaJoTambe(
+  _previ: ResultatEnviament | null,
+  dades: FormData,
+): Promise<ResultatEnviament> {
+  return diuTambe(
+    {
+      dita: dades.get("dita"),
+      poble: dades.get("poble"),
+      edat: dades.get("edat"),
+      llicencia: dades.get("llicencia"),
+      token: token(dades),
     },
     await headers(),
   );

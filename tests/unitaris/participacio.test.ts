@@ -12,13 +12,14 @@ import { tornadaDelPanell, urlPublicaDelPanell } from "@/domini/panell";
 import { VERSIO_AVIS, marquesPendents } from "@/domini/privacitat";
 import { filtraCamps, registra } from "@/servidor/registre";
 import { proposaSignificat } from "@/servidor/participacio/significat";
-import type { DependenciesSignificat } from "@/servidor/participacio/significat";
+import type { DependenciesParticipacio } from "@/servidor/participacio/enviament";
 import { hashDeXarxa, ipDeLaPeticio } from "@/servidor/participacio/xarxa";
 import { configuracioConnexio } from "@/domini/connexio";
 import type { BdParticipacio, PropostaSignificat } from "@/servidor/participacio/bd";
 import { demanaEnllacDelPanell } from "@/servidor/panell/entrada";
 import type { DependenciesEntrada } from "@/servidor/panell/entrada";
 import { VerificadorAntibotsDeProva } from "../suport/antibots-de-prova";
+import { bdDeProva } from "../suport/bd-de-prova";
 
 const PROD = "https://ekzvwdvgasyuhdtmtahn.supabase.co";
 const PROVES = "https://eolahlzsdvwaoodiknch.supabase.co";
@@ -166,16 +167,14 @@ describe("enviament d'un significat (servidor)", () => {
     resultat: Awaited<ReturnType<BdParticipacio["proposaSignificat"]>> = "rebut",
   ) {
     const crides: PropostaSignificat[] = [];
-    const bd: BdParticipacio = {
-      salDeXarxa: () => Promise.resolve(Buffer.alloc(32, 7)),
+    const bd = bdDeProva({
       proposaSignificat: (proposta) => {
         crides.push(proposta);
         return Promise.resolve(resultat);
       },
-      consumeixEnllacPanell: () => Promise.reject(new Error("no s'ha de cridar")),
-    };
+    });
     const verificador = new VerificadorAntibotsDeProva(new Set(["bo"]));
-    const deps: DependenciesSignificat = { estat: () => estat, verificador: () => verificador, bd };
+    const deps: DependenciesParticipacio = { estat: () => estat, verificador: () => verificador, bd };
     return { deps, crides, verificador };
   }
   const silenci = () => {

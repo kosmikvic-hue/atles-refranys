@@ -8,6 +8,9 @@ import estils from "./participacio.module.css";
 
 const PER_A_QUE: Readonly<Record<AccioAntibots, string>> = {
   significat: "Per enviar-lo",
+  jo_tambe: "Per enviar-ho",
+  variant: "Per enviar-la",
+  refrany_nou: "Per enviar-lo",
   panell: "Per demanar l’enllaç",
 };
 

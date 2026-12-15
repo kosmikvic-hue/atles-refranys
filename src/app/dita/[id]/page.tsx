@@ -5,12 +5,13 @@ import { Molla, TitolRotul, Xips } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { SeccioMapa } from "@/components/mapa/SeccioMapa";
 import { AportaSignificat } from "@/components/participacio/AportaSignificat";
+import { JoTambeHoDic } from "@/components/participacio/JoTambeHoDic";
 import { formatNombre } from "@/domini/text";
 import { fitxaDita } from "@/servidor/consultes";
 import { clauDeLlocTurnstile } from "@/servidor/participacio/config";
 import { capaDelsParametres } from "../../capa";
 import estils from "../../pagines.module.css";
-import { aportaSignificat } from "./accions";
+import { aportaJoTambe, aportaSignificat } from "./accions";
 
 export const revalidate = 3600;
 
@@ -41,9 +42,9 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
   const { id } = await params;
   const capa = capaDelsParametres((await searchParams)["capa"], "on_es_diu");
   const fitxa = await carrega(id);
-  const llocsViquidites = fitxa.llocs.on_es_diu.length;
+  const llocsViquidites = fitxa.llocs.on_es_diu.filter((l) => l.origen === "viquidites").length;
   const primeraCategoria = fitxa.categories[0];
-  const clauLloc = fitxa.explicacio ? null : clauDeLlocTurnstile();
+  const clauLloc = clauDeLlocTurnstile();
   return (
     <Pagina>
       <article className={estils.fitxa} data-pagina="fitxa">
@@ -55,6 +56,11 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           Viquidites i {formatNombre(fitxa.personesComunitat)}{" "}
           {fitxa.personesComunitat === 1 ? "persona" : "persones"} de la comunitat.
         </p>
+        {clauLloc ? (
+          <div data-bloc="jo-tambe">
+            <JoTambeHoDic ditaId={fitxa.id} accio={aportaJoTambe} clauLloc={clauLloc} />
+          </div>
+        ) : null}
 
         <SeccioMapa
           titolVisible={false}

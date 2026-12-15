@@ -1,18 +1,72 @@
 import "server-only";
 import { z } from "zod";
+import { nomPresentat } from "@/domini/llocs";
 import { clientAmbSessio } from "./auth";
 
-const Pendent = z.object({
-  id: z.coerce.number().int().positive(),
-  dita_id: z.string(),
-  dita_text: z.string(),
-  significat: z.string(),
-  creat_el: z.string(),
-});
-export type ExplicacioPendent = z.infer<typeof Pendent>;
+export const TIPUS_MODERACIO = ["explicacio", "jo_tambe"] as const;
+export type TipusModeracio = (typeof TIPUS_MODERACIO)[number];
 
 export const DECISIONS = ["accepta", "rebutja"] as const;
 export type Decisio = (typeof DECISIONS)[number];
+
+/** Una proposta de la cua, igual per a tots els tipus: el panell no ha de saber d'on surt. */
+export interface Pendent {
+  tipus: TipusModeracio;
+  id: number;
+  ditaId: string;
+  dita: string;
+  contingut: string;
+  creatEl: string;
+}
+
+const Id = z.coerce.number().int().positive();
+
+const LECTURES: { [T in TipusModeracio]: { rpc: string; fila: z.ZodType<Pendent> } } = {
+  explicacio: {
+    rpc: "explicacions_pendents",
+    fila: z
+      .object({
+        id: Id,
+        dita_id: z.string(),
+        dita_text: z.string(),
+        significat: z.string(),
+        creat_el: z.string(),
+      })
+      .transform((f) => ({
+        tipus: "explicacio" as const,
+        id: f.id,
+        ditaId: f.dita_id,
+        dita: f.dita_text,
+        contingut: f.significat,
+        creatEl: f.creat_el,
+      })),
+  },
+  jo_tambe: {
+    rpc: "jo_tambe_pendents",
+    fila: z
+      .object({
+        id: Id,
+        dita_id: z.string(),
+        dita_text: z.string(),
+        poble: z.string(),
+        comarca: z.string().nullable(),
+        creat_el: z.string(),
+      })
+      .transform((f) => ({
+        tipus: "jo_tambe" as const,
+        id: f.id,
+        ditaId: f.dita_id,
+        dita: f.dita_text,
+        contingut: f.comarca ? `${nomPresentat(f.poble)} (${f.comarca})` : nomPresentat(f.poble),
+        creatEl: f.creat_el,
+      })),
+  },
+};
+
+const RPC_DECISIO: Readonly<Record<TipusModeracio, string>> = {
+  explicacio: "modera_explicacio",
+  jo_tambe: "modera_jo_tambe",
+};
 
 const Decidida = z.object({
   resultat: z.enum(["acceptada", "rebutjada", "ja-decidida", "ja-te-significat", "no-trobada"]),
@@ -25,18 +79,20 @@ interface RespostaRpc {
   error: { code: string } | null;
 }
 
-export async function explicacionsPendents(acces: string): Promise<ExplicacioPendent[]> {
-  const resposta: RespostaRpc = await clientAmbSessio(acces).rpc("explicacions_pendents");
+export async function pendents(acces: string, tipus: TipusModeracio): Promise<Pendent[]> {
+  const { rpc, fila } = LECTURES[tipus];
+  const resposta: RespostaRpc = await clientAmbSessio(acces).rpc(rpc);
   if (resposta.error) throw new Error(`No s'ha pogut llegir la cua: ${resposta.error.code}`);
-  return z.array(Pendent).parse(resposta.data);
+  return z.array(fila).parse(resposta.data);
 }
 
-export async function moderaExplicacio(
+export async function modera(
   acces: string,
+  tipus: TipusModeracio,
   id: number,
   decisio: Decisio,
 ): Promise<ResultatModeracio> {
-  const resposta: RespostaRpc = await clientAmbSessio(acces).rpc("modera_explicacio", {
+  const resposta: RespostaRpc = await clientAmbSessio(acces).rpc(RPC_DECISIO[tipus], {
     p_id: id,
     p_decisio: decisio,
   });
