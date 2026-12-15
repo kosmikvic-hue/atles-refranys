@@ -13,6 +13,13 @@ Responsable de les decisions: **Daniel Bosch**. Revisió tècnica: Director de S
 
 ## 3. Contenció
 
+- **A la base de dades (efecte immediat), en aquest ordre:** executa [`scripts/bd/tanca-participacio.sql`](../../scripts/bd/tanca-participacio.sql) a l'editor SQL de Supabase com a `postgres`:
+  1. `alter role atles_participacio nologin;` i `commit;` (primer nologin; si es tallessin les sessions abans, el pooler podria obrir-ne una de nova entremig);
+  2. `select pg_terminate_backend(pid) …` de totes les sessions del rol, i `commit;` (`nologin` sol **no** tanca els enviaments mentre el pooler tingui una sessió oberta: comprovat el 15-12-2026);
+  3. comprovació final: 0 sessions del rol a `pg_stat_activity` i `rolcanlogin = false`; si no és així, l'script falla amb un error i s'ha de tornar a executar sencer.
+     El formulari seguirà visible però rebutjarà l'enviament amb un error genèric. Per tornar a obrir: `alter role atles_participacio login;`.
+- **Si la contrasenya del rol pot estar compromesa** (i amb el sí de Daniel): després de tancar-lo, rota-la (`alter role atles_participacio password '<contrasenya nova>'`), actualitza `DATABASE_URL_PARTICIPACIO` a cada entorn de Netlify i torna a desplegar. No la canviïs si no hi ha sospita.
+
 - **Claus de Supabase:** si es filtra la clau publicable no cal rotar-la (és pública i la RLS limita què pot fer), però cal revisar les polítiques. Si es filtra la clau secreta o de servei, rotar-la al tauler de Supabase i actualitzar-la només on es fa servir (mai al repositori).
 - **Netlify:** si el problema és a la versió publicada, tornar a la versió anterior des del tauler de Netlify (_Deploys_ → desplegament anterior → _Publish deploy_), amb el sí de Daniel.
 - **Codi:** revertir el commit problemàtic a `main` amb un commit nou (sense `force push`).

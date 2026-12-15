@@ -85,6 +85,30 @@ describe("esquema: columnes heretades", () => {
   });
 });
 
+describe("interruptor d'emergència de la participació (A7)", () => {
+  it("scripts/bd/tanca-participacio.sql fa nologin, talla les sessions i comprova el resultat, en aquest ordre", () => {
+    const sql = llegeix("scripts/bd/tanca-participacio.sql").replace(/--[^\n]*/g, "");
+    const passos = [
+      /alter\s+role\s+atles_participacio\s+nologin\s*;/i,
+      /commit\s*;/i,
+      /pg_terminate_backend\s*\(\s*pid\s*\)[\s\S]*?usename\s*=\s*'atles_participacio'/i,
+      /commit\s*;/i,
+      /pg_stat_activity[\s\S]*raise\s+exception/i,
+    ];
+    let posicio = 0;
+    for (const pas of passos) {
+      const tros = sql.slice(posicio);
+      const trobat = pas.exec(tros);
+      expect(
+        trobat,
+        "L'interruptor ha de fer, en aquest ordre: nologin, commit, pg_terminate_backend de les sessions del rol, commit i la comprovació que falla si queda cap sessió o el rol pot entrar. Revisa scripts/bd/tanca-participacio.sql.",
+      ).not.toBeNull();
+      posicio += (trobat?.index ?? 0) + (trobat?.[0].length ?? 0);
+    }
+    expect(sql, "La comprovació ha de mirar rolcanlogin.").toMatch(/rolcanlogin/i);
+  });
+});
+
 describe("API: la memòria cau de la CDN no mira la consulta", () => {
   it("cap ruta d'API amb s-maxage llegeix searchParams", () => {
     const amb = fitxers("src/app/api", [".ts"]).filter((f) => {
