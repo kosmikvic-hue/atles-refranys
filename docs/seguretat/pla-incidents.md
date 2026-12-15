@@ -17,6 +17,7 @@ Responsable de les decisions: **Daniel Bosch**. Revisió tècnica: Director de S
   1. `alter role atles_participacio nologin;` i `commit;` (primer nologin; si es tallessin les sessions abans, el pooler podria obrir-ne una de nova entremig);
   2. `select pg_terminate_backend(pid) …` de totes les sessions del rol, i `commit;` (`nologin` sol **no** tanca els enviaments mentre el pooler tingui una sessió oberta: comprovat el 15-12-2026);
   3. comprovació final: 0 sessions del rol a `pg_stat_activity` i `rolcanlogin = false`; si no és així, l'script falla amb un error i s'ha de tornar a executar sencer.
+     **A l'editor SQL de Supabase, executeu els passos 1, 2 i 3 per separat**: si l'editor rebutja els commit, s'aturaria amb el nologin fet i les sessions encara obertes.
      El formulari seguirà visible però rebutjarà l'enviament amb un error genèric. Per tornar a obrir: `alter role atles_participacio login;`.
 - **Si la contrasenya del rol pot estar compromesa** (i amb el sí de Daniel): després de tancar-lo, rota-la (`alter role atles_participacio password '<contrasenya nova>'`), actualitza `DATABASE_URL_PARTICIPACIO` a cada entorn de Netlify i torna a desplegar. No la canviïs si no hi ha sospita.
 

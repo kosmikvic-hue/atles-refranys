@@ -1,5 +1,6 @@
 -- Interruptor d'emergència de la participació (A7): tanca el rol atles_participacio.
--- Executa'l a l'editor SQL de Supabase com a postgres. L'ordre importa: primer nologin, després tallar
+-- Executa'l a l'editor SQL de Supabase com a postgres.
+-- A l'editor SQL de Supabase, executeu els passos 1, 2 i 3 per separat: si l'editor rebutja els commit, s'aturaria amb el nologin fet i les sessions encara obertes. L'ordre importa: primer nologin, després tallar
 -- les sessions; si es tallés abans, el pooler podria obrir una sessió nova entremig.
 -- nologin sol NO tanca els enviaments mentre el pooler tingui una sessió oberta del rol (comprovat el 15-12-2026).
 --

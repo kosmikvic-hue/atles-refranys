@@ -107,6 +107,13 @@ describe("interruptor d'emergència de la participació (A7)", () => {
     }
     expect(sql, "La comprovació ha de mirar rolcanlogin.").toMatch(/rolcanlogin/i);
   });
+
+  it("l'script de l'interruptor avisa que a l'editor SQL els passos 1, 2 i 3 s'executen per separat", () => {
+    expect(
+      llegeix("scripts/bd/tanca-participacio.sql"),
+      "Falta l'avís «A l'editor SQL de Supabase, executeu els passos 1, 2 i 3 per separat» a scripts/bd/tanca-participacio.sql: si l'editor rebutja els commit, s'aturaria amb el nologin fet i les sessions encara obertes.",
+    ).toContain("A l'editor SQL de Supabase, executeu els passos 1, 2 i 3 per separat");
+  });
 });
 
 describe("API: la memòria cau de la CDN no mira la consulta", () => {
