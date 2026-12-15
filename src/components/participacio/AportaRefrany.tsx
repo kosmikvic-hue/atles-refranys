@@ -1,6 +1,5 @@
 "use client";
 
-import { MISSATGES_REFRANY } from "@/domini/participacio";
 import { CampDita } from "./CampDita";
 import { FormulariParticipacio, LLICENCIA } from "./FormulariParticipacio";
 import type { AccioParticipacio } from "./FormulariParticipacio";
@@ -24,7 +23,6 @@ export function AportaRefrany({
       clauLloc={clauLloc}
       accioAntibots="refrany_nou"
       ocults={{}}
-      gracies={MISSATGES_REFRANY.rebut}
       finalitat="revisar el refrany i, si s’accepta, publicar-lo de manera anònima, amb el poble si l’indiques"
       cessio={
         <>

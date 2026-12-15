@@ -24,7 +24,7 @@ export function VerificacioAntirobots({ clauLloc, accio }: { clauLloc: string; a
         {PER_A_QUE[accio]} cal la verificació antirobots de Cloudflare (EUA), que rep la teva adreça IP i
         dades tècniques del navegador i pot desar una entrada tècnica («cf.turnstile.u») a l’emmagatzematge
         local de challenges.cloudflare.com. Només serveix per comprovar que no ets un robot. No es carrega
-        fins que premis «Carrega la verificació»; en prémer-lo, acceptes que es carregui i que Cloudflare desi
+        fins que premis «Verifica que ets humà»; en prémer-lo, acceptes que es carregui i que Cloudflare desi
         aquesta entrada. <Link href="/privacitat">Més informació</Link>
       </p>
       <button
@@ -34,7 +34,7 @@ export function VerificacioAntirobots({ clauLloc, accio }: { clauLloc: string; a
           setCarregada(true);
         }}
       >
-        Carrega la verificació
+        Verifica que ets humà
       </button>
     </div>
   );

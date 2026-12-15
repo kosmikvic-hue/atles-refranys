@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import type { ReactNode } from "react";
 import type { AccioAntibots, CampFormulari, ResultatEnviament } from "@/domini/participacio";
 import { RESPONSABLE } from "@/domini/privacitat";
+import { MISSATGE_EXIT } from "@/domini/participacio";
 import { VerificacioAntirobots } from "./VerificacioAntirobots";
 import estils from "./participacio.module.css";
 
@@ -34,7 +35,6 @@ export function FormulariParticipacio({
   ocults,
   cessio,
   finalitat,
-  gracies,
   camps,
 }: {
   prefix: string;
@@ -46,7 +46,6 @@ export function FormulariParticipacio({
   ocults: Readonly<Record<string, string>>;
   cessio: ReactNode;
   finalitat: ReactNode;
-  gracies: string;
   camps: (errorDe: ErrorDe) => ReactNode;
 }) {
   const [edat, setEdat] = useState(false);
@@ -58,15 +57,15 @@ export function FormulariParticipacio({
 
   if (resultat?.estat === "rebut") {
     return (
-      <p
+      <div
         className={estils.gracies}
         role="status"
         tabIndex={-1}
         ref={(node) => node?.focus()}
         data-estat="gracies"
       >
-        {gracies}
-      </p>
+        <p>{MISSATGE_EXIT}</p>
+      </div>
     );
   }
 
@@ -83,6 +82,7 @@ export function FormulariParticipacio({
           <div className={estils.casella}>
             <input
               id={`${prefix}-edat`}
+              key={`casella-${resultat?.intent ?? 0}`}
               type="checkbox"
               name="edat"
               value="si"
@@ -97,7 +97,7 @@ export function FormulariParticipacio({
             <label htmlFor={`${prefix}-edat`}>Tinc 14 anys o més.</label>
           </div>
           {errorDe("edat") ? (
-            <p id={`${prefix}-error-edat`} className={estils.error}>
+            <p id={`${prefix}-error-edat`} className={estils.error} role="alert">
               {errorDe("edat")}
             </p>
           ) : null}
@@ -106,6 +106,7 @@ export function FormulariParticipacio({
       <div className={estils.casella}>
         <input
           id={`${prefix}-llicencia`}
+          key={`casella-${resultat?.intent ?? 0}`}
           type="checkbox"
           name="llicencia"
           value="si"
@@ -120,7 +121,7 @@ export function FormulariParticipacio({
         <label htmlFor={`${prefix}-llicencia`}>{cessio}</label>
       </div>
       {errorDe("llicencia") ? (
-        <p id={`${prefix}-error-llicencia`} className={estils.error}>
+        <p id={`${prefix}-error-llicencia`} className={estils.error} role="alert">
           {errorDe("llicencia")}
         </p>
       ) : null}

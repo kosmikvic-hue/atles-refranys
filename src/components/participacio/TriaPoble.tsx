@@ -82,7 +82,7 @@ export function TriaPoble({
           : "Escriu-ne el nom (n’hi ha prou amb unes quantes lletres, sense accents) i tria’l de la llista."}
       </p>
       {error ? (
-        <p id={`${id}-error`} className={estils.error}>
+        <p id={`${id}-error`} className={estils.error} role="alert">
           {error}
         </p>
       ) : null}

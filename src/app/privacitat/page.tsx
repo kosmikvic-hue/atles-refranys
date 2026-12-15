@@ -253,9 +253,9 @@ export default function Privacitat() {
             Les fonts tipogràfiques es serveixen des del mateix lloc. Les pàgines que consultes no fan servir
             galetes ni desen res a l’emmagatzematge del navegador (<code>localStorage</code>,{" "}
             <code>sessionStorage</code> o IndexedDB). Les úniques excepcions són la verificació antirobots
-            (apartat 6), que només es carrega si la demanes amb el botó «Carrega la verificació» d’un
-            formulari de participació o del formulari d’accés al panell de les persones moderadores, i les
-            galetes de sessió d’aquestes persones (apartat 9).
+            (apartat 6), que només es carrega si la demanes amb el botó «Verifica que ets humà» d’un formulari
+            de participació o del formulari d’accés al panell de les persones moderadores, i les galetes de
+            sessió d’aquestes persones (apartat 9).
           </p>
         </Seccio>
 
@@ -295,7 +295,7 @@ export default function Privacitat() {
 
         <Seccio titol="6. Verificació antirobots: Cloudflare Turnstile">
           <p>
-            Quan prems «Carrega la verificació» al formulari d’enviament (o al d’accés al panell, apartat 9),
+            Quan prems «Verifica que ets humà» al formulari d’enviament (o al d’accés al panell, apartat 9),
             el teu navegador carrega el servei{" "}
             <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a>, de
             Cloudflare, Inc. (EUA). Abans de prémer-lo, el lloc no fa cap petició a Cloudflare. Segons
@@ -316,8 +316,8 @@ export default function Privacitat() {
               adreça IP.
             </li>
             <li>
-              Si no vols que es carregui Turnstile, no premis «Carrega la verificació»; no cal per consultar
-              el lloc.
+              Si no vols que es carregui Turnstile, no premis «Verifica que ets humà»; no cal per consultar el
+              lloc.
             </li>
           </ul>
         </Seccio>
@@ -381,7 +381,7 @@ export default function Privacitat() {
           </p>
           <p>
             Per demanar l’enllaç d’accés, el panell també fa servir Cloudflare Turnstile (apartat 6, amb el
-            mateix botó «Carrega la verificació») i un límit de peticions per codi tècnic derivat de la IP
+            mateix botó «Verifica que ets humà») i un límit de peticions per codi tècnic derivat de la IP
             (apartat 5): es desa el mateix codi, amb la mateixa sal diària, i s’esborra en dos dies.
           </p>
         </Seccio>

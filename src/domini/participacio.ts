@@ -64,6 +64,10 @@ export function estatParticipacio(c: ConfiguracioParticipacio): EstatParticipaci
 
 export const MIDA_SIGNIFICAT = { minim: 15, maxim: 600, bytesMaxims: 2400 } as const;
 
+/** Text de la targeta d'èxit, igual per a tots els formularis de participació. */
+export const MISSATGE_EXIT =
+  "Moltes gràcies per la teva aportació! La revisarem i, si tot és correcte, la publicarem a l'Atles.";
+
 export type MotiuTextInvalid = "curt" | "llarg" | "sense-lletres" | "caracters" | "dades-personals";
 
 export type TextValidat = { valid: true; text: string } | { valid: false; motiu: MotiuTextInvalid };

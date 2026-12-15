@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MIDA_SIGNIFICAT, MISSATGES_ENVIAMENT } from "@/domini/participacio";
+import { MIDA_SIGNIFICAT } from "@/domini/participacio";
 import { FormulariParticipacio, LLICENCIA } from "./FormulariParticipacio";
 import type { AccioParticipacio } from "./FormulariParticipacio";
 import estils from "./participacio.module.css";
@@ -25,7 +25,6 @@ export function AportaSignificat({
       clauLloc={clauLloc}
       accioAntibots="significat"
       ocults={{ dita: ditaId }}
-      gracies={MISSATGES_ENVIAMENT.rebut}
       finalitat="revisar el significat i, si s’accepta, publicar-lo de manera anònima"
       cessio={
         <>
@@ -59,7 +58,7 @@ export function AportaSignificat({
             (correus, telèfons, enllaços ni noms).
           </p>
           {errorDe("text") ? (
-            <p id="significat-error" className={estils.error}>
+            <p id="significat-error" className={estils.error} role="alert">
               {errorDe("text")}
             </p>
           ) : null}

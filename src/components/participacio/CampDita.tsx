@@ -44,7 +44,7 @@ export function CampDita({
         Escriu-lo tal com el dius, en una sola línia. No hi posis dades personals.
       </p>
       {error ? (
-        <p id={`${prefix}-error`} className={estils.error}>
+        <p id={`${prefix}-error`} className={estils.error} role="alert">
           {error}
         </p>
       ) : null}

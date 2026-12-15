@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { z } from "zod";
 import type { BrowserContext, Page } from "@playwright/test";
 import { ambBd, senseErrorsDAccessibilitat } from "./suport";
+import { MISSATGE_EXIT } from "@/domini/participacio";
 
 const CORREU_MODERADOR = "moderacio-e2e@atles.test";
 const CARPETA_CORREU = join(import.meta.dirname, "..", "..", ".local", "correu");
@@ -114,7 +115,7 @@ async function senseDesbordament(page: Page): Promise<void> {
 }
 
 async function carregaVerificacio(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Carrega la verificació" }).click();
+  await page.getByRole("button", { name: "Verifica que ets humà" }).click();
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 20_000 });
 }
 
@@ -190,12 +191,12 @@ async function enviaSignificatAmbTeclat(page: Page, dita: string, significat: st
   await page.keyboard.press("Tab");
   await expect(page.getByLabel(/He escrit aquest significat jo/)).toBeFocused();
   await page.keyboard.press("Space");
-  await page.getByRole("button", { name: "Carrega la verificació" }).focus();
+  await page.getByRole("button", { name: "Verifica que ets humà" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 20_000 });
   await page.getByRole("button", { name: "Envia", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "Hem rebut el significat" })).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: MISSATGE_EXIT })).toBeFocused();
 }
 
 async function entraAlPanell(page: Page): Promise<string> {
@@ -304,7 +305,7 @@ test.describe("aportar el significat d'una dita", () => {
       await carregaVerificacio(page);
       const ambGiny = await emmagatzematge(context, page);
       await page.getByRole("button", { name: "Envia", exact: true }).click();
-      await expect(page.getByRole("status").filter({ hasText: "Hem rebut el significat" })).toBeVisible();
+      await expect(page.getByRole("status").filter({ hasText: MISSATGE_EXIT })).toBeVisible();
       const despres = await emmagatzematge(context, page);
       await page.goto("/");
       const portada = await emmagatzematge(context, page);
@@ -489,9 +490,7 @@ test.describe("«Jo també ho dic» amb el poble", () => {
       await senseErrorsDAccessibilitat(page);
       await carregaVerificacio(page);
       await formulari.getByRole("button", { name: "Envia", exact: true }).click();
-      await expect(
-        page.getByRole("status").filter({ hasText: "el teu poble sortirà al mapa" }),
-      ).toBeFocused();
+      await expect(page.getByRole("status").filter({ hasText: MISSATGE_EXIT })).toBeFocused();
       expect(await joTambeALaBd(dita)).toEqual([{ estat: "pendent", slug: "vic" }]);
       await page.goto(`/dita/${dita}`);
       await expect(page.locator('[data-bloc="recompte"]')).toContainText("0 persones de la comunitat");
@@ -586,7 +585,7 @@ test.describe("«Proposa una variant»", () => {
       await senseErrorsDAccessibilitat(page);
       await carregaVerificacio(page);
       await formulari.getByRole("button", { name: "Envia", exact: true }).click();
-      await expect(page.getByRole("status").filter({ hasText: "Revisarem la variant" })).toBeFocused();
+      await expect(page.getByRole("status").filter({ hasText: MISSATGE_EXIT })).toBeFocused();
 
       await entraAlPanell(page);
       const element = page.locator('[data-cua="aportacio"]').getByRole("listitem").filter({ hasText: text });
@@ -664,7 +663,7 @@ test.describe("«Aporta un refrany nou»", () => {
       await senseErrorsDAccessibilitat(page);
       await carregaVerificacio(page);
       await formulari.getByRole("button", { name: "Envia", exact: true }).click();
-      await expect(page.getByRole("status").filter({ hasText: "Revisarem el refrany" })).toBeFocused();
+      await expect(page.getByRole("status").filter({ hasText: MISSATGE_EXIT })).toBeFocused();
 
       await entraAlPanell(page);
       const element = page.locator('[data-cua="aportacio"]').getByRole("listitem").filter({ hasText: text });

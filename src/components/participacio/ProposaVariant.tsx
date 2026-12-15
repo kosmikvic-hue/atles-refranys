@@ -1,6 +1,5 @@
 "use client";
 
-import { MISSATGES_VARIANT } from "@/domini/participacio";
 import { CampDita } from "./CampDita";
 import { FormulariParticipacio, LLICENCIA } from "./FormulariParticipacio";
 import type { AccioParticipacio } from "./FormulariParticipacio";
@@ -25,7 +24,6 @@ export function ProposaVariant({
       clauLloc={clauLloc}
       accioAntibots="variant"
       ocults={{ dita: ditaId }}
-      gracies={MISSATGES_VARIANT.rebut}
       finalitat="revisar la variant i, si s’accepta, publicar-la de manera anònima, amb el poble si l’indiques"
       cessio={
         <>
