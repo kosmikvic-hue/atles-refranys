@@ -18,6 +18,14 @@ type Estat = (ResultatEnviament & { intent: number }) | null;
 
 export type ErrorDe = (camp: CampFormulari) => string | null;
 
+function esResultat(r: unknown): r is ResultatEnviament {
+  if (typeof r !== "object" || r === null || !("estat" in r)) return false;
+  return r.estat === "rebut" || r.estat === "error";
+}
+
+export const MISSATGE_FALLADA =
+  "No hem pogut enviar la teva aportació. Comprova la connexió, recarrega la pàgina i torna-hi.";
+
 export const LLICENCIA = "https://creativecommons.org/licenses/by-sa/4.0/deed.ca";
 
 /**
@@ -50,10 +58,16 @@ export function FormulariParticipacio({
 }) {
   const [edat, setEdat] = useState(false);
   const [llicencia, setLlicencia] = useState(false);
-  const [resultat, envia, enviant] = useActionState<Estat, FormData>(
-    async (previ, dades) => ({ ...(await accio(previ, dades)), intent: (previ?.intent ?? 0) + 1 }),
-    null,
-  );
+  const [resultat, envia, enviant] = useActionState<Estat, FormData>(async (previ, dades) => {
+    const intent = (previ?.intent ?? 0) + 1;
+    try {
+      const r: unknown = await accio(previ, dades);
+      if (esResultat(r)) return { ...r, intent };
+    } catch {
+      return { estat: "error", missatge: MISSATGE_FALLADA, intent };
+    }
+    return { estat: "error", missatge: MISSATGE_FALLADA, intent };
+  }, null);
 
   if (resultat?.estat === "rebut") {
     return (
@@ -132,6 +146,11 @@ export function FormulariParticipacio({
         Pots exercir els teus drets a {RESPONSABLE.correu}.{" "}
         <Link href="/privacitat">Més informació a la política de privacitat</Link>.
       </p>
+      <noscript>
+        <p className={estils.error} role="alert">
+          Per enviar el formulari cal tenir el JavaScript activat. Activa’l, recarrega la pàgina i torna-hi.
+        </p>
+      </noscript>
       <VerificacioAntirobots key={resultat?.intent ?? 0} clauLloc={clauLloc} accio={accioAntibots} />
       <div aria-live="polite" className={estils.estat}>
         {enviant ? <p>Enviant…</p> : null}
