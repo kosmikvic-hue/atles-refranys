@@ -36,7 +36,7 @@ export interface PoblacioPreparada {
 
 export interface AliesPreparat {
   alies: string;
-  llengua: "es" | "fr" | "it";
+  llengua: "ca" | "es" | "fr" | "it";
   font_descripcio: string | null;
   llicencia: string | null;
 }
@@ -252,6 +252,40 @@ function poblacionsDeLaTaula(files: Fila[]): { poblacions: PoblacioPreparada[]; 
   return { poblacions, repetits: files.length - poblacions.length };
 }
 
+function completaAlguer(poblacions: PoblacioPreparada[]): void {
+  const alguer = poblacions.find((p) => p.id_font === "pob-baa85116cb" && p.codi_oficial === "090003");
+  if (!alguer) return;
+  alguer.nom_ca = "l'Alguer";
+  alguer.territori = "alguer";
+  alguer.lat = 40.558;
+  alguer.lon = 8.3193;
+  alguer.coord_font = "wikidata";
+  alguer.notes = "Nom català i coordenades (Wikidata Q166282) completats.";
+  const aliesNous: AliesPreparat[] = [
+    {
+      alies: "l'Alguer",
+      llengua: "ca",
+      font_descripcio: "Wikidata Q166282 (noms català i italià de l'Alguer)",
+      llicencia: "CC0 1.0",
+    },
+    {
+      alies: "Alguer",
+      llengua: "ca",
+      font_descripcio: "Wikidata Q166282 (noms català i italià de l'Alguer)",
+      llicencia: "CC0 1.0",
+    },
+  ];
+  for (const a of aliesNous) {
+    if (!alguer.alies.some((e) => e.alies === a.alies && e.llengua === a.llengua)) {
+      alguer.alies.push(a);
+    }
+  }
+  const nucli = poblacions.find((p) => p.id_font === "pob-e25f429651");
+  if (nucli && nucli.municipi_pare === null) {
+    nucli.municipi_pare = "l'Alguer";
+  }
+}
+
 function indexaPerNom(poblacions: readonly PoblacioPreparada[]): Map<string, PoblacioPreparada[]> {
   const index = new Map<string, PoblacioPreparada[]>();
   for (const p of poblacions) {
@@ -317,6 +351,7 @@ export function preparaDades(carpeta: string): DadesPreparades {
   const taula = llegeixCsv(carpeta, "poblacions_taula_v3.csv");
   const { poblacions, repetits } = poblacionsDeLaTaula(taula);
   classifica(poblacions, llegeixCsv(carpeta, "poblacions_classificacio.csv"));
+  completaAlguer(poblacions);
   const perNom = indexaPerNom(poblacions);
 
   const coordenades = new Map<string, { lat: number; lon: number }>();

@@ -226,4 +226,41 @@ describe("autocompletat de poblacions (cerca_poblacions)", () => {
       expect(await s.consulta("select * from public.cerca_poblacions('andorrans')")).toEqual([]);
     });
   });
+
+  it("troba l'Alguer amb totes les formes i el distingeix clarament de s'Alguer (Palamós)", async () => {
+    await enTransaccio("anon", null, async (s) => {
+      const cerca = async (text: string) =>
+        s.consulta<{ id: number; nom: string; comarca: string | null }>(
+          "select id, nom, comarca from public.cerca_poblacions($1)",
+          [text],
+        );
+
+      for (const consulta of ["l'Alguer", "L’Alguer", "Alguer", "Alghero"]) {
+        const resultat = await cerca(consulta);
+        expect(resultat[0]?.nom, `La cerca «${consulta}» ha de posar l'Alguer primer.`).toBe("l'Alguer");
+        expect(resultat[0]?.comarca, `La cerca «${consulta}» ha de mostrar Sardenya.`).toBe("Sardenya");
+      }
+
+      const ambAlguer = await cerca("Alguer");
+      const sAlguer = ambAlguer.find((r) => r.nom === "s'Alguer");
+      expect(sAlguer?.comarca).toContain("Palamós");
+
+      const resum = await s.consulta<{
+        slug: string;
+        nom_ca: string;
+        territori: string;
+        lat: number | null;
+        lon: number | null;
+        n_on_es_diu: number;
+      }>(
+        "select slug, nom_ca, territori, lat, lon, n_on_es_diu from public.v_poblacions_resum where slug = 'l-alguer'",
+      );
+      expect(resum).toHaveLength(1);
+      expect(resum[0]?.nom_ca).toBe("l'Alguer");
+      expect(resum[0]?.territori).toBe("l'Alguer");
+      expect(resum[0]?.lat).toBeCloseTo(40.558, 2);
+      expect(resum[0]?.lon).toBeCloseTo(8.3193, 2);
+      expect(resum[0]?.n_on_es_diu).toBeGreaterThan(0);
+    });
+  });
 });

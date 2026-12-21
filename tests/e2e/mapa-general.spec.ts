@@ -58,3 +58,41 @@ test("en clicar un cercle, la finestra mostra el nom i l'enllaç a /lloc/<slug>"
   await expect(page).toHaveURL(new RegExp(`${href ?? ""}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(nom);
 });
+
+test("el requadre de l'Alguer mostra el punt i obre la finestra amb l'enllaç a /lloc/l-alguer", async ({
+  page,
+}) => {
+  await page.goto("/mapa");
+  await esperaElMapa(page);
+  const requadre = page.locator("[data-requadre-alguer]");
+  await expect(requadre).toBeVisible();
+  const puntsAlguer = z
+    .array(z.object({ x: z.number(), y: z.number(), slug: z.string() }))
+    .parse(
+      JSON.parse((await page.locator("[data-mapa-alguer]").getAttribute("data-punts-pantalla")) ?? "[]"),
+    );
+  const puntAlguer = puntsAlguer.find((p) => p.slug === "l-alguer");
+  expect(puntAlguer, "El punt de l'Alguer ha d'aparèixer dins el requadre de l'Alguer.").toBeDefined();
+
+  const canvasAlguer = page.locator("[data-mapa-alguer] canvas");
+  const caixa = await canvasAlguer.boundingBox();
+  if (!caixa || !puntAlguer) throw new Error("El requadre de l'Alguer no té mida.");
+  await page.mouse.click(caixa.x + puntAlguer.x, caixa.y + puntAlguer.y);
+
+  const finestra = page.getByRole("dialog", { name: "L'Alguer" });
+  await expect(finestra).toBeVisible();
+  const enllac = finestra.getByRole("link", { name: "Vegeu les dites d'aquest lloc" });
+  await expect(enllac).toHaveAttribute("href", "/lloc/l-alguer");
+  await enllac.click();
+  await expect(page).toHaveURL(/\/lloc\/l-alguer$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("L'Alguer");
+});
+
+test("MapaAtles enquadra correctament una dita amb punt a l'Alguer", async ({ page }) => {
+  const resposta = await page.goto("/dita/vq-50abfbc3f0");
+  expect(resposta?.status()).toBe(200);
+  await esperaElMapa(page);
+  const visibles = await page.locator("[data-estat]").getAttribute("data-punts-visibles");
+  expect(Number(visibles)).toBeGreaterThan(0);
+  await expect(page.getByRole("link", { name: "L'Alguer" })).toHaveAttribute("href", "/lloc/l-alguer");
+});

@@ -96,6 +96,11 @@
   margin: 0 auto;
   padding: var(--atles-pagina-marge-dalt) var(--space-5) 0;
 }
+@media (max-width: 23.99rem) {
+  .pagina {
+    padding-inline: var(--space-2);
+  }
+}
 @media (min-width: 56rem) {
   .capcaleraInterior {
     padding: var(--space-4) var(--space-8);

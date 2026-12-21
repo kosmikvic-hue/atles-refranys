@@ -113,3 +113,85 @@
   gap: var(--space-1);
   color: var(--foreground);
 }
+.requadreAlguer {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 2;
+  width: calc(var(--space-16) * 2);
+  height: calc(var(--space-12) * 2);
+  border: var(--marca-filet-gruix) solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--map-water);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.mapaAlguer {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.etiquetaAlguer {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--space-1);
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  cursor: pointer;
+}
+.finestraAlguer {
+  position: absolute;
+  top: calc(var(--space-4) + var(--space-12) * 2 + var(--space-2));
+  right: var(--space-4);
+  z-index: 3;
+  display: grid;
+  gap: var(--space-1);
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: var(--space-3);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+}
+.finestraAlguerCap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.tancaFinestra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--foreground);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+@media (min-width: 56rem) {
+  .requadreAlguer {
+    width: 24%;
+    min-width: calc(var(--space-16) * 2.5);
+    max-width: calc(var(--space-16) * 3.25);
+    height: 24%;
+    min-height: calc(var(--space-16) * 2);
+    max-height: calc(var(--space-16) * 2.5);
+  }
+  .finestraAlguer {
+    top: calc(var(--space-4) + var(--space-16) * 2.5 + var(--space-2));
+  }
+}

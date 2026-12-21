@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { agregaMapaGeneral, RADI_MAXIM_PX, RADI_MINIM_PX, radiDelPunt } from "@/domini/mapa-general";
+import {
+  agregaMapaGeneral,
+  puntDinsLimits,
+  puntsDinsLimits,
+  RADI_MAXIM_PX,
+  RADI_MINIM_PX,
+  radiDelPunt,
+} from "@/domini/mapa-general";
+import type { Limits } from "@/domini/mapa";
 
 const llocs = [
   { slug: "petit", nom: "Petit", lat: 41, lon: 2, nDites: 1 },
@@ -24,6 +32,20 @@ describe("agregació del mapa general", () => {
   it("compta els llocs de la capa sense coordenades, sense comptar els que no són de la capa", () => {
     expect(agregaMapaGeneral(llocs).senseCoordenades).toBe(2);
     expect(agregaMapaGeneral([]).senseCoordenades).toBe(0);
+  });
+});
+
+describe("filtre del requadre de l'Alguer", () => {
+  const requadreAlguer: Limits = [7.9, 40.25, 9, 41];
+
+  it("inclou l'Alguer (Sardenya) i exclou punts de la península o s'Alguer de Palamós", () => {
+    const alguer = { slug: "l-alguer", nom: "l'Alguer", lat: 40.558, lon: 8.3193, nDites: 6 };
+    const sAlguer = { slug: "s-alguer", nom: "s'Alguer", lat: 41.8641, lon: 3.1518, nDites: 1 };
+    const barcelona = { slug: "barcelona", nom: "Barcelona", lat: 41.3851, lon: 2.1734, nDites: 20 };
+
+    expect(puntDinsLimits(alguer, requadreAlguer)).toBe(true);
+    expect(puntDinsLimits(sAlguer, requadreAlguer)).toBe(false);
+    expect(puntsDinsLimits([barcelona, alguer, sAlguer], requadreAlguer)).toEqual([alguer]);
   });
 });
 

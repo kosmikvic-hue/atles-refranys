@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { llegeixCsv } from "@/importacio/csv";
+import { preparaDades } from "@/importacio/prepara";
 import { enTransaccio, pool } from "./suport";
 import type { Sessio } from "./suport";
 
@@ -209,9 +209,9 @@ describe("A2: «publica» exclou les despectives a l'esquema", () => {
 
 describe("Poblacions sense nom català (Estrateg, 7-12-2026, 22.36)", () => {
   it("es mostren amb el nom oficial de la font; sense cap nom, no surten a la vista pública", async () => {
-    const csv = llegeixCsv(resolve("dades/font"), "poblacions_taula_v3.csv");
-    const buides = csv.filter((f) => (f["nom_ca"] ?? "").trim() === "");
-    const ambOficial = buides.filter((f) => (f["nom_font"] ?? "").trim() !== "").length;
+    const preparades = preparaDades(resolve("dades/font")).poblacions;
+    const buides = preparades.filter((p) => p.nom_ca.trim() === "");
+    const ambOficial = buides.filter((p) => (p.nom_font ?? "").trim() !== "").length;
     const { rows } = await pool.query<{
       buides: string;
       amb_oficial: string;

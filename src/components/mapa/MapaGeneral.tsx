@@ -2,8 +2,9 @@
 
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import Link from "next/link";
 import { useCallback, useState } from "react";
-import { RADI_MAXIM_PX, RADI_MINIM_PX } from "@/domini/mapa-general";
+import { puntsDinsLimits, RADI_MAXIM_PX, RADI_MINIM_PX } from "@/domini/mapa-general";
 import type { PuntGeneral } from "@/domini/mapa-general";
 import { nomPresentat } from "@/domini/llocs";
 import { llegeixLimits } from "@/domini/mapa";
@@ -37,7 +38,12 @@ function finestraDelPunt(punt: PuntGeneral): HTMLElement {
   return contingut;
 }
 
-function pintaPunts(mapa: maplibregl.Map, estil: CSSStyleDeclaration, punts: readonly PuntGeneral[]) {
+function pintaPunts(
+  mapa: maplibregl.Map,
+  estil: CSSStyleDeclaration,
+  punts: readonly PuntGeneral[],
+  maxim: number,
+) {
   const midaArrel = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   for (const c of mapa.getStyle().layers) {
     if (c.type === "background")
@@ -56,8 +62,7 @@ function pintaPunts(mapa: maplibregl.Map, estil: CSSStyleDeclaration, punts: rea
       })),
     },
   });
-  const maxim = punts.reduce((m, p) => Math.max(m, p.nDites), 1);
-  const escala = (RADI_MAXIM_PX - RADI_MINIM_PX) / Math.sqrt(maxim);
+  const escala = (RADI_MAXIM_PX - RADI_MINIM_PX) / Math.sqrt(Math.max(maxim, 1));
   mapa.addLayer({
     id: CAPA_PUNTS,
     type: "circle",
@@ -77,9 +82,25 @@ function pintaPunts(mapa: maplibregl.Map, estil: CSSStyleDeclaration, punts: rea
   });
 }
 
+function llegeixPuntDePropietats(propietats: Record<string, unknown>): PuntGeneral {
+  return {
+    slug: String(propietats["slug"]),
+    nom: String(propietats["nom"]),
+    nDites: Number(propietats["n"]),
+    lat: 0,
+    lon: 0,
+  };
+}
+
 export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
-  const [estat, setEstat] = useState<Estat>("carregant");
-  const [puntsVisibles, setPuntsVisibles] = useState<number | null>(null);
+  const [estatPrincipal, setEstatPrincipal] = useState<Estat>("carregant");
+  const [estatRequadre, setEstatRequadre] = useState<Estat>("carregant");
+  const [visiblesPrincipal, setVisiblesPrincipal] = useState<number | null>(null);
+  const [visiblesRequadre, setVisiblesRequadre] = useState<number>(0);
+  const [puntRequadreObert, setPuntRequadreObert] = useState<PuntGeneral | null>(null);
+  const [puntPrincipalAlguer, setPuntPrincipalAlguer] = useState<PuntGeneral | null>(null);
+
+  const maxim = punts.reduce((m, p) => Math.max(m, p.nDites), 1);
 
   const contenidor = useCallback(
     (node: HTMLDivElement | null) => {
@@ -100,12 +121,12 @@ export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
       mapa.getCanvas().tabIndex = -1;
       mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       mapa.on("load", () => {
-        pintaPunts(mapa, estil, punts);
+        pintaPunts(mapa, estil, punts, maxim);
         const enAcabarDePintar = () => {
           mapa.off("idle", enAcabarDePintar);
           const visibles = mapa.queryRenderedFeatures({ layers: [CAPA_PUNTS] });
 
-          setPuntsVisibles(visibles.length);
+          setVisiblesPrincipal(visibles.length);
           node.dataset["puntsPantalla"] = JSON.stringify(
             punts.flatMap((p) => {
               const { x, y } = mapa.project([p.lon, p.lat]);
@@ -115,39 +136,133 @@ export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
                 : [{ x: Math.round(x), y: Math.round(y), slug: p.slug }];
             }),
           );
-          setEstat("carregat");
+          setEstatPrincipal("carregat");
         };
         mapa.on("idle", enAcabarDePintar);
       });
       mapa.on("error", () => {
-        if (!mapa.isStyleLoaded()) setEstat("error");
+        if (!mapa.isStyleLoaded()) setEstatPrincipal("error");
       });
       mapa.on("click", CAPA_PUNTS, (e) => {
         const propietats = e.features?.[0]?.properties;
         if (!propietats) return;
-        const punt = {
-          slug: String(propietats["slug"]),
-          nom: String(propietats["nom"]),
-          nDites: Number(propietats["n"]),
-          lat: 0,
-          lon: 0,
-        };
-        const posicio = e.lngLat;
+        setPuntRequadreObert(null);
         new maplibregl.Popup({ closeButton: true, focusAfterOpen: true })
-          .setLngLat(posicio)
-          .setDOMContent(finestraDelPunt(punt))
+          .setLngLat(e.lngLat)
+          .setDOMContent(finestraDelPunt(llegeixPuntDePropietats(propietats)))
           .addTo(mapa);
       });
       return () => {
         mapa.remove();
       };
     },
-    [punts],
+    [punts, maxim],
   );
 
+  const contenidorRequadre = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return;
+      const estil = getComputedStyle(node);
+      const requadre = llegeixLimits(llegeixToken(estil, "--marca-map-inset-bbox"));
+      const puntsRequadre = requadre ? puntsDinsLimits(punts, requadre) : [];
+      setPuntPrincipalAlguer(puntsRequadre[0] ?? null);
+      const mapa = new maplibregl.Map({
+        container: node,
+        style: ESTIL_BASE,
+        ...(requadre ? { bounds: requadre } : {}),
+        locale: { ...TEXTOS_MAPLIBRE, "Map.Title": "Requadre de l'Alguer (Sardenya)" },
+        attributionControl: false,
+        interactive: false,
+        keyboard: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+      mapa.getCanvas().tabIndex = -1;
+      mapa.on("load", () => {
+        pintaPunts(mapa, estil, puntsRequadre, maxim);
+        const enAcabarDePintar = () => {
+          mapa.off("idle", enAcabarDePintar);
+          const visibles = mapa.queryRenderedFeatures({ layers: [CAPA_PUNTS] });
+          setVisiblesRequadre(visibles.length);
+          node.dataset["puntsPantalla"] = JSON.stringify(
+            puntsRequadre.flatMap((p) => {
+              const { x, y } = mapa.project([p.lon, p.lat]);
+              return mapa.queryRenderedFeatures(mapa.project([p.lon, p.lat]), { layers: [CAPA_PUNTS] })
+                .length === 0
+                ? []
+                : [{ x: Math.round(x), y: Math.round(y), slug: p.slug }];
+            }),
+          );
+          setEstatRequadre("carregat");
+        };
+        mapa.on("idle", enAcabarDePintar);
+      });
+      mapa.on("error", () => {
+        if (!mapa.isStyleLoaded()) setEstatRequadre("error");
+      });
+      mapa.on("click", CAPA_PUNTS, (e) => {
+        const propietats = e.features?.[0]?.properties;
+        if (!propietats) return;
+        setPuntRequadreObert(llegeixPuntDePropietats(propietats));
+      });
+      return () => {
+        mapa.remove();
+      };
+    },
+    [punts, maxim],
+  );
+
+  const estat: Estat =
+    estatPrincipal === "error"
+      ? "error"
+      : estatPrincipal === "carregat" && estatRequadre !== "carregant"
+        ? "carregat"
+        : "carregant";
+  const puntsVisibles = visiblesPrincipal === null ? undefined : visiblesPrincipal + visiblesRequadre;
+
   return (
-    <div className={estils.marcMapa} data-estat={estat} data-punts-visibles={puntsVisibles ?? undefined}>
+    <div className={estils.marcMapa} data-estat={estat} data-punts-visibles={puntsVisibles}>
       <div ref={contenidor} className={estils.mapa} data-mapa-general="" />
+      <div className={estils.requadreAlguer} data-requadre-alguer="">
+        <div ref={contenidorRequadre} className={estils.mapaAlguer} data-mapa-alguer="" />
+        {puntPrincipalAlguer ? (
+          <button
+            type="button"
+            className={estils.etiquetaAlguer}
+            aria-expanded={puntRequadreObert !== null}
+            onClick={() => {
+              setPuntRequadreObert((actual) => (actual ? null : puntPrincipalAlguer));
+            }}
+          >
+            L’Alguer
+          </button>
+        ) : (
+          <span className={estils.etiquetaAlguer}>L’Alguer</span>
+        )}
+      </div>
+      {puntRequadreObert ? (
+        <div className={estils.finestraAlguer} role="dialog" aria-label={nomPresentat(puntRequadreObert.nom)}>
+          <div className={estils.finestraAlguerCap}>
+            <strong>{nomPresentat(puntRequadreObert.nom)}</strong>
+            <button
+              type="button"
+              className={estils.tancaFinestra}
+              aria-label="Tanca"
+              onClick={() => {
+                setPuntRequadreObert(null);
+              }}
+            >
+              ×
+            </button>
+          </div>
+          <p>
+            {String(puntRequadreObert.nDites)} {puntRequadreObert.nDites === 1 ? "dita" : "dites"}
+          </p>
+          <Link href={`/lloc/${encodeURIComponent(puntRequadreObert.slug)}`}>
+            Vegeu les dites d&apos;aquest lloc
+          </Link>
+        </div>
+      ) : null}
       {estat === "error" ? (
         <p className={estils.error} role="status">
           No hem pogut carregar el mapa.

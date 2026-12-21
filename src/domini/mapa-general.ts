@@ -1,3 +1,5 @@
+import type { Limits } from "./mapa";
+
 export interface LlocResum {
   slug: string;
   nom: string;
@@ -29,6 +31,15 @@ export function agregaMapaGeneral(llocs: readonly LlocResum[]): MapaGeneral {
   );
   punts.sort((a, b) => b.nDites - a.nDites || a.slug.localeCompare(b.slug));
   return { punts, senseCoordenades: capa.length - punts.length };
+}
+
+export function puntDinsLimits(punt: Pick<PuntGeneral, "lat" | "lon">, limits: Limits): boolean {
+  const [oest, sud, est, nord] = limits;
+  return punt.lon >= oest && punt.lon <= est && punt.lat >= sud && punt.lat <= nord;
+}
+
+export function puntsDinsLimits(punts: readonly PuntGeneral[], limits: Limits): PuntGeneral[] {
+  return punts.filter((p) => puntDinsLimits(p, limits));
 }
 
 export const RADI_MINIM_PX = 5;
