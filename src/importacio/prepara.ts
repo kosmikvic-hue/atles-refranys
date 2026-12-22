@@ -286,6 +286,36 @@ function completaAlguer(poblacions: PoblacioPreparada[]): void {
   }
 }
 
+const PARLARS_A_LLOC_REAL: Readonly<Record<string, string>> = {
+  "ll-balearic": "ll-illesbalears",
+  "ll-mallorqui": "ll-mallorca",
+  "ll-menorqui": "ll-menorca",
+  "ll-rossellones": "ll-rossello",
+};
+
+function normalitzaParlars(llocAPoblacio: Map<string, PoblacioPreparada>): void {
+  const balears = llocAPoblacio.get("ll-illesbalears");
+  if (balears) {
+    for (const alies of ["Illes Balears", "Balears"]) {
+      if (!balears.alies.some((e) => e.alies === alies && e.llengua === "ca")) {
+        balears.alies.push({
+          alies,
+          llengua: "ca",
+          font_descripcio: "Noms catalans de les Illes Balears",
+          llicencia: "CC BY-SA 4.0",
+        });
+      }
+    }
+  }
+  for (const [parlarId, destiId] of Object.entries(PARLARS_A_LLOC_REAL)) {
+    const parlar = llocAPoblacio.get(parlarId);
+    const desti = llocAPoblacio.get(destiId);
+    if (!parlar || !desti) continue;
+    parlar.classificacio = "no_es_lloc";
+    llocAPoblacio.set(parlarId, desti);
+  }
+}
+
 function indexaPerNom(poblacions: readonly PoblacioPreparada[]): Map<string, PoblacioPreparada[]> {
   const index = new Map<string, PoblacioPreparada[]>();
   for (const p of poblacions) {
@@ -426,6 +456,8 @@ export function preparaDades(carpeta: string): DadesPreparades {
     }
     llocAPoblacio.set(camp(l, "lloc_id"), poblacio);
   }
+
+  normalitzaParlars(llocAPoblacio);
 
   const prioritaris = new Map<string, Fila>();
   for (const f of llegeixCsv(carpeta, "prioritaris_primera_llista_revisat_v3.csv"))

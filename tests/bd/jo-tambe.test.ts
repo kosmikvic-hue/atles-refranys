@@ -263,4 +263,85 @@ describe("autocompletat de poblacions (cerca_poblacions)", () => {
       expect(resum[0]?.n_on_es_diu).toBeGreaterThan(0);
     });
   });
+
+  it("exclou totes les àrees dialectals de cerca_poblacions i troba Illes Balears per «Balears» i «Illes Balears»", async () => {
+    await enTransaccio("anon", null, async (s) => {
+      const areasAAutocompletat = await s.consulta<{ id: number }>(
+        "select id from public.v_poblacions_autocompletat where tipus = 'area_dialectal'",
+      );
+      expect(areasAAutocompletat).toEqual([]);
+
+      const noms = async (text: string) =>
+        (await s.consulta<{ nom: string }>("select nom from public.cerca_poblacions($1)", [text])).map(
+          (f) => f.nom,
+        );
+
+      const prohibits = new Set([
+        "baleàric",
+        "mallorquí",
+        "menorquí",
+        "rossellonès",
+        "català oriental",
+        "català occidental",
+      ]);
+
+      for (const q of [
+        "balear",
+        "mallorqu",
+        "menorqu",
+        "rossellon",
+        "catala",
+        "catala oriental",
+        "catala occidental",
+      ]) {
+        const res = await noms(q);
+        for (const nom of res) {
+          expect(prohibits.has(nom), `La cerca «${q}» no hauria de retornar l'àrea dialectal «${nom}».`).toBe(
+            false,
+          );
+        }
+      }
+
+      expect(await noms("Balears")).toContain("Illes Balears");
+      expect((await noms("Illes Balears"))[0]).toBe("Illes Balears");
+      expect((await noms("Mallorca"))[0]).toBe("Mallorca");
+      expect((await noms("Menorca"))[0]).toBe("Menorca");
+      expect(await noms("Rosselló")).toContain("Rosselló");
+    });
+  });
+
+  it("conserva les dites dels 4 parlars als seus llocs reals sense duplicats i retira els parlars de v_poblacions_resum", async () => {
+    await enTransaccio("anon", null, async (s) => {
+      const retirats = await s.consulta<{ slug: string }>(
+        "select slug from public.v_poblacions_resum where slug in ('balearic', 'mallorqui', 'menorqui', 'rossellones')",
+      );
+      expect(retirats).toEqual([]);
+
+      const ditesEnRetirats = await s.comAdmin<{ n: string }>(
+        `select count(*) as n
+         from public.dites_llocs dl
+         join public.poblacions p on p.id = dl.poblacio_id
+         where p.id_font in ('ll-balearic', 'll-mallorqui', 'll-menorqui', 'll-rossellones')`,
+      );
+      expect(ditesEnRetirats[0]?.n).toBe("0");
+
+      const totals = await s.comAdmin<{ id_font: string; n: string }>(
+        `select p.id_font, count(dl.id) as n
+         from public.poblacions p
+         left join public.dites_llocs dl on dl.poblacio_id = p.id
+         where p.id_font in (
+           'll-illesbalears', 'll-mallorca', 'll-menorca', 'll-rossello',
+           'll-catalaoccidental', 'll-catalaoriental'
+         )
+         group by p.id_font`,
+      );
+      const perId = new Map(totals.map((r) => [r.id_font, Number(r.n)]));
+      expect(perId.get("ll-illesbalears")).toBeGreaterThanOrEqual(31);
+      expect(perId.get("ll-mallorca")).toBeGreaterThanOrEqual(168);
+      expect(perId.get("ll-menorca")).toBeGreaterThanOrEqual(105);
+      expect(perId.get("ll-rossello")).toBeGreaterThanOrEqual(10);
+      expect(perId.get("ll-catalaoccidental")).toBeGreaterThanOrEqual(11);
+      expect(perId.get("ll-catalaoriental")).toBeGreaterThanOrEqual(15);
+    });
+  });
 });

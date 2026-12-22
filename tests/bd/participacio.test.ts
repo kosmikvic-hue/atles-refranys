@@ -792,6 +792,10 @@ describe("noms públics dels llocs (criteri del Curador, 14-12-2026)", () => {
       "select id_font, nom_public as nom, classificacio from public.poblacions where classificacio <> 'lloc' order by id_font",
     );
     expect(classificats).toEqual([
+      { id_font: "ll-balearic", nom: "baleàric", classificacio: "no_es_lloc" },
+      { id_font: "ll-mallorqui", nom: "mallorquí", classificacio: "no_es_lloc" },
+      { id_font: "ll-menorqui", nom: "menorquí", classificacio: "no_es_lloc" },
+      { id_font: "ll-rossellones", nom: "rossellonès", classificacio: "no_es_lloc" },
       { id_font: "pob-3e8d6f80f6", nom: "andorrans", classificacio: "no_es_lloc" },
       { id_font: "pob-67352990b3", nom: "càmping", classificacio: "per_verificar" },
     ]);

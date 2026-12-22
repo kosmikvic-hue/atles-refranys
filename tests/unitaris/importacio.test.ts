@@ -52,4 +52,17 @@ describe("preparació de les dades", () => {
     expect(manresa?.font).toBe("icgc_nomenclator_2020");
     expect(manresa?.comarca).toBe("Bages");
   });
+
+  it("redirigeix els 4 parlars amb lloc directe als seus llocs reals i assegura els àlies d'Illes Balears", () => {
+    const retirats = ["ll-balearic", "ll-mallorqui", "ll-menorqui", "ll-rossellones"];
+    for (const id of retirats) {
+      const p = dades.poblacions.find((x) => x.id_font === id);
+      expect(p?.classificacio, `El parlar ${id} ha de quedar classificat com a no_es_lloc.`).toBe("no_es_lloc");
+      expect(dades.ditesLlocs.filter((dl) => dl.poblacio === `viquidites|${id}`)).toEqual([]);
+    }
+    const balears = dades.poblacions.find((x) => x.id_font === "ll-illesbalears");
+    expect(balears?.alies.map((a) => a.alies)).toEqual(
+      expect.arrayContaining(["Illes Balears", "Balears"]),
+    );
+  });
 });
