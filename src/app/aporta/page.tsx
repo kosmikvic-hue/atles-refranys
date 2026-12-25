@@ -4,16 +4,18 @@ import { Molla } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { AportaRefrany } from "@/components/participacio/AportaRefrany";
 import { MISSATGES_REFRANY, textCercatPerAportar } from "@/domini/participacio";
+import { metadadesPagina } from "@/domini/seo";
 import { clauDeLlocTurnstile } from "@/servidor/participacio/config";
 import estils from "../pagines.module.css";
 import { aportaRefrany } from "./accions";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Aporta un refrany nou",
-  description: "Afegeix a l’Atles un refrany que dius i que encara no hi és.",
-};
+export const metadata: Metadata = metadadesPagina(
+  "/aporta",
+  "Aporta un refrany nou",
+  "Afegeix a l’Atles un refrany o una dita en català que dius i que encara no hi és, i indica on es diu.",
+);
 
 export default async function Aporta({
   searchParams,

@@ -1,0 +1,38 @@
+# Atles de refranys dels Països Catalans
+
+> L'Atles de refranys dels Països Catalans (https://atlesderefranys.cat) és un projecte de l'Associació KOSMIK que recull refranys i dites populars en català i els situa al mapa dels llocs on es diuen.
+
+## Què és
+
+Un atles en línia, en català, per explorar refranys i dites populars: cercar-los per paraula, per tema o per significat, veure al mapa on es diuen i consultar la fitxa de cada refrany i de cada lloc. El públic hi pot participar indicant on es diu un refrany («Jo també ho dic»), proposant-ne variants, aportant-ne el significat o enviant refranys nous, que es revisen abans de publicar-se.
+
+## Responsable
+
+Associació KOSMIK.
+
+## Abast territorial
+
+Els Països Catalans: Catalunya, el País Valencià, les Illes Balears, la Catalunya Nord, la Franja de Ponent, Andorra i l'Alguer.
+
+## Volum de dades
+
+Més d'11.400 refranys i dites populars en català.
+
+## Font i llicència
+
+La font base de les dites és Viquidites (https://ca.wikiquote.org/), amb llicència Creative Commons Reconeixement-CompartirIgual 4.0 Internacional (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/. Les aportacions de la comunitat es publiquen amb la mateixa llicència.
+
+## Pàgines principals
+
+- [Inici](https://atlesderefranys.cat/): presentació, dita del dia, temes i llocs amb més dites.
+- [Mapa](https://atlesderefranys.cat/mapa): mapa general dels llocs on es diuen refranys i dites.
+- [Cerca](https://atlesderefranys.cat/cerca): cerca de refranys i dites per text (paràmetre `q`) o per tema (paràmetre `tema`).
+- [Aporta un refrany](https://atlesderefranys.cat/aporta): formulari per enviar refranys que encara no són a l'Atles.
+- [Donacions](https://atlesderefranys.cat/donacions): com ajudar el projecte.
+- [Privacitat i galetes](https://atlesderefranys.cat/privacitat): informació sobre privacitat.
+- Fitxes de refrany: https://atlesderefranys.cat/dita/{id}
+- Pàgines de lloc: https://atlesderefranys.cat/lloc/{nom-del-lloc} (per exemple, https://atlesderefranys.cat/lloc/l-alguer)
+
+## Com citar
+
+Atles de refranys dels Països Catalans, Associació KOSMIK, https://atlesderefranys.cat. Dades base de Viquidites, CC BY-SA 4.0.

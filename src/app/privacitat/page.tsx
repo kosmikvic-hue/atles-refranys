@@ -9,10 +9,15 @@ import {
   RESPONSABLE,
   TURNSTILE_AL_NAVEGADOR,
 } from "@/domini/privacitat";
+import { metadadesPagina } from "@/domini/seo";
 import estils from "../pagines.module.css";
 
 export const metadata: Metadata = {
-  title: "Privacitat i galetes",
+  ...metadadesPagina(
+    "/privacitat",
+    "Privacitat i galetes",
+    "Informació sobre privacitat, galetes i verificació antirobots de l'Atles de refranys dels Països Catalans.",
+  ),
   robots: { index: false, follow: false },
 };
 

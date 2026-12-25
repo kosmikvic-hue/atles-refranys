@@ -315,7 +315,7 @@ export async function errorsPublicacio(obte: Obtenidor, opcions: OpcionsPublicac
   const html = await primera.text();
   const estatic = /["'](\/_next\/static\/[^"']+\.(?:js|css))["']/.exec(html)?.[1];
   if (estatic === undefined) return [...errors, "No s'ha trobat cap fitxer de /_next/static a la portada."];
-  for (const ruta of [estatic, "/marca/favicon-32.png"]) {
+  for (const ruta of [estatic, "/favicon-32.png"]) {
     const resposta = await obte(ruta);
     if (resposta.status !== 200) errors.push(`${ruta} respon ${String(resposta.status)} en lloc de 200.`);
     errors.push(...errorsCapcaleres(resposta.headers, ruta, false, opcions.hostNetlifyApp === true));

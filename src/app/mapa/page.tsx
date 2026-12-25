@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pagina } from "@/components/marc/Marc";
 import { MapaGeneral } from "@/components/mapa/MapaGeneral";
 import { agregaMapaGeneral } from "@/domini/mapa-general";
+import { metadadesPagina } from "@/domini/seo";
 import { formatNombre } from "@/domini/text";
 import { ditesDelLloc, lloc, llocsDelMapaGeneral } from "@/servidor/consultes";
 import estils from "../pagines.module.css";
@@ -9,10 +10,11 @@ import mapa from "./mapa-general.module.css";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Mapa general",
-  description: "Mapa dels llocs on es diuen les dites i els refranys, segons Viquidites.",
-};
+export const metadata: Metadata = metadadesPagina(
+  "/mapa",
+  "Mapa general",
+  "Mapa dels llocs dels Països Catalans on es diuen els refranys i les dites en català, amb les Illes Balears i l'Alguer.",
+);
 
 export default async function PaginaMapa() {
   const { punts, senseCoordenades } = agregaMapaGeneral(await llocsDelMapaGeneral());

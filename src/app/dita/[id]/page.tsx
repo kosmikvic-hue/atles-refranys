@@ -11,6 +11,7 @@ import { DIALEGS } from "@/components/participacio/dialegs";
 import { JoTambeHoDic } from "@/components/participacio/JoTambeHoDic";
 import { ObreDialeg } from "@/components/participacio/ObreDialeg";
 import { ProposaVariant } from "@/components/participacio/ProposaVariant";
+import { metadadesPagina } from "@/domini/seo";
 import { formatNombre } from "@/domini/text";
 import { fitxaDita } from "@/servidor/consultes";
 import { clauDeLlocTurnstile } from "@/servidor/participacio/config";
@@ -37,10 +38,11 @@ async function carrega(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const fitxa = await carrega(id);
-  return {
-    title: fitxa.text,
-    description: `${fitxa.text} On es diu i què vol dir. Font: ${fitxa.deLaComunitat ? "aportació de la comunitat" : "Viquidites"} (CC BY-SA 4.0).`,
-  };
+  return metadadesPagina(
+    `/dita/${encodeURIComponent(id)}`,
+    fitxa.text,
+    `${fitxa.text} On es diu i què vol dir. Font: ${fitxa.deLaComunitat ? "aportació de la comunitat" : "Viquidites"} (CC BY-SA 4.0).`,
+  );
 }
 
 export default async function FitxaDeRefrany({ params, searchParams }: Props) {

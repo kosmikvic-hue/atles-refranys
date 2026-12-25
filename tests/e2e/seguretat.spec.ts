@@ -156,7 +156,7 @@ test("(1) els fitxers estàtics (/_next/static i public/) porten les capçaleres
         .find((u) => new URL(u).pathname.startsWith("/_next/static/")) ?? null,
   );
   expect(estatic, "No s'ha trobat cap fitxer de /_next/static a la portada.").not.toBeNull();
-  for (const ruta of [estatic ?? "", "/marca/favicon-32.png"]) {
+  for (const ruta of [estatic ?? "", "/favicon-32.png"]) {
     const resposta = await request.get(ruta);
     expect(resposta.status(), ruta).toBe(200);
     comprovaCapcaleres(resposta.headers(), ruta);

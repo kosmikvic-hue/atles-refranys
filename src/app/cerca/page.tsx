@@ -6,13 +6,21 @@ import { SiluetaTerritori } from "@/components/comuns/IconesAtles";
 import { LlistaDites } from "@/components/dites/LlistaDites";
 import { Pagina } from "@/components/marc/Marc";
 import { nomPresentat, resumDelLloc } from "@/domini/llocs";
+import { metadadesPagina } from "@/domini/seo";
 import { formatNombre } from "@/domini/text";
 import { categoria, categoriesPrincipals, cercaDites, llocsAmbMesDites } from "@/servidor/consultes";
 import estils from "../pagines.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Cerca", robots: { index: false } };
+export const metadata: Metadata = {
+  ...metadadesPagina(
+    "/cerca",
+    "Cerca",
+    "Cerca refranys i dites populars en català per paraula, per tema o per significat a l'Atles de refranys dels Països Catalans.",
+  ),
+  robots: { index: false },
+};
 
 function primer(valor: string | string[] | undefined): string {
   return (Array.isArray(valor) ? valor[0] : valor)?.trim().slice(0, 200) ?? "";

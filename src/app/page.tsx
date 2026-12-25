@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { EnllacBoto } from "@/components/comuns/Comuns";
 import { IconaTema, SiluetaTerritori } from "@/components/comuns/IconesAtles";
+import { DadesEstructurades } from "@/components/marc/DadesEstructurades";
 import { Pagina } from "@/components/marc/Marc";
 import { TargetesXifres } from "@/components/xifres/TargetesXifres";
 import { PARAGRAF_BENVINGUDA, TITOL_BENVINGUDA } from "@/domini/benvinguda";
 import { nomPresentat, resumDelLloc } from "@/domini/llocs";
+import { metadadesPortada } from "@/domini/seo";
 import { formatNombre } from "@/domini/text";
 import { targetesXifres } from "@/domini/xifres";
 import { categoriesPrincipals, ditaDelDia, llocsAmbMesDites } from "@/servidor/consultes";
@@ -15,7 +17,7 @@ import estils from "./pagines.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: { absolute: "Dites i refranys dels Països Catalans" } };
+export const metadata: Metadata = metadadesPortada();
 
 function avuiAMadrid(): string {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
@@ -30,6 +32,7 @@ export default async function Inici() {
   ]);
   return (
     <Pagina>
+      <DadesEstructurades />
       <div className={estils.blocs}>
         <div className={estils.heroGraella}>
           <section className={estils.benvinguda} aria-labelledby="titol-benvinguda">

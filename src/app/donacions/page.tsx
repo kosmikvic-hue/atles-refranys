@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { EnllacBoto } from "@/components/comuns/Comuns";
 import { Pagina } from "@/components/marc/Marc";
 import { VARIABLE_ENLLAC_PAYPAL } from "@/domini/donacions";
+import { metadadesPagina } from "@/domini/seo";
 import { enllacPaypal } from "@/servidor/donacions";
 import estils from "../pagines.module.css";
 
-export const metadata: Metadata = { title: "Donacions" };
+export const metadata: Metadata = metadadesPagina(
+  "/donacions",
+  "Donacions",
+  "Ajuda amb una donació l'Associació KOSMIK a mantenir i fer créixer l'Atles de refranys dels Països Catalans.",
+);
 
 export default function Donacions() {
   const paypal = enllacPaypal();

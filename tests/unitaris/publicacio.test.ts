@@ -69,7 +69,7 @@ function lloc(opcions: OpcionsLloc = {}): Obtenidor {
         ),
       );
     }
-    if (ruta.startsWith("/_next/static/") || ruta.startsWith("/marca/"))
+    if (ruta.startsWith("/_next/static/") || ruta.startsWith("/marca/") || ruta === "/favicon-32.png")
       return Promise.resolve(new Response("x", { headers: capcaleres() }));
     return Promise.resolve(new Response("no", { status: 404 }));
   };

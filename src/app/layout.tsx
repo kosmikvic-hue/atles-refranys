@@ -7,6 +7,7 @@ import "@/estil/marca/marca.css";
 import "@/estil/base.css";
 import { TargetaDonacio } from "@/components/donacions/TargetaDonacio";
 import { Capcalera, Peu, SaltaAlContingut } from "@/components/marc/Marc";
+import { DESCRIPCIO_PORTADA, IMATGE_OG, NOM_LLOC, TITOL_PORTADA, URL_LLOC } from "@/domini/seo";
 
 const lora = Lora({
   subsets: ["latin", "latin-ext"],
@@ -24,19 +25,46 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(URL_LLOC),
   title: {
-    default: "Dites i refranys dels Països Catalans",
-    template: "%s · Dites i refranys dels Països Catalans",
+    default: TITOL_PORTADA,
+    template: `%s · ${NOM_LLOC}`,
   },
-  description: "Cerca refranys en català i mira al mapa on es diuen. Dades de Viquidites (CC BY-SA 4.0).",
+  description: DESCRIPCIO_PORTADA,
+  applicationName: NOM_LLOC,
   icons: {
     icon: [
-      { url: "/marca/favicon.svg", type: "image/svg+xml" },
-      { url: "/marca/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
     ],
-    apple: "/marca/apple-touch-icon.png",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  manifest: "/marca/site.webmanifest",
+  manifest: "/site.webmanifest",
+  openGraph: {
+    type: "website",
+    locale: "ca_ES",
+    siteName: NOM_LLOC,
+    url: "/",
+    title: TITOL_PORTADA,
+    description: DESCRIPCIO_PORTADA,
+    images: [
+      {
+        url: IMATGE_OG,
+        width: 1200,
+        height: 630,
+        alt: "Atles de refranys dels Països Catalans — mapa i recull de més d’11.400 dites en català",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITOL_PORTADA,
+    description: DESCRIPCIO_PORTADA,
+    images: [IMATGE_OG],
+  },
 };
 
 export default async function Arrel({ children }: { children: ReactNode }) {
