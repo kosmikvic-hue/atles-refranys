@@ -1,26 +1,35 @@
 .molla ol {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
   font-size: var(--text-sm);
-  font-style: italic;
   color: var(--muted-foreground);
+}
+.molla li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.molla a {
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.molla a:hover {
+  color: var(--foreground);
+  text-decoration: underline;
 }
 .molla li + li::before {
   content: "›";
-  margin-right: var(--space-2);
-}
-.molla a {
-  color: inherit;
+  color: var(--muted-foreground);
 }
 .xips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-6);
   padding: 0;
   list-style: none;
 }
@@ -28,16 +37,19 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  color: var(--primary);
-  border: var(--marca-filet-gruix) solid var(--primary);
+  padding: 0 var(--space-4);
+  background: var(--card);
+  color: var(--foreground);
+  border: var(--marca-filet) solid var(--border);
   border-radius: var(--radius-full);
-  font-family: var(--marca-font-rotul);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
   font-size: var(--text-sm);
-  letter-spacing: var(--marca-rotul-espaiat);
-  text-transform: uppercase;
   text-decoration: none;
+}
+.xip:hover {
+  border-color: var(--primary);
+  color: var(--accent);
 }
 .pestanyes {
   display: flex;
@@ -45,8 +57,10 @@
   margin: 0 0 var(--atles-pestanyes-marge-baix);
   padding: var(--atles-pestanyes-farciment);
   list-style: none;
-  background: var(--secondary);
+  background: var(--card);
+  border: var(--marca-filet) solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 .pestanyes li {
   flex: 1;
@@ -56,25 +70,29 @@
   align-items: center;
   justify-content: center;
   min-height: var(--target-min);
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  color: var(--foreground);
+  color: var(--muted-foreground);
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   text-align: center;
   text-decoration: none;
 }
+.pestanya:hover {
+  color: var(--foreground);
+}
 .pestanya[aria-current="page"] {
-  background: var(--background);
-  font-weight: var(--weight-bold);
-  outline: var(--marca-filet-gruix) solid var(--foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: var(--weight-semibold);
 }
 .titolRotul {
-  font-family: var(--marca-font-rotul);
+  font-family: var(--font-sans);
   font-weight: var(--weight-bold);
-  font-size: var(--text-base);
+  font-size: var(--text-xs);
   letter-spacing: var(--marca-rotul-espaiat);
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--accent);
   margin-bottom: var(--space-3);
 }
 .boto {
@@ -83,19 +101,29 @@
   justify-content: center;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-6);
-  border: var(--marca-filet-gruix) solid var(--primary);
+  border: var(--marca-filet) solid var(--primary);
   border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-foreground);
-  font-family: var(--marca-font-rotul);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-sm);
-  letter-spacing: var(--marca-rotul-espaiat);
   text-align: center;
   text-decoration: none;
-  text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+.boto:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
 }
 .botoSecundari {
   background: var(--card);
-  color: var(--primary);
+  color: var(--foreground);
+  border-color: var(--primary);
+}
+.botoSecundari:hover {
+  background: var(--background);
+  border-color: var(--accent);
+  color: var(--foreground);
 }

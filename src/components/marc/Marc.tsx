@@ -18,13 +18,18 @@ export function Capcalera() {
       <div className={estils.capcaleraInterior}>
         <Link className={estils.marca} href="/">
           <Image
-            src="/marca/logo-horitzontal-fosc.svg"
-            alt="Dites i refranys dels Països Catalans: inici"
-            width={670}
-            height={160}
+            className={estils.simbolMarca}
+            src="/marca/simbol-clar.svg"
+            alt=""
+            width={36}
+            height={36}
             unoptimized
             preload
           />
+          <span className={estils.marcaText}>
+            <span className={estils.marcaTitol}>Atles de refranys</span>
+            <span className={estils.marcaSub}>dels Països Catalans</span>
+          </span>
         </Link>
         <nav aria-label="Principal">
           <ul className={estils.menu}>

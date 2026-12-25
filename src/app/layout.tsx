@@ -1,12 +1,27 @@
 import type { Metadata } from "next";
+import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
-import "@/estil/marca/fonts.css";
 import "@/estil/marca/tokens.css";
 import "@/estil/marca/marca.css";
 import "@/estil/base.css";
 import { TargetaDonacio } from "@/components/donacions/TargetaDonacio";
 import { Capcalera, Peu, SaltaAlContingut } from "@/components/marc/Marc";
+
+const lora = Lora({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-lora",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -29,7 +44,7 @@ export default async function Arrel({ children }: { children: ReactNode }) {
   // una pàgina estàtica no pot portar el nonce i la CSP amb «strict-dynamic» en bloquejaria els scripts.
   await headers();
   return (
-    <html lang="ca">
+    <html lang="ca" className={`${lora.variable} ${plusJakarta.variable}`}>
       <body>
         <SaltaAlContingut />
         <Capcalera />

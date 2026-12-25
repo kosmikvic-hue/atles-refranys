@@ -6,25 +6,16 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
-/*
-  Alçades derivades dels tokens de marca (no són valors nous):
-  - capçalera = logotip + marge superior i inferior + filet doble de sota;
-  - sostre del mapa = alçada visible (svh) menys la capçalera, descomptant el marc del mapa,
-    perquè tot el mapa càpiga a la pantalla (Estrateg, 7-12-2026);
-  - alçada del mapa = --map-height (65 %) o --map-height-desktop (70 %), com a mínim
-    --map-min-height (20 rem), però mai més que el sostre: si 20 rem i el sostre xoquen
-    (mòbil en horitzontal), mana el sostre (Estrateg, 7-12-2026).
-*/
 :root {
   --atles-capcalera-alcada: calc(
-    max(var(--marca-capcalera-logo), var(--target-min)) + 2 * var(--space-3) + 3 * var(--marca-filet)
+    max(var(--marca-capcalera-logo), var(--target-min)) + 2 * var(--space-3) + var(--marca-filet)
   );
   --atles-mapa-marc: calc(2 * var(--space-2) + 2 * var(--marca-filet));
   --atles-mapa-sostre: calc(100svh - var(--atles-capcalera-alcada) - var(--atles-mapa-marc));
   --atles-mapa-alcada: min(max(var(--map-height), var(--map-min-height)), var(--atles-mapa-sostre));
 
-  --atles-pagina-marge-dalt: var(--space-4);
-  --atles-rosa-mida: calc(var(--space-16) * 2);
+  --atles-pagina-marge-dalt: var(--space-6);
+  --atles-rosa-mida: calc(var(--space-16) * 1.4);
   --atles-fitxa-titol-mida: var(--marca-refrany-mida-mobil);
   --atles-fitxa-titol-marge-dalt: var(--space-1);
   --atles-fitxa-titol-marge-baix: var(--space-4);
@@ -36,7 +27,7 @@ html {
 @media (min-width: 56rem) {
   :root {
     --atles-capcalera-alcada: calc(
-      max(var(--marca-capcalera-logo-gran), var(--target-min)) + 2 * var(--space-4) + 3 * var(--marca-filet)
+      max(var(--marca-capcalera-logo-gran), var(--target-min)) + 2 * var(--space-4) + var(--marca-filet)
     );
     --atles-mapa-alcada: min(max(var(--map-height-desktop), var(--map-min-height)), var(--atles-mapa-sostre));
   }
@@ -44,12 +35,15 @@ html {
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--atles-paper-base);
+  background-image: var(--atles-fons-topografic);
+  background-size: var(--atles-fons-topografic-mida);
+  color: var(--atles-ink);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
 }
 h1,
 h2,
@@ -58,7 +52,7 @@ p {
   margin: 0;
 }
 a {
-  color: var(--primary);
+  color: var(--atles-terracotta);
   text-underline-offset: var(--space-1);
 }
 :focus-visible {
@@ -74,23 +68,14 @@ a {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
-/* A mòbil estret el menú passa a una segona fila sota el logotip (logotip + «Cerca» + «Donacions» no hi caben). */
 @media (max-width: 27rem) {
   :root {
     --atles-capcalera-alcada: calc(
       max(var(--marca-capcalera-logo), var(--target-min)) + var(--target-min) + var(--space-2) + 2 *
-        var(--space-3) + 3 * var(--marca-filet)
+        var(--space-3) + var(--marca-filet)
     );
   }
 }
-/*
-  Mòbil en horitzontal (Estrateg, 7-12-2026, 22.36): el títol i les pestanyes de la fitxa es fan
-  compactes i, a la fitxa, el sostre del mapa descompta també el bloc de sobre (marge de la pàgina, ruta,
-  títol, recompte, marges i pestanyes), perquè el mapa SENCER càpiga a la primera pantalla. Els botons de
-  participació (`data-bloc="participa"`) van a la dreta de la ruta i només sumen alçada si superen la d'aquesta; el seu text d'ajuda és només per a lectors de pantalla. Les mides
-  surten dels tokens de marca; les línies comptades són les del contingut actual (1 línia de títol
-  i 1 de recompte): la prova e2e «el mapa sencer cap a la primera pantalla» detecta si canvien.
-*/
 @media (orientation: landscape) and (max-height: 30rem) {
   :root {
     --atles-fitxa-titol-mida: var(--text-lg);
@@ -108,7 +93,7 @@ a {
         var(--atles-fitxa-titol-marge-dalt) + var(--atles-fitxa-titol-mida) * var(--leading-tight) +
         var(--atles-fitxa-titol-marge-baix) + var(--text-sm) * var(--leading-normal) +
         var(--atles-recompte-marge-baix) + var(--atles-fitxa-mapa-marge-dalt) + var(--target-min) + 2 *
-        var(--atles-pestanyes-farciment) + var(--atles-pestanyes-marge-baix)
+        var(--atles-pestanyes-farciment) + 2 * var(--marca-filet) + var(--atles-pestanyes-marge-baix)
     );
   }
   [data-pagina="fitxa"] {

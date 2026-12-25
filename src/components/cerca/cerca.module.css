@@ -1,11 +1,17 @@
 .formulari {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: var(--space-4) 0 var(--space-8);
+  padding: var(--space-5);
+  background: var(--card);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 .etiqueta {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
+  color: var(--foreground);
 }
 .fila {
   display: flex;
@@ -15,28 +21,31 @@
   flex: 1;
   min-width: 0;
   min-height: var(--control-height);
-  padding: 0 var(--space-3);
-  border: var(--marca-filet-gruix) solid var(--input);
+  padding: 0 var(--space-4);
+  border: var(--marca-filet) solid var(--input);
   border-radius: var(--radius-md);
-  background: var(--card);
+  background: var(--background);
   color: var(--foreground);
   font: inherit;
 }
 .boto {
   min-height: var(--control-height);
   padding: 0 var(--space-6);
-  border: 0;
+  border: var(--marca-filet) solid var(--primary);
   border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-foreground);
-  font-family: var(--marca-font-rotul);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-sm);
-  letter-spacing: var(--marca-rotul-espaiat);
-  text-transform: uppercase;
   cursor: pointer;
 }
+.boto:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
 .ajuda {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--muted-foreground);
 }

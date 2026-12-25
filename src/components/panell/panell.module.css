@@ -7,13 +7,18 @@
   display: grid;
   gap: var(--space-3);
   margin-top: var(--space-4);
+  padding: var(--space-5);
+  background: var(--card);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 .formulari input {
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
-  border: var(--marca-filet-gruix) solid var(--input);
+  border: var(--marca-filet) solid var(--input);
   border-radius: var(--radius-md);
-  background: var(--card);
+  background: var(--background);
   color: var(--foreground);
   font: inherit;
   min-width: 0;
@@ -25,28 +30,36 @@
   justify-content: center;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-6);
-  border: var(--marca-filet-gruix) solid var(--primary);
+  border: var(--marca-filet) solid var(--primary);
   border-radius: var(--radius-md);
-  font-family: var(--marca-font-rotul);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-sm);
-  letter-spacing: var(--marca-rotul-espaiat);
-  text-transform: uppercase;
   cursor: pointer;
 }
 .boto {
   background: var(--primary);
   color: var(--primary-foreground);
 }
+.boto:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
 .botoSecundari {
   background: var(--card);
-  color: var(--primary);
+  color: var(--foreground);
+}
+.botoSecundari:hover {
+  background: var(--background);
+  border-color: var(--accent);
 }
 .avis,
 .alerta {
   margin: var(--space-4) 0;
   padding: var(--space-3) var(--space-4);
-  border-left: var(--space-1) solid var(--success);
+  border-left: var(--marca-marc-gruix) solid var(--success);
+  border-radius: var(--radius-sm);
   background: var(--success-muted);
 }
 .alerta {
@@ -69,21 +82,24 @@
   list-style: none;
 }
 .element {
-  padding: var(--space-4);
-  border: var(--marca-filet-gruix) solid var(--border);
+  padding: var(--space-5);
+  border: var(--marca-filet) solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
+  box-shadow: var(--shadow-sm);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .etiqueta {
-  font-family: var(--marca-font-rotul);
-  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   letter-spacing: var(--marca-rotul-espaiat);
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--accent);
 }
 .dita {
+  font-family: var(--font-display);
   font-style: italic;
   margin: var(--space-2) 0;
 }
@@ -92,7 +108,7 @@
 }
 .data {
   margin-top: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--muted-foreground);
 }
 .accions {

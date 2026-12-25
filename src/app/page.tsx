@@ -35,14 +35,14 @@ export default async function Inici() {
             className={estils.rosa}
             src="/marca/simbol-clar.svg"
             alt=""
-            width={120}
-            height={120}
+            width={90}
+            height={90}
             unoptimized
           />
-          <h1 id="titol-benvinguda" className={estils.titol}>
+          <h1 id="titol-benvinguda" className={estils.titolHero}>
             {TITOL_BENVINGUDA}
           </h1>
-          <p>{PARAGRAF_BENVINGUDA}</p>
+          <p className={estils.paragrafHero}>{PARAGRAF_BENVINGUDA}</p>
           <div className={estils.botons}>
             <EnllacBoto href="/mapa">Explora el mapa</EnllacBoto>
             <EnllacBoto href="/cerca" secundari>
@@ -56,11 +56,11 @@ export default async function Inici() {
 
         <TargetesXifres targetes={targetesXifres(xifres)} />
 
-        <section className={estils.estret} aria-labelledby="titol-del-dia">
+        <section aria-labelledby="titol-del-dia">
           {delDia ? (
             <div className={estils.destacat}>
               <h2 id="titol-del-dia" className={estils.etiqueta}>
-                Refrany del dia
+                ✦ Refrany del dia
               </h2>
               <p>
                 <Link className={estils.refranyDelDia} href={`/dita/${delDia.id}`}>
@@ -70,20 +70,30 @@ export default async function Inici() {
               {delDia.nota_font ? (
                 <p className={estils.nota}>Nota de Viquidites: {delDia.nota_font}</p>
               ) : null}
+              <div className={estils.destacatPeu}>
+                <Link className={estils.enllacFitxa} href={`/dita/${delDia.id}`}>
+                  Obre la fitxa →
+                </Link>
+              </div>
             </div>
           ) : null}
         </section>
 
         <section aria-labelledby="titol-temes">
-          <h2 id="titol-temes" className={estils.titolSeccio}>
-            Explora per temes
-          </h2>
+          <div className={estils.capSeccio}>
+            <h2 id="titol-temes" className={estils.titolSeccio}>
+              Explora per temes
+            </h2>
+            <Link className={estils.enllacSeccio} href="/cerca">
+              Cerca per temes →
+            </Link>
+          </div>
           <ul className={estils.graellaTemes}>
             {temes.map((t) => (
               <li key={t.slug}>
                 <Link className={estils.tema} href={`/cerca?tema=${t.slug}`}>
                   <strong>{t.nom}</strong>
-                  <span>{formatNombre(t.n_dites)} dites i variants</span>
+                  <span className={estils.xifraTabular}>{formatNombre(t.n_dites)} dites i variants</span>
                 </Link>
               </li>
             ))}
@@ -91,15 +101,20 @@ export default async function Inici() {
         </section>
 
         <section aria-labelledby="titol-llocs">
-          <h2 id="titol-llocs" className={estils.titolSeccio}>
-            Llocs amb més dites
-          </h2>
+          <div className={estils.capSeccio}>
+            <h2 id="titol-llocs" className={estils.titolSeccio}>
+              Llocs amb més dites
+            </h2>
+            <Link className={estils.enllacSeccio} href="/mapa">
+              Obre el mapa general →
+            </Link>
+          </div>
           <ul className={estils.graellaTemes}>
             {llocs.map((l) => (
               <li key={l.slug}>
                 <Link className={estils.tema} href={`/lloc/${l.slug}`}>
                   <strong>{nomPresentat(l.nom_ca)}</strong>
-                  <span>
+                  <span className={estils.xifraTabular}>
                     {resumDelLloc(
                       formatNombre(l.n_on_es_diu),
                       l.n_sobre_lloc > 0 ? formatNombre(l.n_sobre_lloc) : null,

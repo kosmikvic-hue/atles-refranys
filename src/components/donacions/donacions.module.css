@@ -1,20 +1,40 @@
 .contenidor {
   max-width: var(--container);
-  margin: var(--space-10) auto 0;
+  margin: var(--space-12) auto 0;
   padding: 0 var(--space-5);
 }
 .targeta {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  background: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-6);
+  background: var(--card);
   border: var(--marca-filet) solid var(--border);
+  border-left: var(--marca-marc-gruix) solid var(--accent);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.targeta > p {
+  flex: 1 1 var(--tema-card-min-width);
+  color: var(--muted-foreground);
 }
 .titol {
+  flex: 1 1 100%;
   font-family: var(--font-display);
   font-size: var(--text-xl);
+  color: var(--foreground);
+}
+.targeta a {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
+.targeta a:hover {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--card);
 }
 @media (min-width: 56rem) {
   .contenidor {
@@ -23,6 +43,6 @@
 }
 @media (max-width: 30rem) {
   .targeta a {
-    justify-self: stretch;
+    width: 100%;
   }
 }

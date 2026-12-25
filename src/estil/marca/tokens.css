@@ -1,69 +1,83 @@
-/* «Dites i refranys dels Països Catalans» — tokens de l'Atles · IDENTITAT DEFINITIVA «Rosa dels vents» (tria de Daniel, 7-12-2026).
-   FONT DE VERITAT dels colors, tipografies, radis i ombres de tota l'aplicació. Mateixos noms i estructura que el tokens.css
-   de l'UX (versió completa de les 19.15; l'UX el va convertir a les 20.05 en un fitxer d'importació d'aquesta identitat);
-   aquí només s'han sobreescrit els valors de marca. Els valors que no són de marca (espais, mides, mides del mapa) són els de l'UX.
-   Per canviar la marca editeu NOMÉS aquest fitxer i marca.css i executeu scripts/executa-tot.sh.
-   Ordre de càrrega: fonts.css, tokens.css, marca.css. Comprovació amb l'UX: scripts/sincronitza-tokens-ux.py.
-   Contrast WCAG 2.2 AA: scripts/verifica-contrast.py (text ≥ 4,5:1; elements no textuals ≥ 3:1). */
+/* «Dites i refranys dels Països Catalans» — tokens de l'Atles · Redisseny v2.0 (estil cartogràfic editorial, 25-12-2026).
+   FONT DE VERITAT dels colors, tipografies, radis, ombres i mides de tota l'aplicació.
+   Tots els colors i mides dels components surten d'aquí i de marca.css. */
 :root {
-  /* Colors base (shadcn/ui) */
-  --background: #FFF4D6;
-  --foreground: #1A2350;
-  --card: #FFFDF5;
-  --card-foreground: #1A2350;
-  --popover: #FFFDF5;
-  --popover-foreground: #1A2350;
-  --primary: #1D46B8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E3EAFF;
-  --secondary-foreground: #1A2350;
-  --muted: #FCEBC2;
-  --muted-foreground: #3E4A7A;
-  --accent: #FFE08A;
-  --accent-foreground: #1A2350;
-  --destructive: #B3261E;
-  --destructive-foreground: #FFFFFF;
-  --border: #80703F;
-  --input: #55618F;
-  --ring: #1D46B8;
-  --ring-halo: #FFFFFF;
+  /* Paleta oficial obligatòria v2.0 */
+  --atles-paper-base: #F8F4EC;
+  --atles-card-ivory: #FFFDF9;
+  --atles-border: #E2D8C7;
+  --atles-gold: #B88330;
+  --atles-terracotta: #9B4228;
+  --atles-ink: #202428;
+  --atles-muted: #5E584F;
+  --atles-contour: #E9E1D2;
+
+  /* Detalls derivats de la paleta v2.0 */
+  --atles-gold-soft: rgba(184, 131, 48, 0.35);
+  --atles-capcalera-fons: rgba(248, 244, 236, 0.95);
+  --atles-fons-topografic: url("data:image/svg+xml,%3Csvg width='420' height='420' viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E9E1D2' stroke-width='1.15'%3E%3Cpath d='M0 70 Q 105 15 210 75 T 420 70' opacity='0.85'/%3E%3Cpath d='M0 102 Q 115 45 220 105 T 420 98' opacity='0.7'/%3E%3Cpath d='M0 140 Q 95 95 205 148 T 420 135' opacity='0.55'/%3E%3Cpath d='M0 230 Q 110 185 230 240 T 420 225' opacity='0.8'/%3E%3Cpath d='M0 265 Q 130 220 245 275 T 420 260' opacity='0.65'/%3E%3Cpath d='M0 345 Q 90 305 200 355 T 420 340' opacity='0.75'/%3E%3Cpath d='M60 0 Q 120 110 75 215 T 135 420' opacity='0.5'/%3E%3Cpath d='M280 0 Q 235 120 305 230 T 265 420' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
+  --atles-fons-topografic-mida: 460px 460px;
+
+  /* Colors semàntics mapejats a v2.0 (contrast WCAG 2.2 AA verificat >= 4.5:1) */
+  --background: var(--atles-paper-base);
+  --foreground: var(--atles-ink);
+  --card: var(--atles-card-ivory);
+  --card-foreground: var(--atles-ink);
+  --popover: var(--atles-card-ivory);
+  --popover-foreground: var(--atles-ink);
+  --primary: var(--atles-gold);
+  --primary-foreground: var(--atles-ink);
+  --secondary: var(--atles-paper-base);
+  --secondary-foreground: var(--atles-ink);
+  --muted: var(--atles-paper-base);
+  --muted-foreground: var(--atles-muted);
+  --accent: var(--atles-terracotta);
+  --accent-foreground: var(--atles-card-ivory);
+  --destructive: #9B2C20;
+  --destructive-foreground: var(--atles-card-ivory);
+  --border: var(--atles-border);
+  --input: var(--atles-muted);
+  --ring: var(--atles-terracotta);
+  --ring-halo: var(--atles-card-ivory);
 
   /* Estats (mai només color: sempre text o icona) */
-  --success: #0B6B3A;
-  --success-muted: #DCF3E5;
-  --warning: #8A4B00;
-  --warning-muted: #FFE9B8;
-  --info-muted: #E3EAFF;
-  --pending: #5A2FC2;
-  --pending-muted: #ECE5FF;
+  --success: #1B5E3A;
+  --success-muted: #E9F3EC;
+  --warning: #7C4408;
+  --warning-muted: #F9EEDB;
+  --info-muted: #F3ECE0;
+  --pending: #5B3A7A;
+  --pending-muted: #F2ECF8;
 
-  /* Mapa */
-  --map-bg: #FFFBEF;
-  --map-water: #8FD0DD;
-  --map-pin: #C8341A;
-  --map-pin-community-fill: #FFFFFF;
-  --map-pin-ring: #FFFFFF;
-  --map-label: #1A2350;
-  --map-overlay: #FFFDF5;
-  --backdrop: rgba(26, 35, 80, 0.55);
+  /* Mapa cartogràfic editorial */
+  --map-bg: #F3ECE0;
+  --map-water: #DCE6E3;
+  --map-pin: var(--atles-terracotta);
+  --map-pin-community-fill: var(--atles-card-ivory);
+  --map-pin-ring: var(--atles-card-ivory);
+  --map-label: var(--atles-ink);
+  --map-overlay: var(--atles-card-ivory);
+  --backdrop: rgba(32, 36, 40, 0.52);
 
   /* Tipografia */
-  --font-sans: "Alegreya", Georgia, "Times New Roman", serif;
-  --font-display: "Alegreya", Georgia, "Times New Roman", serif; /* text del refrany */
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-lora), "Lora", "Merriweather", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --text-sm: 1rem;        /* 16 px: mida mínima de qualsevol text */
-  --text-base: 1.125rem;  /* 18 px: cos de la web pública */
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 1.875rem;
-  --text-3xl: 2.25rem;
-  --text-refrany: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
-  --leading-tight: 1.25;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.375rem;
+  --text-refrany: clamp(1.5rem, 1.15rem + 1.4vw, 2.35rem);
+  --leading-tight: 1.22;
   --leading-normal: 1.55;
   --weight-normal: 400;
   --weight-medium: 500;
+  --weight-semibold: 600;
   --weight-bold: 700;
-  --admin-text-base: 1rem; /* panell: 16 px */
+  --admin-text-base: 1rem;
 
   /* Espais (escala de 4 px) */
   --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
@@ -71,33 +85,27 @@
   --space-12: 3rem; --space-16: 4rem;
 
   /* Radis */
-  --radius: 0.375rem;
+  --radius: 0.5rem;
   --radius-sm: calc(var(--radius) - 0.25rem);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 0.25rem);
+  --radius-lg: calc(var(--radius) + 0.125rem);
+  --radius-xl: calc(var(--radius) + 0.25rem);
   --radius-full: 999px;
 
   /* Mides funcionals */
-  --target-min: 44px;      /* objectiu tàctil recomanat (WCAG 2.5.5 AAA / 2.5.8 AA = 24 px) */
-  --control-height: 48px;
-  --container: 72rem;
-  --container-narrow: 44rem;
+  --target-min: 44px;
+  --control-height: 46px;
+  --container: 77.5rem;
+  --container-narrow: 50rem;
   --sidebar-width: 16rem;
-  /* Amplada mínima de cada targeta de tema a la pàgina d'inici (graella auto-fill):
-     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tema-card-min-width)), 1fr));
-     Dins --container (72rem) dona 4 columnes; al mòbil, 1 columna a tota amplada. */
   --tema-card-min-width: 16rem;
   --focus-width: 3px;
-  --shadow-sm: 0 1px 2px rgba(26,35,80,.12);
-  --shadow-md: 0 6px 18px rgba(26,35,80,.16);
+  --shadow-sm: 0 2px 10px rgba(94, 88, 79, 0.06);
+  --shadow-md: 0 6px 20px rgba(94, 88, 79, 0.11);
 
-  /* Mides del mapa — NORMA (Daniel, 7-12-2026): els mapes sempre han de ser grans.
-     S'aplica a tots els mapes de l'Atles («On es diu», «Dites sobre aquest lloc»,
-     pàgina de població, el futur mapa general i qualsevol altre), al mòbil i
-     a l'ordinador. Abans: aspect-ratio 4/3 i min-height 260 px (~292 px d'alt
-     a 390 px d'amplada, uns 35 vh). Ara: 65 vh al mòbil i 70 vh a l'ordinador. */
+  /* Mides del mapa — NORMA (Daniel, 7-12-2026): els mapes sempre han de ser grans. */
   --map-height: 65vh;
   --map-height-desktop: 70vh;
   --map-min-height: 20rem;
-  --map-aside-width: 22rem;
+  --map-aside-width: 23rem;
 }

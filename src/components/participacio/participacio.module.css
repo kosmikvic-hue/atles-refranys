@@ -7,23 +7,32 @@
   justify-content: center;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-6);
-  border: var(--marca-filet-gruix) solid var(--primary);
+  border: var(--marca-filet) solid var(--primary);
   border-radius: var(--radius-md);
-  font-family: var(--marca-font-rotul);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-sm);
-  letter-spacing: var(--marca-rotul-espaiat);
-  text-transform: uppercase;
   cursor: pointer;
 }
 .botoSecundari {
   background: var(--card);
-  color: var(--primary);
+  color: var(--foreground);
+}
+.botoSecundari:hover {
+  background: var(--background);
+  border-color: var(--accent);
 }
 .botoPrimari,
 .botoEnvia {
   background: var(--primary);
   color: var(--primary-foreground);
+  box-shadow: var(--shadow-sm);
+}
+.botoPrimari:hover,
+.botoEnvia:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
 }
 .botoEnvia:disabled {
   opacity: 0.6;
@@ -36,13 +45,14 @@
   min-width: 0;
 }
 .etiqueta {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
+  color: var(--foreground);
 }
 .text {
   width: 100%;
   min-height: calc(var(--control-height) * 2);
   padding: var(--space-2) var(--space-3);
-  border: var(--marca-filet-gruix) solid var(--input);
+  border: var(--marca-filet) solid var(--input);
   border-radius: var(--radius-md);
   background: var(--card);
   color: var(--foreground);
@@ -53,7 +63,7 @@
   border-color: var(--destructive);
 }
 .ajuda {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--muted-foreground);
 }
 .casella {
@@ -66,11 +76,11 @@
   flex-shrink: 0;
   width: var(--space-6);
   height: var(--space-6);
-  accent-color: var(--primary);
+  accent-color: var(--accent);
 }
 .error {
   color: var(--destructive);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 .estat:empty {
   display: none;
@@ -82,7 +92,8 @@
 }
 .avis {
   padding: var(--space-3);
-  border-left: var(--space-1) solid var(--primary);
+  border-left: var(--marca-marc-gruix) solid var(--primary);
+  border-radius: var(--radius-sm);
   background: var(--card);
   font-size: var(--text-sm);
 }
@@ -94,21 +105,20 @@
 .gracies {
   margin-top: var(--space-4);
   padding: var(--space-4);
-  border-left: var(--space-1) solid var(--success);
+  border-left: var(--marca-marc-gruix) solid var(--success);
+  border-radius: var(--radius-sm);
   background: var(--success-muted);
   color: var(--foreground);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 .botoEnllac {
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-2);
   border-color: transparent;
   background: none;
-  color: var(--primary);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: var(--space-1);
-  letter-spacing: normal;
-  text-transform: none;
   font-size: var(--text-base);
 }
 .participa {
@@ -121,7 +131,7 @@
   gap: var(--space-3);
 }
 .ajudaAccions {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--muted-foreground);
 }
 .dialeg {
@@ -129,9 +139,10 @@
   max-width: calc(100% - 2 * var(--space-2));
   padding: var(--space-5);
   border: var(--marca-filet-gruix) solid var(--primary);
-  border-radius: var(--radius-md);
-  background: var(--background);
+  border-radius: var(--radius-lg);
+  background: var(--card);
   color: var(--foreground);
+  box-shadow: var(--shadow-md);
 }
 .dialeg::backdrop {
   background: var(--backdrop);
