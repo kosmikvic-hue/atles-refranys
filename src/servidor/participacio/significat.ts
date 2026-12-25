@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { MISSATGES_ENVIAMENT, validaTextLliure } from "@/domini/participacio";
+import { MIDA_SIGNIFICAT, MISSATGES_ENVIAMENT, validaTextLliure } from "@/domini/participacio";
 import type { ResultatEnviament } from "@/domini/participacio";
 import { CAMPS_COMUNS, DEPENDENCIES_REALS, ID_DITA, envia, errorDeFormulari } from "./enviament";
 import type { DependenciesParticipacio, Formulari } from "./enviament";
@@ -17,7 +17,7 @@ export const FORMULARI_SIGNIFICAT: Formulari<
   esquema: z.strictObject({
     ...CAMPS_COMUNS,
     dita: z.string().regex(ID_DITA),
-    significat: z.string().max(4800),
+    significat: z.string().max(MIDA_SIGNIFICAT.bytesMaxims * 2),
   }),
   valida({ dita, significat }) {
     const text = validaTextLliure(significat);

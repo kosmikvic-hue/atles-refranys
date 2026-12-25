@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  MIDA_SIGNIFICAT,
   MISSATGES_ENVIAMENT,
   estatParticipacio,
   projecteDeLaUrl,
@@ -64,7 +65,7 @@ describe("validació del text lliure", () => {
   });
   it.each([
     ["curt", "Massa curt"],
-    ["llarg", "a".repeat(601)],
+    ["llarg", "a".repeat(1201)],
     ["sense-lletres", "1234567890 ... !!! ???"],
     ["caracters", `${bo}\u202e`],
     ["caracters", `${bo}\u0000`],
@@ -88,11 +89,31 @@ describe("validació del text lliure", () => {
   });
   it("compta caràcters i no bytes per al màxim, però limita també els bytes", () => {
     expect(validaTextLliure("à".repeat(600)).valid).toBe(true);
+    expect(validaTextLliure("à".repeat(1200)).valid).toBe(true);
+    expect(validaTextLliure("à".repeat(1201))).toEqual({ valid: false, motiu: "llarg" });
     expect(validaTextLliure("😀".repeat(600))).toEqual({ valid: false, motiu: "sense-lletres" });
-    expect(validaTextLliure("😀".repeat(601) + "a")).toEqual({ valid: false, motiu: "llarg" });
+    expect(validaTextLliure("😀".repeat(1201) + "a")).toEqual({ valid: false, motiu: "llarg" });
   });
   it("talla abans de les expressions regulars si l'entrada és desmesurada", () => {
     expect(validaTextLliure("a".repeat(100_000))).toEqual({ valid: false, motiu: "llarg" });
+  });
+  it("accepta 1.200 caràcters i en rebutja 1.201, amb el missatge del límit nou", () => {
+    expect(MIDA_SIGNIFICAT).toEqual({ minim: 15, maxim: 1200, bytesMaxims: 4800 });
+    const just = "a".repeat(1199) + "b";
+    expect(validaTextLliure(just)).toEqual({ valid: true, text: just });
+    expect(validaTextLliure(just + "c")).toEqual({ valid: false, motiu: "llarg" });
+    expect(MISSATGES_ENVIAMENT.text.llarg).toBe("El significat pot tenir com a màxim 1200 caràcters.");
+  });
+  it("conserva els salts de línia, els paràgrafs i les llistes amb guionets del significat", () => {
+    const ambParagrafs =
+      "Vol dir que cal tenir paciència.\r\n\r\nEs fa servir en dos casos:\r- quan algú té pressa;\n- quan algú s’equivoca.";
+    expect(validaTextLliure(ambParagrafs)).toEqual({
+      valid: true,
+      text: "Vol dir que cal tenir paciència.\n\nEs fa servir en dos casos:\n- quan algú té pressa;\n- quan algú s’equivoca.",
+    });
+    const llarg = "Primer paràgraf del significat.\n\n- " + "paraula ".repeat(120).trim();
+    expect(Array.from(llarg).length).toBeGreaterThan(600);
+    expect(validaTextLliure(llarg)).toEqual({ valid: true, text: llarg });
   });
   it("té un missatge en català per a cada motiu", () => {
     for (const missatge of Object.values(MISSATGES_ENVIAMENT.text))

@@ -227,7 +227,7 @@ describe("«Aporta el significat» (participacio.proposa_significat)", () => {
           JSON.stringify(d),
         ).toBe("invalid");
       expect(await proposa(s, ditaPublica, "Curt.")).toBe("invalid");
-      expect(await proposa(s, ditaPublica, "x".repeat(601))).toBe("invalid");
+      expect(await proposa(s, ditaPublica, "x".repeat(1201))).toBe("invalid");
       await s.comAdmin(`insert into auth.users (id, email) values ($1, 'mod@exemple.cat')`, [MODERADORA]);
       await s.comAdmin(`insert into public.perfils (id, rol, declara_14_anys) values ($1, 'admin', true)`, [
         MODERADORA,

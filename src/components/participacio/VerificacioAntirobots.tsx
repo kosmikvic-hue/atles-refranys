@@ -29,7 +29,7 @@ export function VerificacioAntirobots({ clauLloc, accio }: { clauLloc: string; a
       </p>
       <button
         type="button"
-        className={estils.botoSecundari}
+        className={estils.botoHuma}
         onClick={() => {
           setCarregada(true);
         }}

@@ -8,6 +8,7 @@ export const CAMP_TOKEN = "cf-turnstile-response";
 
 export function WidgetTurnstile({ clauLloc, accio }: { clauLloc: string; accio: string }) {
   const [error, setError] = useState(false);
+  const [verificat, setVerificat] = useState(false);
   const munta = useCallback(
     (node: HTMLDivElement | null) => {
       if (!node) return;
@@ -23,6 +24,15 @@ export function WidgetTurnstile({ clauLloc, accio }: { clauLloc: string; accio: 
               theme: "light",
               size: "flexible",
               "response-field-name": CAMP_TOKEN,
+              callback: () => {
+                if (viu) setVerificat(true);
+              },
+              "expired-callback": () => {
+                if (viu) setVerificat(false);
+              },
+              "error-callback": () => {
+                if (viu) setVerificat(false);
+              },
             });
         })
         .catch(() => {
@@ -38,6 +48,11 @@ export function WidgetTurnstile({ clauLloc, accio }: { clauLloc: string; accio: 
   return (
     <div className={estils.antibots} role="group" aria-label="Verificació antirobots (Cloudflare Turnstile)">
       <div ref={munta} data-turnstile="" />
+      {verificat ? (
+        <p className={estils.verificat} role="status" data-verificat="">
+          <span aria-hidden="true">✓</span> Verificat: ja pots prémer «Envia».
+        </p>
+      ) : null}
       {error ? (
         <p className={estils.error} role="alert">
           No s’ha pogut carregar la verificació antirobots. Recarrega la pàgina i torna-hi.

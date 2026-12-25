@@ -97,7 +97,7 @@ export default async function FitxaDeRefrany({ params, searchParams }: Props) {
           <TitolRotul id="titol-explicacio">Què vol dir?</TitolRotul>
           {fitxa.explicacio ? (
             <>
-              <p>{fitxa.explicacio.significat}</p>
+              <p className={estils.significat}>{fitxa.explicacio.significat}</p>
               {fitxa.explicacio.exempleUs ? (
                 <p className={estils.nota}>Exemple: {fitxa.explicacio.exempleUs}</p>
               ) : null}

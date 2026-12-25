@@ -62,7 +62,7 @@ export function estatParticipacio(c: ConfiguracioParticipacio): EstatParticipaci
   return { oberta: true, entorn: c.entorn };
 }
 
-export const MIDA_SIGNIFICAT = { minim: 15, maxim: 600, bytesMaxims: 2400 } as const;
+export const MIDA_SIGNIFICAT = { minim: 15, maxim: 1200, bytesMaxims: 4800 } as const;
 
 /** Text de la targeta d'èxit, igual per a tots els formularis de participació. */
 export const MISSATGE_EXIT =

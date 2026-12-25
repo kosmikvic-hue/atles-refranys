@@ -260,6 +260,9 @@
   font-variant-numeric: tabular-nums;
   margin-bottom: var(--atles-recompte-marge-baix);
 }
+.significat {
+  white-space: pre-line;
+}
 .explicacio {
   position: relative;
   background: var(--card);

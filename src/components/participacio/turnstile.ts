@@ -9,6 +9,9 @@ export interface OpcionsWidget {
   theme: "light";
   size: "flexible";
   "response-field-name": string;
+  callback?: (testimoni: string) => void;
+  "expired-callback"?: () => void;
+  "error-callback"?: () => void;
 }
 
 export interface ApiTurnstile {

@@ -105,6 +105,7 @@
 }
 .significat {
   font-size: var(--text-lg);
+  white-space: pre-line;
 }
 .data {
   margin-top: var(--space-2);
