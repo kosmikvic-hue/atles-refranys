@@ -3,7 +3,7 @@ import { Pagina } from "@/components/marc/Marc";
 import { MapaGeneral } from "@/components/mapa/MapaGeneral";
 import { agregaMapaGeneral } from "@/domini/mapa-general";
 import { formatNombre } from "@/domini/text";
-import { llocsDelMapaGeneral } from "@/servidor/consultes";
+import { ditesDelLloc, lloc, llocsDelMapaGeneral } from "@/servidor/consultes";
 import estils from "../pagines.module.css";
 import mapa from "./mapa-general.module.css";
 
@@ -16,11 +16,25 @@ export const metadata: Metadata = {
 
 export default async function PaginaMapa() {
   const { punts, senseCoordenades } = agregaMapaGeneral(await llocsDelMapaGeneral());
+  const destacat = [...punts].sort((a, b) => b.nDites - a.nDites)[0];
+  let panellInicial = null;
+  if (destacat) {
+    const detall = await lloc(destacat.slug);
+    if (detall) {
+      const dites = await ditesDelLloc(detall.id, "on_es_diu");
+      panellInicial = {
+        slug: detall.slug,
+        nom: detall.nom_ca,
+        nDites: detall.n_on_es_diu,
+        dites: dites.slice(0, 4).map((d) => ({ id: d.id, text: d.text })),
+      };
+    }
+  }
   return (
     <Pagina>
       <h1 className={estils.titol}>Mapa general</h1>
       <p className={estils.subtitol}>On es diuen les dites, segons Viquidites.</p>
-      <MapaGeneral punts={punts} />
+      <MapaGeneral punts={punts} panellInicial={panellInicial} />
       <section className={mapa.llegenda} aria-labelledby="titol-llegenda">
         <h2 id="titol-llegenda" className={estils.titolSeccio}>
           Llegenda

@@ -8,6 +8,7 @@ import { puntsDinsLimits, RADI_MAXIM_PX, RADI_MINIM_PX } from "@/domini/mapa-gen
 import type { PuntGeneral } from "@/domini/mapa-general";
 import { nomPresentat } from "@/domini/llocs";
 import { llegeixLimits } from "@/domini/mapa";
+import { formatNombre } from "@/domini/text";
 import { enPixels, llegeixToken } from "./tokens";
 import estils from "./mapa.module.css";
 
@@ -23,6 +24,13 @@ const TEXTOS_MAPLIBRE = {
 };
 
 type Estat = "carregant" | "carregat" | "error";
+
+export interface PanellLlocInicial {
+  slug: string;
+  nom: string;
+  nDites: number;
+  dites: readonly { id: string; text: string }[];
+}
 
 function finestraDelPunt(punt: PuntGeneral): HTMLElement {
   const contingut = document.createElement("div");
@@ -75,8 +83,8 @@ function pintaPunts(
         ["max", RADI_MINIM_PX, ["+", RADI_MINIM_PX, ["*", escala, ["sqrt", ["get", "n"]]]]],
       ],
       "circle-color": llegeixToken(estil, "--map-pin"),
-      "circle-opacity": 0.55,
-      "circle-stroke-color": llegeixToken(estil, "--map-pin"),
+      "circle-opacity": 0.65,
+      "circle-stroke-color": llegeixToken(estil, "--map-pin-ring"),
       "circle-stroke-width": enPixels(estil, "--marca-map-punt-vora", midaArrel),
     },
   });
@@ -92,15 +100,44 @@ function llegeixPuntDePropietats(propietats: Record<string, unknown>): PuntGener
   };
 }
 
-export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
+export function MapaGeneral({
+  punts,
+  panellInicial = null,
+}: {
+  punts: readonly PuntGeneral[];
+  panellInicial?: PanellLlocInicial | null;
+}) {
   const [estatPrincipal, setEstatPrincipal] = useState<Estat>("carregant");
   const [estatRequadre, setEstatRequadre] = useState<Estat>("carregant");
   const [visiblesPrincipal, setVisiblesPrincipal] = useState<number | null>(null);
   const [visiblesRequadre, setVisiblesRequadre] = useState<number>(0);
   const [puntRequadreObert, setPuntRequadreObert] = useState<PuntGeneral | null>(null);
   const [puntPrincipalAlguer, setPuntPrincipalAlguer] = useState<PuntGeneral | null>(null);
+  const [panell, setPanell] = useState<PanellLlocInicial | null>(panellInicial);
+  const [carregantPanell, setCarregantPanell] = useState(false);
 
   const maxim = punts.reduce((m, p) => Math.max(m, p.nDites), 1);
+
+  const seleccionaLloc = useCallback((punt: PuntGeneral) => {
+    setPanell({ slug: punt.slug, nom: punt.nom, nDites: punt.nDites, dites: [] });
+    setCarregantPanell(true);
+    void fetch(`/api/llocs/${encodeURIComponent(punt.slug)}/dites`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((dades: { lloc?: { slug: string; nom: string; nDites: number }; dites?: { id: string; text: string }[] } | null) => {
+        if (dades?.lloc && Array.isArray(dades.dites)) {
+          setPanell({
+            slug: dades.lloc.slug,
+            nom: dades.lloc.nom,
+            nDites: dades.lloc.nDites,
+            dites: dades.dites,
+          });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setCarregantPanell(false);
+      });
+  }, []);
 
   const contenidor = useCallback(
     (node: HTMLDivElement | null) => {
@@ -146,17 +183,19 @@ export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
       mapa.on("click", CAPA_PUNTS, (e) => {
         const propietats = e.features?.[0]?.properties;
         if (!propietats) return;
+        const punt = llegeixPuntDePropietats(propietats);
         setPuntRequadreObert(null);
+        seleccionaLloc(punt);
         new maplibregl.Popup({ closeButton: true, focusAfterOpen: true })
           .setLngLat(e.lngLat)
-          .setDOMContent(finestraDelPunt(llegeixPuntDePropietats(propietats)))
+          .setDOMContent(finestraDelPunt(punt))
           .addTo(mapa);
       });
       return () => {
         mapa.remove();
       };
     },
-    [punts, maxim],
+    [punts, maxim, seleccionaLloc],
   );
 
   const contenidorRequadre = useCallback(
@@ -203,13 +242,15 @@ export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
       mapa.on("click", CAPA_PUNTS, (e) => {
         const propietats = e.features?.[0]?.properties;
         if (!propietats) return;
-        setPuntRequadreObert(llegeixPuntDePropietats(propietats));
+        const punt = llegeixPuntDePropietats(propietats);
+        setPuntRequadreObert(punt);
+        seleccionaLloc(punt);
       });
       return () => {
         mapa.remove();
       };
     },
-    [punts, maxim],
+    [punts, maxim, seleccionaLloc],
   );
 
   const estat: Estat =
@@ -221,53 +262,104 @@ export function MapaGeneral({ punts }: { punts: readonly PuntGeneral[] }) {
   const puntsVisibles = visiblesPrincipal === null ? undefined : visiblesPrincipal + visiblesRequadre;
 
   return (
-    <div className={estils.marcMapa} data-estat={estat} data-punts-visibles={puntsVisibles}>
-      <div ref={contenidor} className={estils.mapa} data-mapa-general="" />
-      <div className={estils.requadreAlguer} data-requadre-alguer="">
-        <div ref={contenidorRequadre} className={estils.mapaAlguer} data-mapa-alguer="" />
-        {puntPrincipalAlguer ? (
-          <button
-            type="button"
-            className={estils.etiquetaAlguer}
-            aria-expanded={puntRequadreObert !== null}
-            onClick={() => {
-              setPuntRequadreObert((actual) => (actual ? null : puntPrincipalAlguer));
-            }}
-          >
-            L’Alguer
-          </button>
-        ) : (
-          <span className={estils.etiquetaAlguer}>L’Alguer</span>
-        )}
-      </div>
-      {puntRequadreObert ? (
-        <div className={estils.finestraAlguer} role="dialog" aria-label={nomPresentat(puntRequadreObert.nom)}>
-          <div className={estils.finestraAlguerCap}>
-            <strong>{nomPresentat(puntRequadreObert.nom)}</strong>
+    <div className={estils.graella}>
+      <div className={estils.marcMapa} data-estat={estat} data-punts-visibles={puntsVisibles}>
+        <div ref={contenidor} className={estils.mapa} data-mapa-general="" />
+        <div className={estils.requadreAlguer} data-requadre-alguer="">
+          <div ref={contenidorRequadre} className={estils.mapaAlguer} data-mapa-alguer="" />
+          {puntPrincipalAlguer ? (
             <button
               type="button"
-              className={estils.tancaFinestra}
-              aria-label="Tanca"
+              className={estils.etiquetaAlguer}
+              aria-expanded={puntRequadreObert !== null}
               onClick={() => {
-                setPuntRequadreObert(null);
+                setPuntRequadreObert((actual) => (actual ? null : puntPrincipalAlguer));
+                seleccionaLloc(puntPrincipalAlguer);
               }}
             >
-              ×
+              L’Alguer
             </button>
-          </div>
-          <p>
-            {String(puntRequadreObert.nDites)} {puntRequadreObert.nDites === 1 ? "dita" : "dites"}
-          </p>
-          <Link href={`/lloc/${encodeURIComponent(puntRequadreObert.slug)}`}>
-            Vegeu les dites d&apos;aquest lloc
-          </Link>
+          ) : (
+            <span className={estils.etiquetaAlguer}>L’Alguer</span>
+          )}
         </div>
-      ) : null}
-      {estat === "error" ? (
-        <p className={estils.error} role="status">
-          No hem pogut carregar el mapa.
-        </p>
-      ) : null}
+        {puntRequadreObert ? (
+          <div className={estils.finestraAlguer} role="dialog" aria-label={nomPresentat(puntRequadreObert.nom)}>
+            <div className={estils.finestraAlguerCap}>
+              <strong>{nomPresentat(puntRequadreObert.nom)}</strong>
+              <button
+                type="button"
+                className={estils.tancaFinestra}
+                aria-label="Tanca"
+                onClick={() => {
+                  setPuntRequadreObert(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <p>
+              {String(puntRequadreObert.nDites)} {puntRequadreObert.nDites === 1 ? "dita" : "dites"}
+            </p>
+            <Link href={`/lloc/${encodeURIComponent(puntRequadreObert.slug)}`}>
+              Vegeu les dites d&apos;aquest lloc
+            </Link>
+          </div>
+        ) : null}
+        {estat === "error" ? (
+          <p className={estils.error} role="status">
+            No hem pogut carregar el mapa.
+          </p>
+        ) : null}
+      </div>
+
+      <aside className={estils.costat} aria-label="Informació del lloc seleccionat">
+        {panell ? (
+          <>
+            <div className={estils.panellCap}>
+              <p className={estils.panellEtiqueta}>Lloc seleccionat · Capa «On es diu»</p>
+              <div className={estils.panellTitolFila}>
+                <h2 className={estils.titolLlista}>{nomPresentat(panell.nom)}</h2>
+                <span className={estils.panellRecompte}>
+                  {formatNombre(panell.nDites)} {panell.nDites === 1 ? "dita" : "dites"}
+                </span>
+              </div>
+              <p className={estils.nota}>Dites localitzades segons Viquidites i la comunitat.</p>
+            </div>
+
+            {carregantPanell ? (
+              <p className={estils.nota} role="status">
+                Carregant les dites…
+              </p>
+            ) : panell.dites.length > 0 ? (
+              <ul className={estils.panellDites}>
+                {panell.dites.map((d) => (
+                  <li key={d.id}>
+                    <Link className={estils.panellDitaCard} href={`/dita/${d.id}`}>
+                      <span>{d.text}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={estils.nota}>Obre la pàgina del lloc per consultar totes les dites registrades.</p>
+            )}
+
+            <Link className={estils.panellEnllacTotes} href={`/lloc/${encodeURIComponent(panell.slug)}`}>
+              Vegeu totes les dites de {nomPresentat(panell.nom)} →
+            </Link>
+          </>
+        ) : (
+          <p className={estils.nota}>Fes clic en un cercle del mapa per consultar-ne les dites.</p>
+        )}
+
+        <div className={estils.panellAporta}>
+          <p>
+            <strong>Tens un refrany del teu poble?</strong>
+          </p>
+          <Link href="/aporta">Afegeix-lo a l’Atles →</Link>
+        </div>
+      </aside>
     </div>
   );
 }

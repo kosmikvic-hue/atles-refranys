@@ -20,7 +20,7 @@ test("la benvinguda porta el text exacte, el logotip i els dos botons, sense cap
   const benvinguda = page.getByRole("region", { name: TITOL_BENVINGUDA });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITOL_BENVINGUDA);
   await expect(benvinguda.getByText(PARAGRAF_BENVINGUDA, { exact: true })).toBeVisible();
-  await expect(benvinguda.locator('img[src="/marca/simbol-clar.svg"]')).toBeVisible();
+  await expect(page.locator('img[src="/marca/mapa-portada.svg"]')).toBeVisible();
   await expect(benvinguda.getByRole("link", { name: "Cerca un refrany" })).toHaveAttribute("href", "/cerca");
   await expect(benvinguda.getByRole("link", { name: "Explora el mapa" })).toHaveAttribute("href", "/mapa");
   await expect(page.getByRole("dialog")).toHaveCount(0);

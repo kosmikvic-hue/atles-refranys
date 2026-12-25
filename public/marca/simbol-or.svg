@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="38" height="38" aria-hidden="true">
+  <circle cx="60" cy="60" r="46.4" fill="none" stroke="#B88330" stroke-width="1.6"/>
+  <circle cx="60" cy="60" r="41.5" fill="none" stroke="#B88330" stroke-width="0.9" opacity="0.7"/>
+  <path d="M60 60L84.6 35.4L54.7 54.7Z" fill="#B88330"/>
+  <path d="M60 60L84.6 35.4L65.3 65.3Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L84.6 84.6L65.3 54.7Z" fill="#B88330"/>
+  <path d="M60 60L84.6 84.6L54.7 65.3Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L35.4 84.6L65.3 65.3Z" fill="#B88330"/>
+  <path d="M60 60L35.4 84.6L54.7 54.7Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L35.4 35.4L54.7 65.3Z" fill="#B88330"/>
+  <path d="M60 60L35.4 35.4L65.3 54.7Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L60 4L50.5 60Z" fill="#9B4228"/>
+  <path d="M60 60L60 4L69.5 60Z" fill="#FFFDF9" stroke="#9B4228" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L116 60L60 50.5Z" fill="#B88330"/>
+  <path d="M60 60L116 60L60 69.5Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L60 116L69.5 60Z" fill="#B88330"/>
+  <path d="M60 60L60 116L50.5 60Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M60 60L4 60L60 69.5Z" fill="#B88330"/>
+  <path d="M60 60L4 60L60 50.5Z" fill="#FFFDF9" stroke="#B88330" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="6" fill="#9B4228" stroke="#FFFDF9" stroke-width="1.8"/>
+</svg>

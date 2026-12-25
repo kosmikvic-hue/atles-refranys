@@ -15,8 +15,19 @@
   /* Detalls derivats de la paleta v2.0 */
   --atles-gold-soft: rgba(184, 131, 48, 0.35);
   --atles-capcalera-fons: rgba(248, 244, 236, 0.95);
-  --atles-fons-topografic: url("data:image/svg+xml,%3Csvg width='420' height='420' viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E9E1D2' stroke-width='1.15'%3E%3Cpath d='M0 70 Q 105 15 210 75 T 420 70' opacity='0.85'/%3E%3Cpath d='M0 102 Q 115 45 220 105 T 420 98' opacity='0.7'/%3E%3Cpath d='M0 140 Q 95 95 205 148 T 420 135' opacity='0.55'/%3E%3Cpath d='M0 230 Q 110 185 230 240 T 420 225' opacity='0.8'/%3E%3Cpath d='M0 265 Q 130 220 245 275 T 420 260' opacity='0.65'/%3E%3Cpath d='M0 345 Q 90 305 200 355 T 420 340' opacity='0.75'/%3E%3Cpath d='M60 0 Q 120 110 75 215 T 135 420' opacity='0.5'/%3E%3Cpath d='M280 0 Q 235 120 305 230 T 265 420' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
+  --atles-fons-topografic: url("data:image/svg+xml,%3Csvg width='420' height='420' viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E2D8C7' stroke-width='1.2'%3E%3Cpath d='M0 70 Q 105 15 210 75 T 420 70' opacity='0.85'/%3E%3Cpath d='M0 102 Q 115 45 220 105 T 420 98' opacity='0.7'/%3E%3Cpath d='M0 140 Q 95 95 205 148 T 420 135' opacity='0.55'/%3E%3Cpath d='M0 230 Q 110 185 230 240 T 420 225' opacity='0.8'/%3E%3Cpath d='M0 265 Q 130 220 245 275 T 420 260' opacity='0.65'/%3E%3Cpath d='M0 345 Q 90 305 200 355 T 420 340' opacity='0.75'/%3E%3Cpath d='M60 0 Q 120 110 75 215 T 135 420' opacity='0.5'/%3E%3Cpath d='M280 0 Q 235 120 305 230 T 265 420' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
   --atles-fons-topografic-mida: 460px 460px;
+
+
+  /* Tokens d'il·lustració, icones i layout v2.0 */
+  --atles-silueta-farcit: #EFE6D5;
+  --atles-mapa-filtre: sepia(0.28) saturate(0.82) brightness(1.01) contrast(0.98);
+  --atles-icona-tema: 2.625rem;
+  --atles-icona-tema-svg: 1.5rem;
+  --atles-icona-territori: 2.625rem;
+  --atles-hero-gap: 2.5rem;
+  --atles-hero-h1: clamp(2.125rem, 1.5rem + 1.8vw, 2.85rem);
+  --atles-cerca-panell-ample: 23rem;
 
   /* Colors semàntics mapejats a v2.0 (contrast WCAG 2.2 AA verificat >= 4.5:1) */
   --background: var(--atles-paper-base);

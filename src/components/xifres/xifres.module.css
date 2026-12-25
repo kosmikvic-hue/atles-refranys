@@ -1,32 +1,36 @@
 .graella {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  max-width: var(--container-narrow);
-  margin: 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
   padding: 0;
   list-style: none;
-}
-.targeta {
-  display: grid;
-  gap: var(--space-1);
-  justify-items: center;
-  height: 100%;
-  padding: var(--space-5) var(--space-4);
   background: var(--card);
   border: var(--marca-filet) solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.graella li + li {
+  border-left: var(--marca-filet) solid var(--border);
+}
+.targeta {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  align-content: center;
+  height: 100%;
+  padding: var(--space-4) var(--space-4);
+  background: transparent;
   color: var(--foreground);
-  text-align: center;
+  text-align: left;
   text-decoration: none;
 }
 .enllac:hover {
-  border-color: var(--primary);
+  background: var(--background);
 }
 .xifra {
   font-family: var(--font-sans);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
@@ -35,13 +39,16 @@
 .etiqueta {
   font-size: var(--text-xs);
   color: var(--muted-foreground);
+  line-height: var(--leading-tight);
 }
 .enllac .etiqueta {
   text-decoration: underline;
   text-underline-offset: var(--space-1);
 }
-@media (min-width: 48rem) {
-  .graella {
-    grid-template-columns: repeat(3, 1fr);
+@media (max-width: 30rem) {
+  .targeta {
+    justify-items: center;
+    text-align: center;
+    padding: var(--space-3) var(--space-2);
   }
 }

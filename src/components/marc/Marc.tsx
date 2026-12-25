@@ -19,10 +19,10 @@ export function Capcalera() {
         <Link className={estils.marca} href="/">
           <Image
             className={estils.simbolMarca}
-            src="/marca/simbol-clar.svg"
+            src="/marca/simbol-or.svg"
             alt=""
-            width={36}
-            height={36}
+            width={38}
+            height={38}
             unoptimized
             preload
           />
@@ -33,6 +33,9 @@ export function Capcalera() {
         </Link>
         <nav aria-label="Principal">
           <ul className={estils.menu}>
+            <li>
+              <EnllacMenu href="/">Inici</EnllacMenu>
+            </li>
             <li>
               <EnllacMenu href="/mapa">Mapa</EnllacMenu>
             </li>

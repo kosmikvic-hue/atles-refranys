@@ -213,3 +213,85 @@
     top: calc(var(--space-4) + var(--space-16) * 2.5 + var(--space-2));
   }
 }
+
+.mapa canvas,
+.mapaAlguer canvas {
+  filter: var(--atles-mapa-filtre);
+}
+.panellCap {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--marca-filet) solid var(--border);
+}
+.panellEtiqueta {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--marca-rotul-espaiat);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.panellTitolFila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.panellRecompte {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.panellDites {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panellDitaCard {
+  display: block;
+  padding: var(--space-3);
+  background: var(--background);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.panellDitaCard:hover {
+  border-color: var(--primary);
+  color: var(--accent);
+}
+.panellEnllacTotes {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+  text-decoration: none;
+}
+.panellEnllacTotes:hover {
+  text-decoration: underline;
+}
+.panellAporta {
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  background: var(--background);
+  border: var(--marca-filet) solid var(--border);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.panellAporta a {
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+  text-decoration: none;
+}
+.panellAporta a:hover {
+  text-decoration: underline;
+}

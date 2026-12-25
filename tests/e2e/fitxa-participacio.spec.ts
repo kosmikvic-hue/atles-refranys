@@ -129,7 +129,7 @@ test("«Aporta un refrany» és a la capçalera (amb aria-current a /aporta), al
   const alcada = async (l: Locator) => (await l.boundingBox())?.height ?? 0;
   await page.goto("/");
   const capcalera = page.getByRole("navigation", { name: "Principal" });
-  await expect(capcalera.getByRole("link")).toHaveText(["Mapa", "Cerca", "Aporta un refrany", "Donacions"]);
+  await expect(capcalera.getByRole("link")).toHaveText(["Inici", "Mapa", "Cerca", "Aporta un refrany", "Donacions"]);
   expect(
     await alcada(page.getByRole("main").getByRole("link", { name: "Aporta un refrany" })),
   ).toBeGreaterThanOrEqual(ALCADA_MINIMA_TACTIL);
