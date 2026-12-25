@@ -138,7 +138,7 @@
   z-index: 2;
   width: calc(var(--space-16) * 2);
   height: calc(var(--space-12) * 2);
-  border: var(--marca-filet-gruix) solid var(--primary);
+  border: var(--mapa-c-requadre-vora) solid var(--atles-terracotta);
   border-radius: var(--radius-md);
   background: var(--map-water);
   box-shadow: var(--shadow-md);
@@ -214,10 +214,6 @@
   }
 }
 
-.mapa canvas,
-.mapaAlguer canvas {
-  filter: var(--atles-mapa-filtre);
-}
 .panellCap {
   display: grid;
   gap: var(--space-1);

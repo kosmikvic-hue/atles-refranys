@@ -21,7 +21,6 @@
 
   /* Tokens d'il·lustració, icones i layout v2.0 */
   --atles-silueta-farcit: #EFE6D5;
-  --atles-mapa-filtre: sepia(0.28) saturate(0.82) brightness(1.01) contrast(0.98);
   --atles-icona-tema: 2.625rem;
   --atles-icona-tema-svg: 1.5rem;
   --atles-icona-territori: 2.625rem;
@@ -61,12 +60,22 @@
   --pending-muted: #F2ECF8;
 
   /* Mapa cartogràfic editorial */
-  --map-bg: #F3ECE0;
-  --map-water: #DCE6E3;
+  --map-bg: #F5F1E9;
+  --map-water: #D8DFDB;
   --map-pin: var(--atles-terracotta);
   --map-pin-community-fill: var(--atles-card-ivory);
   --map-pin-ring: var(--atles-card-ivory);
   --map-label: var(--atles-ink);
+
+  /* Mapes · Opció C «Línia fina i tinta» (Daniel, 25-12-2026) */
+  --mapa-c-vora-veina: #CDBFA8;
+  --mapa-c-pergami: #F2E5C8;
+  --mapa-c-pergami-nord: #EAD9B2;
+  --mapa-c-pergami-andorra: #E3C58F;
+  --mapa-c-pergami-illes: #E6CD98;
+  --mapa-c-halo-domini: var(--atles-muted);
+  --mapa-c-halo-illes: var(--atles-card-ivory);
+  --mapa-c-requadre-vora: 3px;
   --map-overlay: var(--atles-card-ivory);
   --backdrop: rgba(32, 36, 40, 0.52);
 

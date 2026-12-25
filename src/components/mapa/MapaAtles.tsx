@@ -7,6 +7,7 @@ import { nomPresentat } from "@/domini/llocs";
 import type { Capa } from "@/domini/llocs";
 import { limitsDelsPunts, llegeixLimits } from "@/domini/mapa";
 import type { PuntDelMapa } from "@/domini/mapa";
+import { pintaTerritoris } from "./territoris";
 import { enPixels, llegeixToken } from "./tokens";
 import estils from "./mapa.module.css";
 
@@ -57,13 +58,7 @@ function pintaCapes(
   capa: Capa,
 ) {
   const midaArrel = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-  for (const c of mapa.getStyle().layers) {
-    if (c.type === "background")
-      mapa.setPaintProperty(c.id, "background-color", llegeixToken(estil, "--map-bg"));
-    if (c.type === "fill" && /water|ocean/.test(c.id)) {
-      mapa.setPaintProperty(c.id, "fill-color", llegeixToken(estil, "--map-water"));
-    }
-  }
+  pintaTerritoris(mapa, estil, { requadre: false });
   mapa.addSource("llocs", {
     type: "geojson",
     data: {

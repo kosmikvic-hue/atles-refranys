@@ -9,6 +9,7 @@ import type { PuntGeneral } from "@/domini/mapa-general";
 import { nomPresentat } from "@/domini/llocs";
 import { llegeixLimits } from "@/domini/mapa";
 import { formatNombre } from "@/domini/text";
+import { pintaTerritoris } from "./territoris";
 import { enPixels, llegeixToken } from "./tokens";
 import estils from "./mapa.module.css";
 
@@ -51,14 +52,10 @@ function pintaPunts(
   estil: CSSStyleDeclaration,
   punts: readonly PuntGeneral[],
   maxim: number,
+  requadre: boolean,
 ) {
   const midaArrel = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-  for (const c of mapa.getStyle().layers) {
-    if (c.type === "background")
-      mapa.setPaintProperty(c.id, "background-color", llegeixToken(estil, "--map-bg"));
-    if (c.type === "fill" && /water|ocean/.test(c.id))
-      mapa.setPaintProperty(c.id, "fill-color", llegeixToken(estil, "--map-water"));
-  }
+  pintaTerritoris(mapa, estil, { requadre });
   mapa.addSource("punts-generals", {
     type: "geojson",
     data: {
@@ -158,7 +155,7 @@ export function MapaGeneral({
       mapa.getCanvas().tabIndex = -1;
       mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       mapa.on("load", () => {
-        pintaPunts(mapa, estil, punts, maxim);
+        pintaPunts(mapa, estil, punts, maxim, false);
         const enAcabarDePintar = () => {
           mapa.off("idle", enAcabarDePintar);
           const visibles = mapa.queryRenderedFeatures({ layers: [CAPA_PUNTS] });
@@ -218,7 +215,7 @@ export function MapaGeneral({
       });
       mapa.getCanvas().tabIndex = -1;
       mapa.on("load", () => {
-        pintaPunts(mapa, estil, puntsRequadre, maxim);
+        pintaPunts(mapa, estil, puntsRequadre, maxim, true);
         const enAcabarDePintar = () => {
           mapa.off("idle", enAcabarDePintar);
           const visibles = mapa.queryRenderedFeatures({ layers: [CAPA_PUNTS] });
